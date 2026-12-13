@@ -1,0 +1,42 @@
+/* ==========================================================================
+   One rule for ✕ on every pop-up and sheet: the same size, always in the same top-right spot, and it stays in
+   view while the content scrolls (the heading row sticks to the top). Tapping outside still closes.
+   Covers: MobileSheet / Perps sheets (.pa-head), native dialogs (.bug-dialog, .share-dialog), the slippage
+   pop-over and the promo pop-ups.
+   ========================================================================== */
+:is(.bug-dialog-heading, .share-dialog-heading, .pa-head, .swap-settings-heading) { position: relative; padding-right: 52px; }
+.app-shell :is(.bug-dialog-close, .share-dialog-heading > .icon-button, .pa-head > .icon-button, .swap-settings-close, .promo-pop-close),
+:is(.bug-dialog-close, .share-dialog-heading > .icon-button, .pa-head > .icon-button, .swap-settings-close, .promo-pop-close) {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-2);
+  font-size: 19px;
+  line-height: 1;
+  transform: none;
+}
+:is(.bug-dialog-close, .share-dialog-heading > .icon-button, .pa-head > .icon-button, .swap-settings-close, .promo-pop-close):hover { background: none; box-shadow: none; color: var(--text); }
+:is(.bug-dialog-close, .share-dialog-heading > .icon-button, .pa-head > .icon-button, .swap-settings-close, .promo-pop-close) svg { width: 20px; height: 20px; }
+/* Larger screens: the dialogs' headings have more padding, so the ✕ sits a little further in. */
+@media (min-width: 761px) {
+  :is(.bug-dialog-close, .share-dialog-heading > .icon-button) { top: 14px; right: 14px; }
+}
+
+@media (max-width: 760px) {
+  /* The ✕ is 8px from the sheet's top edge and 6px from its right edge in every sheet. */
+  dialog.bug-dialog .bug-dialog-heading { padding: 16px 52px 14px 16px; }
+  /* Sheets whose whole body scrolls: the heading row sticks to the top, so the ✕ never scrolls away. */
+  dialog.share-dialog .share-dialog-body { padding-top: 0; }
+  dialog.share-dialog .share-dialog-heading { position: sticky; top: 0; z-index: 3; min-height: 56px; margin: 0 -16px; padding: 16px 52px 12px 16px; background: var(--bg-raised); }
+}

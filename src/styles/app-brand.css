@@ -1,0 +1,50 @@
+/* ==========================================================================
+   The app site's frame (v3 "Polar", owner 6 Dec 2026). Imported by components/AppShell.tsx; every rule is scoped to
+   <html data-site='app'>. The header, nav, sky and windows live in polar.css (both sites); this file sets the app's
+   column, its page titles and its footer.
+   ========================================================================== */
+
+/* ---------- 1. Layout ---------- */
+@media (min-width: 861px) {
+  :root[data-site='app'][data-desk='deck'][data-landing] {
+    --header-h: 72px;
+    --lp-max: var(--app-max);
+    --lp-gutter: var(--app-gutter);
+  }
+  /* Two-row header (AppHeader useNavStack, styles/polar.css): the pages start under both rows. */
+  :root[data-site='app'][data-desk='deck'][data-landing][data-nav-stack] { --header-h: 118px; }
+  :root[data-site='app'][data-landing] .page-wrap[data-floor='account'] { padding-top: 0; }
+}
+
+/* ---------- 2. Page titles (beats deck-kit.css, which pins every page h1 to 34px) ---------- */
+@media (min-width: 861px) {
+  :root[data-site='app'][data-desk='deck'] .app-shell .page-wrap .mk-head h1 {
+    font-size: var(--fs-hub);
+    font-weight: 600;
+    line-height: .98;
+    letter-spacing: -.05em;
+  }
+  :root[data-site='app'][data-desk='deck'] .app-shell .page-wrap :is(.mk-shell-title, .pos-head, .pacct-head, .idp-head) h1 {
+    font-size: var(--fs-title);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: var(--track-title);
+  }
+  :root[data-site='app'][data-desk='deck'] .app-shell .page-wrap :is(.mk-head-text, .mk-shell-title) h1 + p {
+    max-width: 56ch;
+    margin-top: 14px;
+    color: var(--text-2);
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+  }
+}
+
+/* ---------- 3. Loading ---------- */
+@media (min-width: 861px) {
+  :root[data-site='app'] .page-wrap > .page-lazy-fallback,
+  :root[data-site='app'] .page-wrap .page-lazy-fallback { min-height: calc(70vh - var(--header-h)); }
+}
+
+/* ---------- 4. Footer ----------
+   The footer of both sites (components/AppFooter.tsx, ".af") is drawn in landing.css: over the mountains, a hairline on
+   top, no logo marquee. Nothing app-only here. */

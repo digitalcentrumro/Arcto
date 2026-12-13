@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Uptime day bars (components/UptimePage.tsx; the page itself: page-status.css). The Treasury and Arcto Safety rules that
+   lived here are gone with those pages. v3 "Polar": slim rounded bars in the result colours, a glass tooltip per day.
+   ========================================================================== */
+
+/* 90-day bar: one slim pill a day. Performance (owner, 7 Dec 2026: "so laggy, it freezes my browser"): a page draws
+   hundreds of these, so a bar has no entry animation of its own (the row's wipe in page-status.css reveals them) and no
+   tooltip until it is hovered: before, every bar carried a hidden tooltip with a 16px backdrop blur, re-blurred over the
+   moving sky on every frame. */
+.uptime-graph { display: flex; gap: 3px; height: 34px; }
+.uptime-day { position: relative; flex: 1 1 0; min-width: 0; border-radius: 0; background: none; cursor: default; }
+.uptime-day::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-pill);
+  background: var(--bar, var(--text-3));
+  opacity: .85;
+  transform-origin: bottom;
+  transition: transform var(--t-fast) var(--ease-out), opacity var(--t-fast);
+}
+.uptime-day:hover::before { opacity: 1; transform: scaleY(1.12); }
+.uptime-day-operational { --bar: color-mix(in srgb, var(--up) 62%, transparent); }
+.uptime-day-degraded { --bar: var(--warn); }
+.uptime-day-outage { --bar: var(--down); }
+.uptime-day-unknown { --bar: color-mix(in srgb, var(--text-3) 35%, transparent); }
+/* Days before a service was tracked: barely there, so a new service doesn't read as 85 days of missing data. */
+.uptime-day-pre { --bar: color-mix(in srgb, var(--text) 7%, transparent); }
+/* The day's tooltip: drawn only for the hovered bar, on a solid surface (no blur). */
+.uptime-day:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-raised);
+  box-shadow: var(--glass-edge), var(--shadow-popover);
+  color: var(--text);
+  font: 500 var(--fs-label)/1.45 var(--type-ui);
+  white-space: pre-line;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: day-tip var(--t-fast) var(--ease-out);
+}
+@keyframes day-tip { from { opacity: 0; } }
+.uptime-day.tip-start:hover::after { left: 0; transform: none; }
+.uptime-day.tip-end:hover::after { right: 0; left: auto; transform: none; }
+@media (prefers-reduced-motion: reduce) { .uptime-day::before { transition: none; } .uptime-day:hover::after { animation: none; } }
+
+@media (max-width: 560px) {
+  .uptime-graph { gap: 1px; height: 30px; }
+  .uptime-day::before { border-radius: var(--r-hair); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uptime-day::before { animation: none; transition: none; }
+  .uptime-day::after { transition: none; }
+}

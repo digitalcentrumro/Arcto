@@ -1,0 +1,121 @@
+---
+import AppShell from '../components/AppShell';
+import MainShell from '../components/MainShell';
+import AppLayout from '../layouts/AppLayout.astro';
+import { INVITE_PERK } from '../lib/invite-copy';
+import { isInviteCode, normalizeInvite } from '../lib/invite-code';
+import { arctoOrigins, arctoPageSite, isLocalHostname, siteRedirect, siteUrlFor, type ArctoSite } from '../lib/site';
+import { LIVE_MODES, modeBySlug, modeMeta } from '../lib/markets/registry';
+import { TRADE_META } from '../lib/markets/trade-path';
+import { BASKETS_META } from '../lib/markets/baskets-path';
+import { AUTOMATE_META } from '../lib/markets/automate-path';
+import { EARN_META } from '../lib/markets/earn-path';
+import { SOCIAL_META } from '../lib/markets/social-path';
+import { HISTORY_META } from '../lib/markets/history-path';
+import { scriptJson } from '../lib/movers';
+import { moversForPage } from '../server/movers';
+import { HUB_SCRIPT_ID, marketsHubForPage } from '../server/markets-hub';
+import { BRAND } from '../lib/brand';
+import { profileNameFromPath } from '../lib/identity';
+import { profilePageMeta } from '../server/public-identity';
+import { ogImageForPage } from '../server/share-links';
+import { Logo, LogoMark } from '../components/brand/ArctoLogo';
+
+export const prerender = false;
+
+const pages: Record<string, { title: string; description: string }> = {
+  positions: { title: 'Positions', description: 'Every open trade: profit, risk and quick controls.' },
+  history: HISTORY_META,
+  trade: TRADE_META,
+  baskets: BASKETS_META,
+  automate: AUTOMATE_META,
+  earn: EARN_META,
+  social: SOCIAL_META,
+  account: { title: 'Account', description: `Your ${BRAND.name} sign-in, 2FA, Spaces and devices.` },
+  uptime: { title: 'Status', description: `Live status of every part of ${BRAND.name}.` },
+};
+
+// Two sites (lib/site.ts, plan §17): the host picks the site (locally ?site= / its cookie). The middleware has already
+// moved every page the other site owns, and every renamed page, in one hop (lib/site.ts resolveRoute); the same check
+// runs here too, so this page never renders a page that belongs elsewhere.
+const arctoSite = arctoPageSite(Astro.url, Astro.request);
+const moved = siteRedirect(Astro.url, arctoSite, Astro.request.method);
+if (moved) return Astro.redirect(moved.location, moved.status);
+const origins = arctoOrigins(Astro.url);
+const local = isLocalHostname(Astro.url.hostname);
+const page = (Astro.params.page ?? '').toLowerCase().replace(/\/+$/, '');
+// Each site's pages. main: the presentation page and the pages every product shares (Docs are their own Astro pages);
+// app: the Markets hub at "/", /account, the six places (phase 5), /history (v2: Logbook + Tax pack) and every live mode at
+// /<slug> (no feature switches; components/AppShell.tsx → markets/modes/PerpsSite.tsx). A mode that now lives in a place
+// or in History 301s there before this point.
+const SITE_PAGES: Record<ArctoSite, Set<string>> = {
+  main: new Set(['', 'uptime']),
+  app: new Set(['', 'account', 'positions', 'history', 'trade', 'baskets', 'automate', 'earn', 'social', ...LIVE_MODES.map((mode) => mode.slug)]),
+};
+// A public profile (F5): /p/<name> on the app site, while it is public (else 404). Never indexed; no robots.txt
+// Disallow, which would also block link previews.
+const profileName = arctoSite === 'app' ? profileNameFromPath(`/${page}`) : null;
+const profileMeta = profileName ? await profilePageMeta(profileName).catch(() => null) : null;
+if (profileName) Astro.response.headers.set('X-Robots-Tag', 'noindex');
+const served = SITE_PAGES[arctoSite].has(page) || Boolean(profileMeta);
+const mode = arctoSite === 'app' && page && !(page in pages) ? modeBySlug(page) : null;
+// ?ref= is the inviter's code (ARCTO-…, or an old PICO-…).
+const invite = normalizeInvite(Astro.url.searchParams.get('ref'));
+const inviteCode = invite && isInviteCode(invite) ? invite : null;
+const homeMeta: Record<ArctoSite, { title: string; description: string }> = {
+  main: { title: 'Trade anything, like nowhere else.', description: `Crypto, stocks and gold on Hyperliquid, in plain dollars: one tap, a whole theme in one trade, or rules that trade while you sleep. Sign in with email or Google.` },
+  app: { title: 'Markets', description: 'Every way to trade on Hyperliquid, in plain dollars.' },
+};
+const metadata = !served ? undefined : page === '' ? homeMeta[arctoSite] : profileMeta ?? (mode ? modeMeta(mode) : pages[page]);
+if (!metadata) Astro.response.status = 404;
+// The canonical page: "/" of this site, else the page's own path.
+const canonicalPath = page === '' ? '/' : `/${page}`;
+// An invite link previews as an invite (X, Telegram, Discord), and the shared URL keeps the code.
+const inviteMeta = inviteCode && metadata
+  ? {
+      title: 'You’re invited',
+      description: `Your ${INVITE_PERK}. Trade perps on Hyperliquid in plain dollars.`,
+      shareUrl: `${origins[arctoSite]}${canonicalPath}?ref=${inviteCode}`,
+    }
+  : null;
+// Referral links (?ref=ARCTO-…) get a personal invite card; other pages the default preview image.
+// A shared call, pack or mode gets its own card (server/share-links.ts), before the invite card.
+const ogImage = metadata ? ogImageForPage(page, Astro.url.search, arctoSite) : 'default';
+// The movers bars' lists, in the page itself so the bars are full on the first frame (owner, 4 Dec 2026: "show
+// instantly"). Every app page carries them (the app moves between pages without reloading). Cache reads only. The main
+// site has no movers bars.
+const movers = metadata && arctoSite === 'app' ? await moversForPage().catch(() => null) : null;
+// The Markets hub's cards (plan §3), in the page like the movers bars: full on the first frame. Every app page carries
+// it (the app moves to the hub without reloading). Cache reads only (never waits on Hyperliquid).
+const hubSnapshot = metadata && arctoSite === 'app' ? await marketsHubForPage().catch(() => null) : null;
+const docsUrl = arctoSite === 'main' ? '/docs' : siteUrlFor('main', '/docs', origins, local);
+---
+
+<AppLayout title={inviteMeta?.title ?? metadata?.title ?? 'Page not found'} description={inviteMeta?.description ?? metadata?.description ?? `This ${BRAND.name} page does not exist.`} canonicalPath={canonicalPath} ogImage={ogImage} shareUrl={inviteMeta?.shareUrl}>
+  {metadata && arctoSite === 'main'
+    ? <MainShell client:only="react">
+        <div slot="fallback" class="boot-shell" aria-busy="true">
+          <div class="boot-shell-bar"><a class="brand arcto-home" href="/" aria-label={`${BRAND.fullName} home`}><Logo product={BRAND.product} decorative /></a></div>
+          <div class="boot-shell-main"><div class="page-lazy-fallback" role="status" aria-label={`Loading ${BRAND.name}`}><LogoMark size={40} className="arcto-lazy-mark" /></div></div>
+        </div>
+      </MainShell>
+    : metadata
+    ? <>{movers && <script is:inline type="application/json" id="pico-movers" set:html={scriptJson(movers)} />}{hubSnapshot && <script is:inline type="application/json" id={HUB_SCRIPT_ID} set:html={scriptJson(hubSnapshot)} />}<AppShell client:only="react">
+        <div slot="fallback" class="boot-shell" aria-busy="true">
+          <div class="boot-shell-bar"><a class="brand arcto-home" href="/" aria-label={`${BRAND.fullName} home`}><Logo product={BRAND.product} decorative /></a></div>
+          <div class="boot-shell-main"><div class="page-lazy-fallback" role="status" aria-label={`Loading ${BRAND.name}`}><LogoMark size={40} className="arcto-lazy-mark" /></div></div>
+        </div>
+      </AppShell></>
+    : <main class="main-content nf">
+        <a class="brand arcto-home" href="/" aria-label={`${BRAND.fullName} home`}><Logo product={BRAND.product} decorative /></a>
+        <div class="nf-body">
+          <p class="nf-code gradient-text" aria-hidden="true">404</p>
+          <h1>This page doesn’t exist</h1>
+          <p>The link may be old or mistyped.</p>
+          <div class="nf-actions">
+            <a class="primary-button" href="/">{arctoSite === 'main' ? 'Go home' : 'Open Markets'}</a>
+            <a class="secondary-button" href={docsUrl}>Read the docs</a>
+          </div>
+        </div>
+      </main>}
+</AppLayout>

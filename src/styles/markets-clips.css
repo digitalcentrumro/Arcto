@@ -1,0 +1,24 @@
+/* ==========================================================================
+   Clips (v2 redesign): src/components/markets/modes/clips. The card picture and the video canvas; the ticket, rows and
+   share buttons are the kit's and markets-social.css (.so-*). No panels inside panels; the card picture is the stage's
+   content, not a box around content; every number in the data face; both themes through tokens; nothing loops.
+   ========================================================================== */
+
+.mx-cl-card { position: relative; margin: 0; aspect-ratio: 1200 / 630; overflow: hidden; border-radius: var(--r-md); box-shadow: 0 0 0 1px var(--line), var(--shadow); background: var(--surface); }
+.mx-cl-card[data-theme='day'] { background: #f3eee3; }
+.mx-cl-card[data-theme='night'] { background: #1e1e1c; }
+.mx-cl-card img { display: block; width: 100%; height: 100%; object-fit: cover; animation: mx-cl-in .28s var(--ease-out, ease-out) both; }
+.mx-cl-card-off { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--text-3); font-size: var(--fs-meta); }
+@keyframes mx-cl-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Video (P2): the canvas in the card frame; Square is height-capped and centred. */
+.mx-cl-card.is-video.is-wide { aspect-ratio: 16 / 9; }
+.mx-cl-card.is-video.is-square { aspect-ratio: 1 / 1; max-height: 520px; justify-self: center; width: auto; height: min(520px, 60vh); }
+.mx-cl-card.is-video canvas { display: block; width: 100%; height: 100%; }
+.mx-cl-video { display: grid; gap: 14px; }
+.mx-cl-video-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.mx-cl-video-progress { color: var(--text-3); font-size: var(--fs-meta); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mx-cl-card img { animation: none; }
+}

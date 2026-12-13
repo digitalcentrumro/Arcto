@@ -1,0 +1,44 @@
+/* ==========================================================================
+   Header A, "one calm bar" (owner's pick, 8 Dec 2026: "not happy with our header"). Everything on one line: the logo,
+   the nav as plain tabs with a 2 px Electric Blue underline that slides to the page you're on (NavPill), and on the right
+   the money pill (P/L | Balance +), the bell, one theme icon and the avatar alone (its name heads its menu; sky effects
+   moved into that menu). Loaded last; one step more specific than polar.css.
+   ========================================================================== */
+@media (min-width: 861px) {
+  /* The nav: no pill around it. */
+  :root:root:root .site-header .lp-nav {
+    gap: 2px; padding: 0; border-radius: 0; background: none; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  :root:root:root .site-header .lp-nav > a,
+  :root:root:root .site-header .lp-nav .app-nav-trigger {
+    height: 40px; padding: 0 13px; border-radius: 8px; background: none; color: var(--text-3);
+  }
+  :root:root:root .site-header .lp-nav > a:hover,
+  :root:root:root .site-header .lp-nav .app-nav-trigger:hover { color: var(--text); background: none; }
+  :root:root:root .site-header .lp-nav > a.is-active { color: var(--text); }
+  /* The page you're on: the sliding pill becomes a short underline. */
+  :root:root:root .site-header .lp-nav-pill {
+    inset: auto 13px 3px; height: 2px; border-radius: 2px;
+    background: var(--accent-fill, var(--blue)); box-shadow: none;
+  }
+
+  /* The right side on one line, in this order: money, bell, theme, avatar. */
+  :root[data-site='app'] .site-header .header-tools { flex-wrap: nowrap; gap: 6px; }
+  :root[data-site='app'] .site-header .header-tools > .hpb { order: 1; }
+  :root[data-site='app'] .site-header .header-tools > .nb { order: 2; }
+  :root[data-site='app'] .site-header .header-tools > .header-switches { display: contents; }
+  :root[data-site='app'] .site-header .header-tools .theme-toggle { order: 3; width: 40px !important; height: 40px !important; color: var(--text-2); }
+  :root[data-site='app'] .site-header .header-tools .theme-toggle:hover { color: var(--text); }
+  :root[data-site='app'] .site-header .header-tools .sky-toggle { display: none !important; }
+  :root[data-site='app'] .site-header .header-tools > .app-account { order: 4; }
+  :root[data-site='app'] .site-header .header-tools > .wallet-button:not(.is-connected) { order: 4; }
+
+  /* The avatar alone. */
+  :root:root[data-landing] .site-header .app-account .app-account-button.wallet-button.is-connected {
+    width: 40px; height: 40px; min-height: 0; padding: 0; justify-content: center; gap: 0; border-radius: 50%;
+  }
+  :root[data-site='app'] .site-header .app-account-chevron { display: none; }
+}
+/* The account menu's Sky effects row: its value on the right. */
+.app-account-menu-value { margin-left: auto; color: var(--text-3); font-size: var(--fs-label); }

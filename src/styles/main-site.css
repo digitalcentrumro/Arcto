@@ -1,0 +1,669 @@
+/* ==========================================================================
+   arcto.markets, the presentation page (components/site/MainSite.tsx). v3 "Polar" (owner, 6 Dec 2026).
+   One fixed sky behind the page (the hero's aurora and mountains; a veil rises while you read and falls again at the
+   end), the shared header and footer, then: a centred hero, a bento of live product cards, three numbered steps, fees
+   with the comparison, questions and one last call to action. Desktop first (1280 to 2560), phones keep working.
+   Tokens only (arcto.css); buttons are the kit's pills (ui.css); cards use the card material (--card-fill, --card-edge,
+   --card-lift, --r-card). Motion: transform and opacity, stopped by prefers-reduced-motion.
+   ========================================================================== */
+
+.ms {
+  --ms-section-y: clamp(96px, 8vw, 168px);
+  position: relative;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--type-ui);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  isolation: isolate;
+}
+.ms-wrap { width: min(100% - 2 * var(--app-gutter), var(--app-max)); margin-inline: auto; }
+.ms-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.ms-skip {
+  position: fixed; top: 12px; left: 12px; z-index: 100; padding: 10px 16px; border-radius: var(--r-pill);
+  background: var(--btn); color: var(--btn-ink); font-weight: 600;
+  transform: translateY(-160%); transition: transform var(--t-base) var(--ease-out);
+}
+.ms-skip:focus-visible { transform: none; }
+.ms-icon { width: 1.25em; height: 1.25em; flex: none; }
+.ms-icon-arrow { width: 1.05em; height: 1.05em; transition: transform var(--t-base) var(--ease-out); }
+.ms :is(h1, h2, h3, h4) { margin: 0; color: var(--text); font-family: var(--type-display); font-weight: 600; }
+.ms p { margin: 0; }
+.ms ul, .ms ol { margin: 0; padding: 0; list-style: none; }
+
+/* ---------- The sky ---------- */
+.ms-sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.ms-sky .hero-scene { position: absolute; inset: 0; }
+.ms-sky-layer { position: absolute; inset: 0; }
+/* Both skies stay ready; the page's theme picks the visible one in the same frame (MainSite.tsx Sky). */
+:root:not([data-theme='light']) .ms-sky-layer[data-scene='light'],
+:root[data-theme='light'] .ms-sky-layer[data-scene='dark'] { visibility: hidden; }
+/* A soft dark pool behind the hero's words, so they never sit straight on the brightest aurora. */
+.ms-sky-shade {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(52% 38% at 50% 42%, color-mix(in srgb, var(--bg) 58%, transparent), transparent 75%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 35%, transparent) 0%, transparent 18%);
+}
+:root[data-theme='light'] .ms-sky-shade {
+  background:
+    radial-gradient(52% 38% at 50% 42%, color-mix(in srgb, var(--bg) 62%, transparent), transparent 75%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 30%, transparent) 0%, transparent 18%);
+}
+.ms-sky-veil {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 82%, transparent) 0%, var(--bg) 38%, var(--bg) 70%, color-mix(in srgb, var(--bg) 88%, transparent) 100%);
+  will-change: opacity;
+}
+
+/* ---------- Header extras (the shared header itself: polar.css) ---------- */
+.ms-signin {
+  display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: var(--r-pill);
+  color: var(--text-2); font: 500 14px/1 var(--type-ui); letter-spacing: -.01em;
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}
+.ms-signin:hover { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); }
+.ms-docs { gap: 7px; }
+.ms-docs svg { flex: none; opacity: .8; }
+@media (max-width: 860px) { .ms-signin { display: none; } }
+
+/* ---------- Buttons (the kit's pills on links) ---------- */
+.ms .ui-button-lg { --ui-h: 52px; --ui-px: 26px; --ui-fs: 15.5px; }
+.ms-cta .ms-icon-arrow, .ms-card-link .ms-icon-arrow { width: 16px; height: 16px; }
+.ms-cta:hover .ms-icon-arrow, .ms-card-link:hover .ms-icon-arrow { transform: translateX(2px); }
+/* The hero's second call is liquid glass: a frosted pill with a lit rim and a specular highlight. */
+.ms-cta-2.ui-button-secondary {
+  position: relative; isolation: isolate;
+  background:
+    radial-gradient(120% 140% at 30% -20%, rgb(255 255 255 / 22%), rgb(255 255 255 / 0%) 55%),
+    color-mix(in srgb, var(--bg-raised) 28%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    inset 0 -1px 0 rgb(255 255 255 / 6%),
+    inset 0 0 0 1px rgb(255 255 255 / 14%),
+    0 10px 30px -14px rgb(0 0 0 / 60%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%);
+}
+.ms-cta-2.ui-button-secondary:not(:disabled):hover {
+  background:
+    radial-gradient(120% 140% at 30% -20%, rgb(255 255 255 / 30%), rgb(255 255 255 / 0%) 55%),
+    color-mix(in srgb, var(--bg-raised) 36%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 38%), inset 0 0 0 1px rgb(255 255 255 / 22%), 0 12px 34px -14px rgb(0 0 0 / 60%);
+}
+:root[data-theme='light'] .ms-cta-2.ui-button-secondary {
+  background: radial-gradient(120% 140% at 30% -20%, rgb(255 255 255 / 90%), rgb(255 255 255 / 40%) 60%), rgb(255 255 255 / 45%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(40 32 20 / 10%), 0 10px 30px -16px rgb(40 32 20 / 35%);
+}
+/* The primary pill catches the same light. */
+.ms-cta.ui-button-primary { box-shadow: inset 0 1px 0 rgb(255 255 255 / 70%), inset 0 -2px 4px rgb(0 0 0 / 8%), 0 1px 2px rgb(0 0 0 / 22%); }
+
+/* ---------- Hero ---------- */
+.ms-hero {
+  position: relative;
+  display: grid; grid-template-rows: 1fr auto;
+  min-height: clamp(680px, 100svh, 1240px);
+  padding: calc(var(--header-h, 72px) + clamp(40px, 7vh, 120px)) 0 clamp(28px, 4vh, 56px);
+}
+.ms-hero-copy { display: flex; flex-direction: column; align-items: center; align-self: center; text-align: center; }
+.ms-hero h1 {
+  max-width: 14ch;
+  margin-top: clamp(22px, 2vw, 32px);
+  font-size: clamp(56px, 6.2vw, 124px); line-height: .95; letter-spacing: -.05em; font-weight: 600;
+}
+/* "Trade ___ / like nowhere else.": the blank rolls through markets (HeroWord), in the aurora gradient. */
+.ms-hero h1 { max-width: none; }
+.ms-h1-line { display: block; white-space: nowrap; }
+.ms-h1-tail { display: block; }
+/* Phones: the longest line ("Trade the news") keeps a margin on each side. */
+@media (max-width: 480px) { .ms-hero h1 { font-size: clamp(40px, 12.4vw, 56px); } }
+.ms-hero-word { position: relative; display: inline-block; vertical-align: bottom; }
+.ms-hero-word-measure { position: absolute; visibility: hidden; white-space: nowrap; pointer-events: none; }
+.ms-hero-word-measure > span { position: absolute; left: 0; top: 0; }
+.ms-hero-word-slot { position: relative; display: inline-grid; justify-items: start; overflow: visible; white-space: nowrap; }
+.ms-hero-word-text { grid-area: 1 / 1; display: inline-block; padding-bottom: .08em; will-change: transform, filter, opacity; }
+:root:not([data-theme='light']) .ms-hero-word-text { background: var(--aurora-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme='light'] .ms-hero-word-text { color: var(--accent); }
+.ms-h1-soft { color: var(--text-2); }
+:root:not([data-theme='light']) .ms-h1-soft { background: var(--aurora-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme='light'] .ms-h1-soft { color: var(--accent); }
+.ms-lead {
+  max-width: 50ch; margin-top: clamp(20px, 1.6vw, 30px) !important;
+  color: var(--text-2); font-size: clamp(17px, 1.15vw, 21px); line-height: 1.5; letter-spacing: -.01em;
+}
+.ms-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(28px, 2.4vw, 40px); }
+.ms-hero-risk { margin-top: 18px !important; color: var(--text-3); font-size: var(--fs-label); }
+
+/* The live chip above the headline. */
+.ms-chip {
+  display: inline-flex; align-items: center; gap: 12px;
+  height: 40px; padding: 0 16px 0 6px; border-radius: var(--r-pill);
+  background:
+    radial-gradient(120% 160% at 25% -30%, rgb(255 255 255 / 18%), rgb(255 255 255 / 0%) 55%),
+    color-mix(in srgb, var(--bg-raised) 34%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%), inset 0 0 0 1px rgb(255 255 255 / 12%), 0 12px 32px -16px rgb(0 0 0 / 60%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%);
+  font-size: var(--fs-meta);
+}
+:root[data-theme='light'] .ms-chip { background: radial-gradient(120% 160% at 25% -30%, #fff, rgb(255 255 255 / 50%) 60%), rgb(255 255 255 / 40%); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(40 32 20 / 10%), 0 10px 28px -16px rgb(40 32 20 / 30%); }
+.ms-chip .ms-coin { width: 22px; height: 22px; }
+.ms-chip-live {
+  display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px 0 10px; border-radius: var(--r-pill);
+  background: var(--accent-soft); color: var(--accent); font-weight: 600;
+}
+.ms-chip-live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: ms-pulse 2.4s var(--ease-out) infinite; }
+.ms-chip-live.is-example { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-2); }
+.ms-chip-live.is-example i { animation: none; }
+.ms-chip-coin { display: inline-flex; align-items: center; gap: 10px; min-width: 15.5em; }
+.ms-chip-name { display: inline-flex; align-items: center; gap: 10px; }
+.ms-chip-coin b { font-weight: 600; }
+.ms-chip-coin .ui-figure { color: var(--text); }
+@keyframes ms-pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); } 60% { box-shadow: 0 0 0 6px transparent; } }
+
+/* Runs on: a quiet strip at the foot of the hero. */
+.ms-rails {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 30px;
+  width: fit-content; max-width: calc(100% - 2 * var(--app-gutter)); margin: clamp(40px, 5vh, 72px) auto 0;
+  padding: 10px 24px; border-radius: var(--r-pill);
+  background: var(--glass); box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+  color: var(--text-3); font-size: var(--fs-label);
+}
+.ms-rail { display: inline-flex; align-items: center; gap: 9px; color: var(--text-2); font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
+.ms-rails img { width: auto; height: 18px; filter: brightness(0) invert(1); opacity: .75; }
+:root[data-theme='light'] .ms-rails img { filter: brightness(0); opacity: .7; }
+
+.ms-rise { animation: ms-rise 900ms var(--ease-enter) both; animation-delay: var(--rise-delay, 0ms); }
+@keyframes ms-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Sections and their heads ---------- */
+.ms-section { position: relative; padding-block: var(--ms-section-y) 0; }
+.ms-head { display: grid; justify-items: center; gap: 0; margin-bottom: clamp(40px, 3.4vw, 64px); text-align: center; }
+.ms-head.is-start { justify-items: start; text-align: left; }
+.ms-kicker {
+  display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px 0 11px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bg-raised) 72%, transparent); box-shadow: var(--glass-edge);
+  color: var(--text-2); font-size: var(--fs-label); font-weight: 500;
+}
+.ms-kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-fill); box-shadow: none; }
+.ms main h2 { margin-top: 20px; font-size: clamp(38px, 3.4vw, 68px); line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; }
+.ms-head-lead { max-width: 52ch; margin-top: 16px !important; color: var(--text-2); font-size: var(--fs-lead); line-height: 1.55; }
+.ms-head .ms-card-link { margin-top: 22px; }
+.ms-risk { margin-top: 20px !important; color: var(--text-3); font-size: var(--fs-label); text-align: center; }
+
+/* ---------- Cards ---------- */
+.ms-card {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  padding: clamp(20px, 1.6vw, 28px);
+  border-radius: var(--r-card);
+  background: var(--card-fill); box-shadow: var(--card-edge), var(--card-lift);
+}
+.ms-card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.ms-card-titles { flex: 1; min-width: 0; }
+.ms-card-kicker { display: inline-flex; align-items: center; gap: 7px; color: var(--text-3); font-size: var(--fs-label); font-weight: 500; }
+.ms-card-kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
+.ms-card-kicker i.is-live { background: var(--up); box-shadow: 0 0 0 3px var(--up-soft); animation: ms-pulse-up 2.4s var(--ease-out) infinite; }
+@keyframes ms-pulse-up { 60% { box-shadow: 0 0 0 6px transparent; } }
+.ms-card h3 { margin-top: 3px; font-size: var(--fs-h3); line-height: 1.2; letter-spacing: -.025em; }
+.ms-card-link {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: auto;
+  color: var(--text-2); font-size: var(--fs-meta); font-weight: 500; white-space: nowrap;
+  transition: color var(--t-fast) var(--ease-out);
+}
+.ms-card > .ms-card-link { padding-top: 20px; }
+.ms-card-head .ms-card-link { align-self: flex-start; margin-top: 4px; padding-top: 0; }
+.ms-card-link:hover { color: var(--text); }
+.ms-coin {
+  display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; overflow: hidden; border-radius: 50%;
+  background: none;
+  color: var(--text-2); font: 600 13px/1 var(--type-display);
+}
+.ms-coin img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.ms-coin.is-letter { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+/* Personality: every card wears its place's hue (arcto.css data-hue) in its glass icon tile; no glows. */
+.ms-card[data-hue] { isolation: isolate; }
+.ms-change {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--r-pill);
+  font-size: 13px; font-weight: 500; white-space: nowrap;
+}
+.ms-change svg { width: 8px; height: 8px; fill: currentColor; }
+.ms-change.is-up { background: var(--up-soft); color: var(--up); }
+.ms-change.is-down { background: var(--down-soft); color: var(--down); }
+.ms-change.is-md { height: 28px; padding: 0 10px; font-size: 14px; }
+.ms-change .ui-figure { color: inherit; }
+
+/* Sparklines. */
+.ms-spark { display: block; overflow: visible; }
+.ms-spark-line { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ms-spark.is-up .ms-spark-line { stroke: var(--up); }
+.ms-spark.is-down .ms-spark-line { stroke: var(--down); }
+.ms-spark.is-up .ms-spark-top { stop-color: var(--up); stop-opacity: .18; }
+.ms-spark.is-down .ms-spark-top { stop-color: var(--down); stop-opacity: .16; }
+.ms-spark-bottom { stop-color: var(--bg); stop-opacity: 0; }
+
+/* ---------- The bento ---------- */
+.ms-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: clamp(14px, 1.1vw, 20px);
+}
+.ms-ticket { grid-column: span 5; grid-row: span 2; }
+.ms-popular { grid-column: span 7; }
+.ms-basket { grid-column: span 4; }
+.ms-automate { grid-column: span 3; }
+.ms-league { grid-column: span 5; }
+.ms-safety { grid-column: span 7; }
+
+/* Ticket */
+.ms-ticket-body { flex: 1; display: grid; grid-template-rows: auto minmax(96px, 1fr) auto auto auto auto; gap: 14px; margin: 0; }
+.ms-ticket-body > .ui-segmented { width: 100%; }
+.ms-ticket-market { display: flex; align-items: center; gap: 12px; }
+.ms-ticket-name { display: grid; gap: 1px; }
+.ms-ticket-name b { font: 600 18px/1.1 var(--type-display); letter-spacing: -.02em; }
+.ms-ticket-name small { color: var(--text-3); font-size: var(--fs-label); }
+.ms-ticket-price { display: grid; justify-items: end; gap: 6px; margin-left: auto; }
+.ms-ticket-price > .ui-figure { font: 600 clamp(26px, 2vw, 34px)/1 var(--type-display); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.ms-ticket-chart { width: 100%; height: 100%; min-height: 96px; margin: 4px 0 2px; }
+.ms-ticket-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+.ms-well {
+  position: relative; display: grid; gap: 4px; padding: 12px 14px 14px; border-radius: var(--r-sm);
+  background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line);
+}
+.ms-well dt { color: var(--text-3); font-size: var(--fs-label); }
+.ms-well dd { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -.02em; }
+.ms-track { position: relative; height: 4px; margin-top: 6px; border-radius: var(--r-pill); background: var(--line-strong); }
+.ms-track i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--accent-fill); }
+.ms-track b { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 40%), 0 0 0 4px var(--accent-soft); }
+.ms-ticket-note { display: flex; justify-content: space-between; color: var(--text-3); font-size: var(--fs-meta); }
+.ms-ticket-note b { color: var(--text); font-weight: 500; }
+.ms-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border-radius: var(--r-pill);
+  font-weight: 600; font-size: 16px; letter-spacing: -.01em; text-decoration: none;
+  transition: background-color var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+.ms-go.is-up { background: var(--up); color: var(--up-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%); }
+.ms-go.is-down { background: var(--down); color: var(--down-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%); }
+.ms-go-hint { padding: 3px 8px; border-radius: var(--r-pill); background: rgb(0 0 0 / 12%); font-size: 13px; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .ms-go:hover { transform: translateY(-1px); } }
+.ms-go:active { transform: scale(.985); }
+
+/* Popular now */
+.ms-rows { display: grid; }
+.ms-rows li {
+  display: grid; grid-template-columns: 1.1em 30px 4.2em minmax(0, 1fr) 7.5em 6.2em; align-items: center; gap: 14px;
+  min-height: 54px; border-top: 1px solid var(--line);
+}
+.ms-row-sym { font-weight: 600; }
+.ms-row-rank { color: var(--text-3); font-size: var(--fs-label); }
+.ms-row-spark { width: 100%; height: 28px; }
+.ms-row-price { justify-self: end; font-size: 15px; }
+.ms-rows .ms-change { justify-self: end; }
+.ms-row-na { justify-self: end; color: var(--text-3); }
+
+/* Basket */
+.ms-basket-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.ms-basket-top .ms-change { margin-left: auto; }
+.ms-basket-mark {
+  display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 16px;
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue) 35%, transparent);
+  color: var(--hue);
+}
+.ms .pb-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ms-basket-name { display: grid; min-width: 0; font: 600 24px/1.05 var(--type-display); letter-spacing: -.03em; }
+.ms-basket-name small { margin-top: 4px; color: var(--text-3); font: 400 var(--fs-label) var(--type-ui); letter-spacing: 0; }
+/* One column grid for all rows (subgrid): the name column is as wide as the longest ticker in the card, so names are
+   never cut ("FARTCOIN", "PLATINUM") and the bars still line up. */
+.ms-bars { display: grid; grid-template-columns: 22px max-content minmax(0, 1fr) 4.2em; column-gap: 10px; row-gap: 10px; }
+.ms-bars li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; gap: 10px; font-size: var(--fs-meta); }
+.ms-bars b { overflow: hidden; font-weight: 500; text-overflow: ellipsis; }
+.ms-bar { position: relative; height: 6px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 6%, transparent); overflow: hidden; }
+.ms-bar i { position: absolute; inset: 0; border-radius: inherit; transform-origin: left; transform: scaleX(0); transition: transform 900ms var(--ease-enter); }
+.ms-bar i.is-up { background: var(--up); }
+.ms-bar i.is-down { background: var(--down); }
+.ms-bar-pct { justify-self: end; }
+.ms-bar-pct.is-up { color: var(--up); }
+.ms-bar-pct.is-down { color: var(--down); }
+
+/* Automate: the rule as one sentence of chips. */
+.ms-rule { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-2); font: 500 17px/1.3 var(--type-display); letter-spacing: -.015em; }
+.ms-token {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--r-pill);
+  background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text);
+}
+.ms-token.is-up { background: var(--up-soft); box-shadow: none; color: var(--up); }
+.ms-token.is-down { background: var(--down-soft); box-shadow: none; color: var(--down); }
+.ms-token .ms-coin { width: 18px; height: 18px; margin-left: -6px; }
+.ms-pulse { display: grid; gap: 12px; margin-top: 20px; }
+.ms-pulse-line { position: relative; height: 34px; border-radius: var(--r-pill); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.ms-pulse-line::before { content: ''; position: absolute; inset: 50% 14px auto; height: 1px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 4px, transparent 4px 8px); }
+.ms-pulse-line i { position: absolute; top: 50%; left: 14px; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 4px var(--hue-soft); animation: ms-scan 4.2s var(--ease-travel) infinite; }
+.ms-pulse-line b { position: absolute; top: 50%; left: 68%; width: 2px; height: 16px; margin-top: -8px; border-radius: 2px; background: var(--down); }
+@keyframes ms-scan { 0% { left: 14px; } 70%, 100% { left: calc(100% - 24px); } }
+.ms-pulse-foot { display: flex; align-items: center; gap: 10px; color: var(--text-3); font-size: var(--fs-label); }
+.ms-switch { position: relative; flex: none; width: 36px; height: 22px; border-radius: var(--r-pill); background: var(--hue, var(--accent)); }
+.ms-switch i { position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 30%); }
+
+/* League: a podium, then the group by %. */
+.ms-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; margin: 4px 0 14px; }
+.ms-podium-step { display: grid; justify-items: center; gap: 4px; min-width: 0; text-align: center; }
+.ms-podium-step b { max-width: 100%; overflow: hidden; font-size: var(--fs-label); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.ms-podium-pct { color: var(--up); font-size: var(--fs-label); }
+.ms-podium-block {
+  display: grid; place-items: start center; width: 100%; margin-top: 4px; padding-top: 8px; border-radius: 12px 12px 4px 4px;
+  background: linear-gradient(180deg, var(--hue-soft), transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--hue) 40%, transparent);
+  color: var(--hue); font-size: 13px; font-weight: 600;
+}
+.ms-podium-step.is-1 .ms-podium-block { height: 64px; }
+.ms-podium-step.is-2 .ms-podium-block { height: 44px; }
+.ms-podium-step.is-3 .ms-podium-block { height: 30px; }
+.ms-podium-step.is-you .ui-orb { box-shadow: 0 0 0 2px var(--bg-raised), 0 0 0 4px var(--hue); }
+.ms-league-you {
+  display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: var(--r-pill);
+  background: var(--hue-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue) 28%, transparent);
+  color: var(--text); font-size: var(--fs-meta);
+}
+.ms-league-you b { margin-left: auto; color: var(--up); font-weight: 500; }
+.ms-board { display: grid; gap: 2px; }
+.ms-board li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px; border-radius: 12px; font-size: var(--fs-meta); }
+.ms-board li.is-you { background: var(--hue-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue) 28%, transparent); }
+.ms-board li.is-you b { color: var(--hue); }
+.ms-rank { color: var(--text-3); font-size: var(--fs-label); }
+.ms-board b { font-weight: 500; }
+.ms-board-pct { color: var(--up); font-weight: 500; }
+
+/* Account and safety */
+.ms-safety-body { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 28px; margin-top: 6px; }
+.ms-safety-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; }
+.ms-vault svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ms-vault-ring { fill: none; stroke: color-mix(in srgb, var(--hue) 30%, transparent); stroke-dasharray: 2 6; animation: ms-turn 40s linear infinite; transform-origin: 60px 60px; }
+.ms-vault-ring.is-2 { stroke: color-mix(in srgb, var(--hue) 45%, transparent); stroke-dasharray: none; animation: none; }
+.ms-vault-shield { fill: var(--hue-soft); stroke: var(--hue); stroke-width: 1.8; stroke-linejoin: round; }
+.ms-vault-check { fill: none; stroke: var(--hue); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes ms-turn { to { transform: rotate(360deg); } }
+.ms-safety-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: start; }
+.ms-safety-list .ui-gicon { grid-row: span 2; }
+.ms-safety-list b { font-weight: 600; letter-spacing: -.01em; }
+.ms-safety-list span:not(.ui-gicon) { color: var(--text-2); font-size: var(--fs-meta); line-height: 1.5; }
+
+/* ---------- Every way to trade: one card per group, each in its place's hue ---------- */
+.ms-ways { margin-top: clamp(56px, 5vw, 96px); }
+.ms-ways-block + .ms-ways-block { margin-top: clamp(48px, 4vw, 72px); }
+.ms-ways-head { display: grid; justify-items: center; gap: 8px; margin-bottom: 24px; text-align: center; }
+.ms-ways-head h3 { font-size: var(--fs-h2); letter-spacing: -.04em; }
+.ms-ways-head p { color: var(--text-2); }
+.ms-ways-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1vw, 16px); align-items: stretch; }
+.ms-way { padding: 22px 22px 18px; }
+.ms-way:is(.is-trade, .is-social) { grid-column: span 2; }
+.ms-way:is(.is-trade, .is-social) ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+/* Account (two modes) runs as one slim strip under the rest. */
+.ms-way.is-account { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); align-items: center; gap: 16px; }
+.ms-way.is-account .ms-way-head { margin: 0; }
+.ms-way.is-account ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+.ms-way-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.ms-way-head h4 { font-size: 17px; letter-spacing: -.02em; }
+.ms-way-head small { color: var(--text-3); font-size: var(--fs-label); }
+.ms-way ul { display: grid; gap: 2px; }
+.ms-way li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px 6px 6px; margin-inline: -6px; border-radius: 14px; cursor: default; transition: background-color var(--t-fast) var(--ease-out); }
+.ms-way li:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.ms-way-text { display: grid; gap: 1px; min-width: 0; }
+.ms-way-text b { font-size: var(--fs-meta); font-weight: 500; }
+.ms-way-text small { color: var(--text-3); font-size: 13px; line-height: 1.35; }
+
+/* ---------- How it works: three cards, each with a small drawing ---------- */
+.ms-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.1vw, 20px); }
+.ms-step { gap: 0; padding: 0 clamp(22px, 1.8vw, 30px) clamp(22px, 1.8vw, 30px); }
+.ms-step-line { position: absolute; inset: 0 0 auto; z-index: 1; height: 2px; }
+.ms-step-line i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--hue), color-mix(in srgb, var(--hue) 40%, var(--aurora-2))); transform-origin: left; }
+.ms-step-stage {
+  display: grid; place-items: center; height: 150px; margin: 0 calc(-1 * clamp(22px, 1.8vw, 30px)) 22px;
+  border-bottom: 1px solid var(--line);
+  background: none;
+}
+.ms-step-num { color: var(--hue); font: 500 var(--fs-label)/1 var(--type-data); }
+.ms-step h3 { margin-top: 10px; font-size: var(--fs-h3); letter-spacing: -.025em; }
+.ms-step p { max-width: 32ch; margin-top: 8px !important; color: var(--text-2); }
+.ms-step-stage { position: relative; overflow: hidden; transition: background-color var(--t-slow) var(--ease-out); }
+/* The step that is playing gets a soft glow of its hue behind its scene. */
+.ms-step-stage::before {
+  content: ''; position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(60% 90% at 50% 55%, var(--hue-soft), transparent 70%);
+  transition: opacity 900ms var(--ease-out);
+}
+.ms-step.is-lit .ms-step-stage::before { opacity: 1; }
+.ms-step:not(.is-lit) .ms-art { opacity: .5; filter: saturate(.5); }
+.ms-art { position: relative; transition: opacity var(--t-slow) var(--ease-out), filter var(--t-slow) var(--ease-out); }
+
+/* 1 · Sign in: the form, then the wallet in its place. */
+.ms-art-signin { display: grid; width: 210px; }
+.ms-art-layer { grid-area: 1 / 1; display: grid; gap: 8px; align-content: center; will-change: transform, opacity; }
+.ms-art-field, .ms-art-btn { display: flex; align-items: center; height: 32px; padding: 0 14px; border-radius: var(--r-pill); font-size: 13px; }
+.ms-art-field { background: var(--bg-sunken); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue) 45%, var(--line)); color: var(--text); }
+.ms-art-field em { color: var(--text-3); font-style: normal; }
+.ms-art-field i { width: 1.5px; height: 14px; margin-left: 2px; background: var(--hue); animation: ms-caret 1.1s steps(1) infinite; }
+.ms-art-btn { justify-content: center; background: var(--btn); color: var(--btn-ink); font-weight: 600; transition: transform 120ms var(--ease-out), filter 120ms; }
+.ms-art-btn.is-pressed { transform: scale(.96); filter: brightness(.92); }
+@keyframes ms-caret { 50% { opacity: 0; } }
+.ms-art-wallet {
+  grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px;
+  background: var(--bg-raised); box-shadow: var(--card-edge), 0 8px 24px -12px color-mix(in srgb, var(--hue) 50%, transparent);
+}
+.ms-art-wallet span:not(.ms-art-ok) { display: grid; gap: 1px; min-width: 0; text-align: left; }
+.ms-art-wallet small { color: var(--text-3); font-size: 12px; }
+.ms-art-wallet b { font-size: 13px; font-weight: 500; }
+.ms-art-ok { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--up-soft); color: var(--up); }
+.ms-art-ok svg { width: 13px; height: 13px; }
+
+/* 2 · Add money: three networks flow into one balance. */
+.ms-art-deposit { display: block; width: 220px; height: 118px; }
+.ms-art-deposit svg { display: block; width: 220px; height: 96px; overflow: visible; }
+.ms-art-flow { fill: none; stroke: var(--hue); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: .55; animation: ms-flow 1.4s linear infinite; }
+@keyframes ms-flow { to { stroke-dashoffset: -16; } }
+.ms-art-drop { fill: var(--hue); filter: drop-shadow(0 0 4px var(--hue)); }
+.ms-art-src { position: absolute; left: 21px; display: grid; place-items: center; border-radius: 50%; box-shadow: 0 0 0 3px var(--bg-raised); }
+.ms-art-usdc { fill: var(--hue-soft); stroke: var(--hue); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; }
+.ms-art-usdc-t { fill: var(--hue); font: 600 18px var(--type-display); text-anchor: middle; }
+.ms-art-balance { position: absolute; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 6px; }
+.ms-art-balance small { color: var(--text-3); font-size: 11px; font-weight: 500; letter-spacing: .04em; }
+.ms-art-balance b { color: var(--text); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* 3 · Trade: the chart draws, Up is tapped, the result shows. */
+.ms-art-trade { display: grid; gap: 10px; width: 210px; }
+.ms-art-chart { position: relative; display: block; height: 56px; }
+.ms-art-chart svg { position: absolute; inset: 8px 0 0; width: 100%; height: 48px; overflow: visible; }
+.ms-art-area { fill: var(--hue-soft); }
+.ms-art-line { fill: none; stroke: var(--hue); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ms-art-live { position: absolute; right: -4px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 0 var(--hue-soft); animation: ms-live 1.6s var(--ease-out) infinite; }
+@keyframes ms-live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hue) 45%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+.ms-art-pnl {
+  position: absolute; left: 0; top: -4px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 5px;
+  border-radius: var(--r-pill); background: var(--bg-raised); box-shadow: var(--card-edge), 0 6px 18px -10px rgb(0 0 0 / 35%);
+  font-size: 12px; color: var(--text-2);
+}
+.ms-art-pnl b { color: var(--up); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ms-art-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: var(--r-pill); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; }
+.ms-art-seg > * { position: relative; display: grid; place-items: center; height: 26px; border-radius: var(--r-pill); color: var(--text-3); font-weight: 600; }
+.ms-art-seg b { overflow: hidden; background: var(--up-soft); color: var(--up); transition: transform 120ms var(--ease-out); }
+.ms-art-seg b.is-pressed { transform: scale(.95); }
+.ms-art-ripple { position: absolute; inset: -30% 10%; border-radius: 50%; background: color-mix(in srgb, var(--up) 35%, transparent); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ms-art-flow, .ms-art-live, .ms-art-field i { animation: none; }
+}
+
+/* ---------- Tiers (Summit editorial cards: hue top edge, icon tile, big figure, hairline footer) ---------- */
+.ms-tier-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.1vw, 20px); }
+.ms-tier { overflow: hidden; gap: 0; }
+.ms-tier-edge { position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, var(--hue), color-mix(in srgb, var(--hue) 30%, transparent)); }
+.ms-tier-head { display: flex; align-items: center; gap: 12px; }
+.ms-tier-head h3 { margin-top: 0; }
+.ms-tier-head small { color: var(--text-3); font-size: var(--fs-label); }
+.ms-tier-fee { display: flex; align-items: baseline; gap: 8px; margin-top: 28px !important; }
+.ms-tier-fee .num { font: 600 clamp(34px, 2.8vw, 48px)/1 var(--type-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.ms-tier.is-elite .ms-tier-fee .num { color: var(--hue); }
+.ms-tier-fee small { color: var(--text-3); font-size: var(--fs-meta); }
+.ms-tier-volume { margin-top: 8px !important; color: var(--text-2); }
+.ms-tier-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px !important; padding-top: 14px; border-top: 1px solid var(--line); color: var(--text-3); font-size: var(--fs-label); }
+.ms-tier-foot .num { color: var(--text-2); }
+.ms-tier-invite { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; margin-top: clamp(14px, 1.1vw, 20px); }
+.ms-tier-invite p { color: var(--text-2); line-height: 1.5; }
+.ms-tier-invite b { color: var(--text); font-weight: 600; }
+.ms-tier-invite .ms-card-link { align-self: center; margin-top: 0; padding-top: 0; }
+@media (max-width: 860px) {
+  .ms-tier-grid { grid-template-columns: minmax(0, 1fr); }
+  .ms-tier-invite { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .ms-tier-invite .ms-card-link { grid-column: 2; align-self: start; }
+}
+
+/* ---------- Fees ---------- */
+.ms-fees-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(14px, 1.1vw, 20px); align-items: stretch; }
+.ms-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.ms-facts li { display: grid; gap: 4px; justify-items: start; }
+.ms-facts .ui-gicon { margin-bottom: 12px; }
+.ms-fact-value { font: 600 clamp(28px, 2.2vw, 40px)/1 var(--type-display) !important; letter-spacing: -.04em !important; font-variant-numeric: tabular-nums; }
+.ms-fact-word { color: var(--text-3); font-size: var(--fs-label); }
+.ms-fee-card .ms-tiers + .ms-fee-note { margin-top: auto !important; padding-top: 20px; border-top: 1px solid var(--line); }
+.ms-fee-card > .ms-card-link { margin-top: 0; padding-top: 12px; }
+.ms-fee-note { margin-top: 18px !important; color: var(--text-3); font-size: var(--fs-label); line-height: 1.5; }
+.ms-tiers { width: 100%; margin: 8px 0 0; border-collapse: collapse; font-size: var(--fs-ui); }
+.ms-tiers th, .ms-tiers td { padding: 13px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; text-transform: none; letter-spacing: -.005em; }
+.ms-tiers thead th { color: var(--text-3); font-size: var(--fs-label); font-weight: 500; }
+.ms-tiers tbody th { color: var(--text); font-size: var(--fs-ui); font-weight: 600; }
+.ms-tiers td { color: var(--text-2); }
+.ms-tiers td.num, .ms-tiers thead th:last-child { text-align: right; }
+.ms-tiers td.num { color: var(--text); }
+.ms-fee-rows tbody th { font-weight: 500; }
+.ms-fee-rows tbody :is(th, td) { padding-block: 15px; }
+.ms-fee-rows tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.ms-fee-rows tr.is-save td.num { color: var(--accent); }
+/* The maker-only discount: a small tag beside its row's name. */
+.ms-fee-tag {
+  display: inline-flex; align-items: center; height: 20px; margin-left: 10px; padding: 0 8px; vertical-align: 1px;
+  border-radius: var(--r-pill); background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent); font-size: 12px; font-weight: 500; letter-spacing: 0;
+}
+.ms-tiers tr.is-other :is(th, td) { border-bottom: 0; color: var(--text-2); }
+.ms-tiers tbody tr:hover { background: transparent; }
+
+/* The comparison (components/landing/FeeCompare.tsx) */
+.lp-compare { display: grid; gap: 16px; }
+.lp-compare-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
+.lp-compare-size { display: inline-flex; align-items: center; gap: 10px; color: var(--text-3); font-size: var(--fs-meta); }
+.lp-compare-size .ui-segment .num { font-size: var(--fs-meta); }
+.lp-compare > ul:first-of-type { display: grid; }
+.lp-compare li[data-row] {
+  display: grid; grid-template-columns: minmax(150px, 1.2fr) minmax(0, 2fr) 4.2em 5.6em; align-items: center; gap: 16px;
+  min-height: 42px; border-top: 1px solid var(--line); font-size: var(--fs-meta);
+}
+.lp-compare-who { overflow: hidden; color: var(--text-3); text-overflow: ellipsis; white-space: nowrap; }
+.lp-compare-who b { color: var(--text-2); font-weight: 500; }
+.lp-compare li[data-ours] .lp-compare-who b { color: var(--text); font-weight: 600; }
+.lp-compare-track { position: relative; height: 6px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 5%, transparent); overflow: hidden; }
+.lp-compare-track i { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: color-mix(in srgb, var(--text) 26%, transparent); transition: width 1100ms var(--ease-enter) var(--d); }
+.lp-compare li[data-ours] .lp-compare-track i { background: var(--accent-fill); }
+.lp-compare-pct { color: var(--text-3); text-align: right; }
+.lp-compare-usd { color: var(--text); font-weight: 500; text-align: right; }
+.lp-compare li[data-ours] .lp-compare-usd { color: var(--accent); }
+.lp-compare-usd small { margin-right: 4px; color: var(--text-3); font-size: 13px; }
+.lp-compare-points { display: flex; flex-wrap: wrap; gap: 8px; }
+.lp-compare-points li {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 9px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text-2); font-size: var(--fs-label);
+}
+.lp-compare-points svg { width: 14px; height: 14px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lp-compare-note { color: var(--text-3); font-size: var(--fs-label); }
+
+/* ---------- Questions ---------- */
+.ms-faq-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: clamp(32px, 5vw, 120px); align-items: start; }
+.ms-faq-grid .ms-head { position: sticky; top: calc(var(--header-h, 72px) + 32px); margin-bottom: 0; }
+.ms-faq-list { padding-block: 6px; }
+.ms-faq-list details + details { border-top: 1px solid var(--line); }
+.ms-faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0;
+  font: 500 clamp(17px, 1.1vw, 20px)/1.35 var(--type-display); letter-spacing: -.015em;
+  cursor: pointer; list-style: none; transition: color var(--t-fast) var(--ease-out);
+}
+.ms-faq summary::-webkit-details-marker { display: none; }
+.ms-faq summary:hover { color: var(--text); }
+.ms-faq summary .ms-icon-plus {
+  box-sizing: content-box; width: 14px; height: 14px; padding: 7px; border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text-2);
+  transition: transform var(--t-base) var(--ease-out), background-color var(--t-fast);
+}
+.ms-faq details[open] summary .ms-icon-plus { transform: rotate(45deg); }
+.ms-faq details p { max-width: 62ch; padding: 0 48px 22px 0; color: var(--text-2); }
+.ms-faq details[open] p { animation: ms-open var(--t-slow) var(--ease-enter); }
+@keyframes ms-open { from { opacity: 0; transform: translateY(-4px); } }
+.ms-faq details b { color: var(--text); font-weight: 500; }
+.ms-faq details a { color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset: 3px; }
+
+/* ---------- The last call, over the mountains ---------- */
+.ms-final { padding-block: clamp(120px, 12vw, 220px) clamp(72px, 8vw, 140px); }
+.ms-final-copy { display: grid; justify-items: center; text-align: center; }
+.ms-final h2 { font-size: clamp(44px, 4.4vw, 88px); line-height: .98; letter-spacing: -.05em; }
+
+/* The footer of this page lets the mountains through (its own look: landing.css). */
+.ms .af { margin-top: 0; }
+
+/* ---------- Narrower desktops, tablets and phones ---------- */
+@media (max-width: 1180px) {
+  .ms-ticket { grid-column: span 6; }
+  .ms-popular { grid-column: span 6; }
+  .ms-basket, .ms-automate { grid-column: span 6; }
+  .ms-league, .ms-safety { grid-column: span 6; }
+  .ms-safety-list { grid-template-columns: minmax(0, 1fr); }
+  .ms-rows li { grid-template-columns: 1.1em 30px 4em minmax(0, 1fr) 6.5em; }
+  .ms-rows .ms-change { display: none; }
+  .ms-ways-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Two columns: Invest is alone on its row under Trade, so it takes the row (no empty half). */
+  .ms-way.is-invest { grid-column: 1 / -1; }
+  .ms-way.is-invest ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .ms-safety-body { grid-template-columns: minmax(0, 1fr); }
+  .ms-vault { display: none; }
+  .ms-fees-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .ms-hero { min-height: 0; padding-top: calc(var(--header-h, 64px) + 48px); }
+  .ms-bento { grid-template-columns: minmax(0, 1fr); }
+  .ms-bento > * { grid-column: auto !important; grid-row: auto !important; }
+  .ms-steps { grid-template-columns: minmax(0, 1fr); }
+  .ms-faq-grid { grid-template-columns: minmax(0, 1fr); }
+  .ms-faq-grid .ms-head { position: static; }
+  .ms-ways-grid { grid-template-columns: minmax(0, 1fr); }
+  .ms-way:is(.is-trade, .is-social, .is-account) { grid-column: auto; display: block; }
+  .ms-way ul { grid-template-columns: minmax(0, 1fr) !important; }
+  .lp-compare li[data-row] { grid-template-columns: minmax(0, 1fr) 4em 5.4em; }
+  .lp-compare li[data-row] .lp-compare-track { display: none; }
+  .ms-chip-coin { min-width: 0; }
+  /* Runs on: one line of names in its pill (the label drops so it never wraps). */
+  .ms-rails { flex-wrap: nowrap; gap: 18px; padding: 9px 18px; }
+  .ms-rails > span:not(.ms-rail) { display: none; }
+  .ms-rail { font-size: 14px; }
+  /* Fees: the three figures side by side, the size switch on its own row. */
+  .ms-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ms-facts .ui-gicon { margin-bottom: 8px; }
+  .ms-fact-value { font-size: 22px !important; }
+  .lp-compare-size { flex-wrap: wrap; row-gap: 8px; }
+  .lp-compare-size .ui-segmented { order: 3; flex-basis: 100%; }
+  .lp-compare-size .ui-segmented .ui-segment { flex: 1; }
+}
+/* Arctic Day on a phone: the snowy ridges sit right behind the hero's last lines and the next heading, so the sky's
+   lower half is calmed with the day ground (a flat wash, no glow), and the risk line reads in full ink. */
+@media (max-width: 860px) {
+  :root[data-theme='light'] .ms-sky-shade {
+    background:
+      linear-gradient(0deg, color-mix(in srgb, var(--bg) 78%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 30%, transparent 55%),
+      radial-gradient(52% 38% at 50% 42%, color-mix(in srgb, var(--bg) 62%, transparent), transparent 75%);
+  }
+  :root[data-theme='light'] .ms-hero-risk { color: var(--text-2); }
+}
+
+/* ---------- Motion off ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ms-rise, .ms-chip-live i, .ms-faq details[open] p { animation: none; }
+  .ms-icon-arrow, .ms-art, .ms-bar i, .lp-compare-track i { transition: none; }
+  .ms-card-kicker i.is-live, .ms-pulse-line i, .ms-vault-ring, .ms-art-field i, .ms-art-flow { animation: none; }
+}

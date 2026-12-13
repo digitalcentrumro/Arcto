@@ -1,0 +1,10 @@
+/* ==========================================================================
+   Wallet menu (signed in, tap the wallet button). One surface, rows split by lines, actions as text — no boxes
+   inside it. Larger screens: a menu under the wallet button. Phones: the bottom sheet (MobileSheet).
+   ========================================================================== */
+@keyframes wallet-pop-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+
+/* Numbers that count up and roll to new values: a short mint (up) or red (down) flash on change. */
+.rolling-number { transition: color 900ms var(--ease-out, ease-out); }
+.rolling-number.is-up { color: var(--mint); transition-duration: 120ms; }
+.rolling-number.is-down { color: var(--down); transition-duration: 120ms; }

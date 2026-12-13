@@ -1,0 +1,88 @@
+/* Arcto hero scenes (plan §6.10): Aurora Night (dark) and Arctic Day (light).
+   The scene fills its positioned parent and never takes input or space. The CSS below is also the still
+   background shown before the first WebGL frame and wherever WebGL is missing. */
+
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+  /* Aurora Night still (default theme is dark) */
+  background:
+    radial-gradient(60% 45% at 74% 38%, color-mix(in srgb, var(--aurora-2, #3aa8e0) 16%, transparent), transparent 70%),
+    radial-gradient(48% 30% at 66% 52%, color-mix(in srgb, var(--aurora-1, #5ee0a8) 20%, transparent), transparent 72%),
+    radial-gradient(40% 26% at 84% 20%, color-mix(in srgb, var(--aurora-3, #2f6bff) 12%, transparent), transparent 70%),
+    linear-gradient(to bottom, #181816 0%, #1e1e1c 52%, #272622 100%);
+}
+
+:root[data-theme='light'] .hero-scene:not([data-scene='dark']),
+.hero-scene[data-scene='light'] {
+  /* Cream Day still: warm morning sky, low sun upper left */
+  background:
+    radial-gradient(38% 34% at 20% 44%, rgb(255 246 228 / 0.75), transparent 70%),
+    linear-gradient(to bottom, #d9d3c6 0%, #e8e2d5 38%, #f0ebdf 70%, #f3eee3 100%);
+}
+
+/* Ridge silhouettes for the still (static SVG, ~1-2 KB); the WebGL canvas covers them once it is ready. */
+.hero-scene::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 30%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 400' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%23262522' d='M0 400L0 360L22 352L45 351L68 343L90 335L112 331L135 328L158 324L180 316L202 308L225 304L248 302L270 302L292 298L315 301L338 300L360 305L382 313L405 319L428 322L450 324L472 325L495 321L518 326L540 326L562 328L585 326L608 322L630 317L652 312L675 309L698 310L720 304L742 305L765 307L788 305L810 301L832 300L855 297L878 286L900 279L922 270L945 260L968 254L990 245L1012 240L1035 252L1058 259L1080 266L1102 277L1125 281L1148 280L1170 286L1192 290L1215 287L1238 291L1260 298L1282 302L1305 311L1328 324L1350 331L1372 333L1395 339L1418 341L1440 341L1440 400Z'/%3E%3Cpath fill='%23121211' d='M0 400L0 400L22 395L45 393L68 394L90 393L112 391L135 391L158 386L180 383L202 378L225 377L248 379L270 376L292 376L315 374L338 377L360 377L382 375L405 374L428 371L450 367L472 360L495 356L518 353L540 349L562 345L585 344L608 340L630 339L652 336L675 331L698 331L720 330L742 332L765 337L788 338L810 339L832 340L855 341L878 343L900 343L922 338L945 335L968 335L990 333L1012 332L1035 332L1058 332L1080 333L1102 336L1125 339L1148 342L1170 342L1192 348L1215 356L1238 358L1260 364L1282 364L1305 362L1328 365L1350 367L1372 365L1395 367L1418 367L1440 367L1440 400Z'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+}
+
+:root[data-theme='light'] .hero-scene:not([data-scene='dark'])::before,
+.hero-scene[data-scene='light']::before {
+  height: 46%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 400' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%23d8d0c2' d='M0 400L0 212L22 206L45 205L68 206L90 205L112 193L135 187L158 172L180 171L202 178L225 175L248 182L270 181L292 189L315 190L338 193L360 202L382 214L405 224L428 226L450 230L472 235L495 236L518 243L540 250L562 246L585 239L608 237L630 231L652 232L675 234L698 232L720 230L742 226L765 228L788 217L810 210L832 197L855 191L878 184L900 183L922 175L945 175L968 167L990 162L1012 158L1035 146L1058 135L1080 129L1102 111L1125 98L1148 79L1170 63L1192 60L1215 83L1238 103L1260 122L1282 132L1305 135L1328 141L1350 152L1372 158L1395 163L1418 168L1440 167L1440 400Z'/%3E%3Cpath fill='%23bfb5a5' d='M0 400L0 310L22 302L45 295L68 293L90 290L112 288L135 284L158 279L180 280L202 276L225 276L248 274L270 274L292 269L315 265L338 258L360 248L382 248L405 246L428 240L450 232L472 227L495 216L518 207L540 199L562 192L585 190L608 192L630 196L652 198L675 199L698 193L720 192L742 196L765 204L788 209L810 208L832 218L855 225L878 226L900 232L922 235L945 237L968 237L990 242L1012 247L1035 251L1058 257L1080 258L1102 260L1125 263L1148 268L1170 275L1192 276L1215 274L1238 276L1260 273L1282 274L1305 272L1328 271L1350 275L1372 279L1395 286L1418 293L1440 296L1440 400Z'/%3E%3Cpath fill='%238a8173' d='M0 400L0 331L22 331L45 333L68 333L90 335L112 338L135 340L158 337L180 337L202 336L225 338L248 341L270 339L292 334L315 334L338 332L360 327L382 326L405 321L428 324L450 322L472 319L495 315L518 315L540 309L562 305L585 300L608 293L630 284L652 282L675 281L698 282L720 283L742 282L765 287L788 286L810 286L832 286L855 283L878 280L900 281L922 286L945 294L968 295L990 301L1012 306L1035 314L1058 317L1080 325L1102 331L1125 333L1148 342L1170 348L1192 350L1215 357L1238 365L1260 367L1282 362L1305 362L1328 360L1350 363L1372 365L1395 363L1418 369L1440 370L1440 400Z'/%3E%3Cpath fill='%234a453d' d='M0 400L0 345L22 344L45 345L68 345L90 342L112 342L135 340L158 340L180 341L202 340L225 340L248 341L270 341L292 342L315 346L338 346L360 347L382 349L405 351L428 355L450 357L472 362L495 367L518 370L540 372L562 373L585 374L608 378L630 381L652 385L675 388L698 395L720 399L742 400L765 399L788 398L810 396L832 394L855 392L878 392L900 391L922 389L945 389L968 388L990 388L1012 386L1035 385L1058 381L1080 377L1102 377L1125 375L1148 376L1170 375L1192 375L1215 372L1238 369L1260 365L1282 362L1305 361L1328 361L1350 362L1372 362L1395 362L1418 364L1440 365L1440 400Z'/%3E%3C/svg%3E");
+}
+
+/* The stand-in ridges only where WebGL can't draw (data-webgl="failed"); before the first frame the plain sky shows and
+   the real scene fades in over it, never a placeholder that then jumps to the real one (HeroScene.tsx). */
+.hero-scene:not([data-webgl='failed'])::before { visibility: hidden; }
+
+.hero-scene__host {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-scene__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hero-scene__canvas.is-ready {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scene__canvas {
+    transition: none;
+  }
+}
+
+/* Optional: blend the bottom of the hero into the page. Put <div class="scene-fade" /> after the scene,
+   inside the same positioned parent. Height can be tuned per hero with --scene-fade-height. */
+
+/* Hero mount (components/LandingPage.tsx BarField, used by the Swap and Perps heroes): fills the hero behind its content. */
+.hero-scene-mount { position: absolute; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+
+/* Phones: the hero stacks the ticket, the chart and the text, so it grows far taller than one screen. The scene stays
+   at the top (about one screen) and fades out, so the chart, About and metrics below sit on the plain page. */
+@media (max-width: 860px) {
+  .hero-scene-mount {
+    inset: 0 0 auto;
+    height: min(100svh, 760px);
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+}

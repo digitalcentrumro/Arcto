@@ -1,0 +1,40 @@
+---
+import '../../../styles/fonts.css';
+import '../../../styles/markets-onair.css';
+import { clientIp } from '../../../server/client-ip';
+import { sharedRateLimit } from '../../../server/redis';
+import { onairDeps, publicOverlay } from '../../../server/markets-onair';
+import { isToken, overlayHtml } from '../../../components/markets/modes/onair/model';
+import { arctoOrigins } from '../../../lib/site';
+import { BRAND } from '../../../lib/brand';
+
+export const prerender = false;
+
+/**
+ * On air overlay (OBS browser source). Under /og/ so site routing lets OBS in: no session, no cookie
+ * banner, transparent page. Server-renders the first frame; the script polls every 5 s. Unknown token: 404. Never indexed.
+ */
+const token = String(Astro.params.token ?? '');
+let peer: string | null = null;
+try { peer = Astro.clientAddress; } catch { peer = null; }
+const limited = isToken(token) ? await sharedRateLimit('og-onair-page', clientIp(Astro.request, peer), 60, 60).catch(() => 0) : 0;
+const deps = onairDeps();
+const view = isToken(token) && deps && !limited ? await publicOverlay(token, arctoOrigins(Astro.url).app, deps).catch(() => null) : null;
+if (!view) Astro.response.status = limited ? 429 : 404;
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+Astro.response.headers.set('Cache-Control', 'no-store');
+const html = view ? overlayHtml(view) : '';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`Live · ${BRAND.name}`}</title>
+  </head>
+  <body class="oa-page">
+    <div id="oa-root" data-token={view ? token : ''} set:html={html} />
+    <script src="../../../components/markets/modes/onair/overlay-client.ts"></script>
+  </body>
+</html>

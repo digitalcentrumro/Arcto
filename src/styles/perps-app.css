@@ -1,0 +1,196 @@
+/* ==========================================================================
+   Perps parts shared by the trading screens (src/components/perps-app/): the market list (Trade's picker, Calls,
+   Baskets · Build your own, the basket list), "Your trades" (TradeCards, BucketCard), the header's balance, and the frame
+   the mode pages sit in (.pz-mode). v3 Polar (6 Dec 2026): search in a well, groups as a pill track, rows that light
+   up on hover, the chosen row on a lit pill that slides; open trades as inner panels; every number in tabular Inter.
+   ========================================================================== */
+
+/* ---------- The mode-page frame (Baskets, Automate, Earn, Social, engine pages) ---------- */
+.pz {
+  --pz-line: var(--line);
+  --pz-gap: clamp(18px, 2vw, 28px);
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 48px;
+  color: var(--text);
+  font-family: var(--type-ui);
+}
+.pz .num { font-family: var(--type-data); font-variant-numeric: tabular-nums; }
+.pz .is-up { color: var(--up); }
+.pz .is-down { color: var(--down); }
+.pz button { font: inherit; }
+/* Colour inherits only where a button has none of its own. */
+:where(.pz) button { color: inherit; }
+.pz button:disabled { cursor: default; }
+.pz svg:not([fill='currentColor']) { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.pz.pz-mode { max-width: none; margin: 0; padding: 0; font-family: inherit; }
+.pz-mode .mk-glyph { stroke-width: 1.5; }
+.pz-mode .mk-stage { container-type: inline-size; }
+/* The tickets are laid out for ~380 px: the shell's ticket column. */
+@media (min-width: 861px) {
+  .pz-mode .mk-shell-body { grid-template-columns: minmax(0, 1fr) clamp(384px, 27vw, 440px); }
+}
+.pzm-hub { padding-top: 0; }
+
+/* Header aside: the balance (rolls when it changes) and a quiet Add money (the ticket keeps the one solid button). */
+.pzm-account { display: flex; align-items: center; gap: 14px; }
+.pzm-balance { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.pzm-balance b { color: var(--text); font: 600 20px/1.1 var(--type-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.pzm-balance b number-flow-react { font-family: var(--type-display); }
+.pzm-account .ui-button-quiet {
+  background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text);
+}
+.pzm-account .ui-button-quiet:not(:disabled):hover { background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); }
+
+/* "More ways to trade BTC": links with each mode's mark, a hairline above. */
+.pzm-more { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+.pzm-more h2 { margin: 0; color: var(--text-3); font: 500 var(--fs-kicker) var(--type-ui); }
+.pzm-more ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pzm-more a {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 10px; border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); font-size: var(--fs-meta); text-decoration: none;
+  transition: color var(--t-fast), background-color var(--t-fast), box-shadow var(--t-fast);
+}
+.pzm-more a b { font-weight: 600; }
+.pzm-more a > span { color: var(--text-3); transition: transform var(--t-base) var(--ease-out); }
+.pzm-more a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pzm-more a:hover > span { color: var(--text); transform: translateX(2px); }
+
+/* The ticket panel's raw fields: the kit's wells draw the field, the app's older boxed input look never applies. */
+.pt { display: flex; flex-direction: column; }
+.pt input { border: 0 !important; border-radius: 0 !important; min-height: 0 !important; }
+.pt input:not(.ui-numfield-input) { padding-inline: 0 !important; background: none !important; box-shadow: none !important; }
+
+/* ---------- The market list (MarketList, BucketList, BlendMarketList) ---------- */
+.pz-markets { display: flex; flex-direction: column; min-height: 0; }
+.pz-search {
+  display: flex; align-items: center; gap: 10px; flex: none; height: 42px; padding: 0 14px;
+  border-radius: var(--r-pill); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-3); transition: box-shadow var(--t-fast) var(--ease-out);
+}
+.pz-search:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pz-search:focus-within { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
+.pz-search svg { width: 16px; height: 16px; flex: none; }
+:root:root:root:root .pz-search input {
+  width: 100%; min-width: 0; height: 40px; min-height: 0; padding: 0; border: 0; background: none !important; box-shadow: none !important;
+  color: var(--text); font: 400 var(--fs-ui) var(--type-ui); outline: none;
+}
+.pz-search input::placeholder { color: var(--text-3); }
+.pz-search input::-webkit-search-cancel-button { filter: grayscale(1); opacity: .6; }
+.pz-tabs { flex: none; padding-top: 10px; }
+.pz-tabs .ui-tabs-list { display: flex; width: 100%; }
+.pz-tabs .ui-tab { flex: 1; justify-content: center; padding-inline: 8px; }
+.pz-market-cols {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 66px; gap: 12px; flex: none;
+  padding: 12px 10px 6px 50px; color: var(--text-3); font-size: var(--fs-label);
+}
+.pz-market-cols > span + span { text-align: right; }
+.pz-market-rows { flex: 1; min-height: 0; margin: 0; padding: 0 0 12px; overflow-y: auto; overflow-x: hidden; list-style: none; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+/* One row a market: icon · name over its plain name · price · today's move. */
+.pz-market {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 66px; align-items: center; gap: 12px;
+  width: 100%; min-height: 52px; padding: 0 10px; border: 0; border-radius: 14px; background: none; color: var(--text-2);
+  text-align: left; cursor: pointer; transition: background-color var(--t-fast) var(--ease-out);
+}
+.pz-market:hover { background: color-mix(in srgb, var(--text) 4.5%, transparent); }
+.pz-market:focus-visible { outline-offset: -2px !important; }
+.pz-market .coin-icon, .pz-market > img { width: 26px !important; height: 26px !important; border-radius: 50%; }
+.pz-market-name { display: grid; gap: 3px; min-width: 0; }
+.pz-market-name b { overflow: hidden; color: var(--text); font: 600 var(--fs-ui)/1.2 var(--type-ui); letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+.pz-market-name small { overflow: hidden; color: var(--text-3); font-size: 13px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.pz-market-px { justify-self: end; color: var(--text); font: 500 var(--fs-meta) var(--type-data); font-variant-numeric: tabular-nums; }
+.pz-market-move {
+  justify-self: end; min-width: 58px; padding: 4px 8px; border-radius: var(--r-pill); text-align: center;
+  font: 500 13px/1.1 var(--type-data); font-variant-numeric: tabular-nums;
+}
+.pz-market-move.is-up { color: var(--up); background: var(--up-soft); }
+.pz-market-move.is-down { color: var(--down); background: var(--down-soft); }
+.pz-market-move.is-flat { color: var(--text-3); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.pz-market-move:empty { background: none; }
+/* The chosen market: the kit's .ui-picked (a soft fill and a glowing leading bar in the coin's colour). */
+.pz-market.ui-picked { border-radius: 14px; }
+.pz-market.ui-picked .pz-market-name b { color: var(--text); }
+/* Build your own (BlendMarketList): several rows can be picked; each one looks like the kit's .ui-picked (a soft fill and
+   a leading bar, never an outlined box, no glow) with its tick as the kit's check disc. */
+.pz-markets .mx-bl-market .pz-market-line { display: none; }
+.pz-markets .mx-bl-market.is-active {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.pz-markets .mx-bl-market.is-active::before {
+  content: ''; position: absolute; top: 22%; bottom: 22%; left: 0; width: 3px; border-radius: 0 3px 3px 0;
+  background: var(--accent-fill); box-shadow: none;
+}
+.pz-markets .mx-bl-market.is-active .pz-market-name b { color: var(--text); }
+.pz-markets .mx-bl-tick {
+  box-sizing: content-box; width: 12px; height: 12px; padding: 4px; border-radius: 50%; stroke-width: 3;
+  background: var(--accent-fill); color: var(--accent-ink) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.pz-market-skeleton { display: grid; grid-template-columns: 26px minmax(0, 1fr) 72px; align-items: center; gap: 12px; height: 52px; padding: 0 10px; }
+.pz-market-skeleton .ui-skeleton.is-circle { width: 26px; height: 26px; }
+.pz-market-skeleton .ui-skeleton { height: 12px; }
+.pz-market-skeleton .ui-skeleton:nth-child(2) { width: 56%; }
+.pz-empty-line { padding: 8px 0; }
+.pz-empty-line .ui-empty { padding-block: 28px; }
+
+/* The list beside a chart fills its column (perps-hero.css .pz-dock-list). */
+.pz-dock-markets .pz-markets { position: absolute; inset: 0; }
+
+/* ---------- Your trades (TradeCards, BucketCard): inner panels, the result big ---------- */
+.pz-trades { min-width: 0; }
+.pz-trades .num { font-family: var(--type-data); font-variant-numeric: tabular-nums; }
+.pz-trades .is-up { color: var(--up); }
+.pz-trades .is-down { color: var(--down); }
+.pz-col-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.pz-col-title .num { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-2); font-size: 13px; }
+.pz-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+
+.pz-card {
+  overflow: hidden; padding: 18px 18px 12px; border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--text) 2.5%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+}
+.pz-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pz-card-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; }
+.pz-card-name .coin-icon { border-radius: 50%; }
+.pz-card-name b { font: 600 16px/1.2 var(--type-display); letter-spacing: -.015em; transition: color var(--t-fast); }
+.pz-card-name > span { padding: 3px 8px; border-radius: var(--r-pill); font-size: var(--fs-label); font-weight: 600; }
+.pz-card-name > span.is-up { background: var(--up-soft); }
+.pz-card-name > span.is-down { background: var(--down-soft); }
+.pz-card-name small { color: var(--text-3); font-size: var(--fs-label); }
+button.pz-card-name:hover b { color: var(--accent); }
+.pz-card-pnl { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 4px; }
+.pz-card-pnl b { font: 600 clamp(30px, 2.2vw, 40px)/1 var(--type-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.pz-card-pnl small { font: 500 var(--fs-ui) var(--type-data); }
+.pz-card-line { margin: 6px 0 0; color: var(--text-3); font-size: var(--fs-meta); }
+.pz-card-line b { color: var(--text-2); font-weight: 500; }
+.pz-room { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; color: var(--text-3); font-size: var(--fs-label); }
+.pz-room i { position: relative; display: block; height: 4px; overflow: hidden; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.pz-room i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--room); border-radius: inherit; background: var(--up); transition: width var(--t-base) var(--ease-out); }
+.pz-room.is-watch i::after { background: var(--warn); }
+.pz-room.is-tight i::after { background: var(--down); }
+.pz-room.is-tight span { color: var(--down); }
+.pz-card-finish { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 0; color: var(--text-2); font-size: var(--fs-meta); }
+.pz-card-finish small { color: var(--text-3); font-size: var(--fs-label); }
+/* Four quiet actions on one hairline row. */
+.pz-actions { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 14px -6px 0; padding-top: 10px; border-top: 1px solid var(--line); }
+
+.pz-results { margin-top: 24px; }
+.pz-results ul { margin: 0; padding: 0; list-style: none; }
+.pz-results li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto 28px; align-items: center; gap: 12px; min-height: 48px; padding: 0 6px; border-radius: 12px; font-size: var(--fs-meta); transition: background-color var(--t-fast); }
+.pz-results li + li { box-shadow: inset 0 1px 0 var(--line); }
+.pz-results li:hover { background: color-mix(in srgb, var(--text) 3.5%, transparent); }
+.pz-results .coin-icon { border-radius: 50%; }
+.pz-result-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.pz-result-name b { font-weight: 600; }
+.pz-result-name small { font-size: var(--fs-label); }
+.pz-result-pnl { font-weight: 500; }
+.pz-result-when { color: var(--text-3); font-size: var(--fs-label); }
+.pz-results-pages { display: flex; align-items: center; justify-content: center; gap: 16px; padding-top: 10px; color: var(--text-3); font-size: var(--fs-label); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-market, .pz-results li, .pz-search { transition: none; }
+}

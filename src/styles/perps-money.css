@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Money windows, v3 "Polar" (DepositSheet, WithdrawSheet, MoveSheet, the withdraw confirm step) in the kit's window
+   (ui/Sheet). The kit draws the window, the tabs (a pill track), the amount (ui/NumberField: a big figure in a sunken
+   well), the buttons and the rows. This file lays the flow out: a payer chip, choices as pill chips (the chosen one lit),
+   a summary well (fee, network, what you get, the total line larger), the QR on a white tile in a framed panel, the
+   address in a well. Tokens only, both themes; one solid button per view.
+   ========================================================================== */
+
+.pm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.pm-pane { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.pm-sheet .ui-tabs-list { display: flex; }
+.pm-sheet .ui-tabs-list .ui-tab { flex: 1; justify-content: center; }
+
+/* Small label/value lines. */
+.pm-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: var(--text-3); font-size: var(--fs-meta); }
+.pm-line b, .ui-numfield-hint b { color: var(--text); font-weight: 600; }
+.pm-line .mono { color: var(--text-2); font-size: var(--fs-label); }
+
+/* The summary well: label left, figure right; the total line larger, on a hairline. */
+.pm-summary {
+  display: grid; gap: 0; margin: 0; padding: 6px 16px;
+  border-radius: var(--r-md); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line);
+}
+.pm-summary > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 40px; padding: 10px 0; }
+.pm-summary > div + div { border-top: 1px solid var(--line); }
+.pm-summary dt { color: var(--text-3); font-size: var(--fs-meta); }
+.pm-summary dd { min-width: 0; margin: 0; overflow: hidden; color: var(--text-2); font-size: var(--fs-meta); text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.pm-summary dd b { color: var(--text); font-weight: 600; }
+.pm-summary dd .mono { color: var(--text-3); font-size: var(--fs-label); }
+.pm-summary > .is-total dt { color: var(--text-2); font-weight: 500; }
+.pm-summary > .is-total dd { color: var(--text-2); font-size: var(--fs-ui); }
+.pm-summary > .is-total dd b { font: 600 20px/1 var(--type-display); letter-spacing: -.03em; }
+
+/* The payer: its icon, name and address on one chip-like line. */
+.pm-from {
+  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 10px;
+  border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+}
+.pm-from-text { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0; overflow: hidden; color: var(--text); font-size: var(--fs-ui); white-space: nowrap; text-overflow: ellipsis; }
+.pm-from-text small { color: var(--text-3); font-size: var(--fs-label); }
+.pm-from-text .mono { color: var(--text-3); font-size: var(--fs-label); }
+.pm-from .pm-wallet-icon { width: 28px; height: 28px; border-radius: 50%; }
+
+/* Network + pasted token address: the kit's well (ui.css styles bare inputs inside a Sheet). */
+.pm-field { display: grid; gap: 6px; }
+.pm-field small { color: var(--text-2); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+:root:root .pm-field :is(input, select) { width: 100%; min-width: 0; }
+:root:root .pm-field input.mono { font-family: var(--type-data); font-size: 14px; }
+:root:root .pm-field input[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--down), 0 0 0 4px var(--down-soft); }
+:root:root .pm-field select { padding-right: 36px; background-position: right 12px center; background-size: 16px; background-repeat: no-repeat; cursor: pointer; }
+.pm-last4 { margin: 2px 0 4px; }
+:root:root .pm-last4 input { width: 7ch; letter-spacing: .2em; font-size: 16px; }
+
+/* Choices as pill chips: tokens on the chosen network, recent addresses. The chosen one is lit. */
+.pm-tokens, .pm-recent { display: flex; flex-wrap: wrap; gap: 6px; }
+.pm-recent { margin-top: -6px; }
+:root .pm :is(.pm-tokens, .pm-recent) .pm-text {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; min-height: 0; padding: 0 12px;
+  border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-2); font: 500 var(--fs-meta)/1 var(--type-ui); cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+}
+:root .pm :is(.pm-tokens, .pm-recent) .pm-text:not(:disabled):hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+:root .pm :is(.pm-tokens, .pm-recent) .pm-text:is([aria-checked='true'], [aria-pressed='true']) {
+  color: var(--text); background: color-mix(in srgb, var(--text) 11%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgb(255 255 255 / 6%); font-weight: 600;
+}
+.pm-tokens img { width: 16px; height: 16px; border-radius: 50%; }
+
+.pm-error, .pm-warn { margin: 0; font-size: var(--fs-meta); line-height: 1.45; }
+.pm-error { color: var(--down); }
+.pm-warn, .pm-warn-text { color: var(--warn); }
+.pm-warn { padding: 10px 14px; border-radius: var(--r-sm); background: var(--warn-soft); }
+.pm-note { margin: 0; color: var(--text-3); font-size: var(--fs-label); line-height: 1.5; text-align: center; }
+.pm-empty.ui-empty { padding: 12px 0 4px; }
+
+/* Browser wallets to pay from: the kit's rows with the wallet's own icon. */
+.pm-wallet-icon { flex: none; width: 32px; height: 32px; border-radius: 10px; }
+.pm-wallet-icon.is-blank { display: inline-grid; place-items: center; background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text-2); }
+.pm-wallets .ui-row { min-height: 60px; }
+.pm-wallet-wait { color: var(--accent); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+
+/* Destination: saved addresses (Withdraw) and Spaces (Move). */
+.pm-to { display: grid; gap: 8px; }
+.pm-to-label { color: var(--text-2); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.pm-to .ui-list { padding: 0 14px; border-radius: var(--r-md); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line); }
+.pm-to .ui-row.is-action { margin-inline: -10px; padding-inline: 10px; width: calc(100% + 20px); }
+
+.pm-spaces { display: flex; flex-wrap: wrap; gap: 8px; }
+:root .pm .pm-space {
+  display: inline-flex; align-items: center; gap: 10px; height: 44px; min-height: 0; padding: 0 16px 0 8px;
+  border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-2); font: 500 var(--fs-ui)/1.2 var(--type-ui); cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+}
+:root .pm .pm-space:not(:disabled):hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+:root .pm .pm-space[aria-checked='true'] { color: var(--text); font-weight: 600; padding-right: 8px; }
+:root .pm .pm-space.ui-picked::before { display: none; }
+
+/* Send to address: the QR on a white tile in a framed panel, the address in a well with Copy. */
+.pm-receive { justify-items: stretch; }
+.pm-qr-panel {
+  position: relative; display: grid; justify-items: center; gap: 14px; padding: 22px 16px 16px; overflow: hidden;
+  border-radius: var(--r-lg); background: var(--card-fill); box-shadow: var(--card-edge);
+}
+.pm-qr-panel::before {
+  content: ''; position: absolute; inset: -50% -20% auto; height: 120%; pointer-events: none;
+  background: none;
+}
+.pm-qr-frame { position: relative; display: inline-flex; padding: 10px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px var(--line-strong), 0 20px 40px -20px rgb(0 0 0 / 60%); }
+.pm-qr { display: block; width: 168px; height: 168px; border-radius: 10px; background: #fff; }
+.pm-net {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-2); font: 500 var(--fs-label)/1 var(--type-ui);
+}
+.pm-net-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--aurora-3); }
+.pm-address {
+  display: flex; align-items: center; gap: 10px; max-width: 100%; margin: 0; padding: 10px 8px 10px 16px;
+  border-radius: var(--r-md); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.pm-address code { flex: 1; min-width: 0; color: var(--text); font-size: var(--fs-label); line-height: 1.5; word-break: break-all; }
+.pm-receive .pm-line { justify-content: center; }
+
+/* Confirm step: the rows in a well, the address wrapping, the total line larger; Cancel as text beside the button. */
+.pm-confirm .pm-confirm-rows { padding: 2px 16px; border-radius: var(--r-md); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line); }
+.pm-confirm .ui-row { min-height: 48px; padding-block: 10px; }
+.pm-confirm .ui-row-label { color: var(--text-3); font-weight: 400; }
+.pm-confirm .ui-row-value { flex: 0 1 auto; min-width: 0; max-width: 72%; }
+.pm-confirm .ui-row.is-total .ui-row-label { color: var(--text); font-weight: 500; }
+.pm-confirm .ui-row.is-total .ui-row-main { font: 600 20px/1.1 var(--type-display); letter-spacing: -.03em; }
+.pm-confirm .two-step-to { display: block; font-size: var(--fs-label); line-height: 1.45; word-break: break-all; }
+.pm-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 4px; }
+.pm-actions .ui-button-primary { flex: 1; min-width: 140px; }
+.pm-note.is-warn { color: var(--warn); }

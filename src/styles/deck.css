@@ -1,0 +1,180 @@
+/* ==========================================================================
+   "Deck": the unified desktop frame (under local review; <html data-desk='deck'>, desktop widths only).
+
+   One screen for every product:
+     header   brand · live price tape · alerts and wallet
+     spine    the nine products down the left edge, each with a live readout
+     stage    the product itself, edge to edge
+   One light: a mint line sits on the divider beside the active product and its glow spills into the stage.
+   Switching slides the light along the spine and glides the stage in the same direction. Pages stay mounted
+   (SwapWorkspace keeps them alive), so nothing reloads.
+
+   Trade floor (Swap and Limit & DCA): the market (token, live price, chart) on the stage, the trade form docked on
+   the right, rewards / contest / recent swaps in a strip under the chart.
+   ========================================================================== */
+@property --deck-light-y { syntax: '<length>'; inherits: true; initial-value: -400px; }
+
+@media (min-width: 861px) {
+  :root[data-desk='deck'] { --spine-w: 232px; --dock-w: 448px; }
+
+  /* ---------- Header: brand · tape · actions ---------- */
+  :root[data-desk='deck'] .site-header { box-shadow: 0 1px 0 var(--line); }
+  :root[data-desk='deck'] .header-inner { grid-template-columns: var(--spine-w) minmax(0, 1fr) auto; gap: 0; width: 100%; max-width: none; padding-inline: 0 24px; }
+  :root[data-desk='deck'] .site-header .brand { justify-self: start; padding-left: 24px; }
+  :root[data-desk='deck'] .header-actions { padding-left: 20px; }
+
+  
+  
+  
+  
+  
+  
+  
+
+  /* ---------- Spine ---------- */
+  
+  
+  
+  
+  
+  
+  
+  /* Venue marks (Hyperliquid): filled, always in mint; a little brighter on the active page. */
+  
+  
+  /* The venue's label under its mark: only in the collapsed spine (the open spine spells the names out). */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  /* The light on the divider, and its soft spill back into the active row. */
+  
+  
+  /* …and into the stage: the screen is lit from where you are; the glow travels with you. */
+  
+  
+  /* Pages + wallet balances scroll together when the window is short; the footer stays put. Scrollbar hidden. */
+  
+  
+  
+  /* Short windows: drop the keyboard hint so the wallet balances still fit above the footer links. */
+  
+  /* Wallet balances: below the pages, after a hairline, so they never read as a menu item. Text and icons, no boxes. */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  /* Keyboard hint: one quiet line, the keys as mint numbers (no key boxes). */
+  
+
+  /* ---------- Stage ---------- */
+  :root[data-desk='deck'] .main-content { margin-left: var(--spine-w); }
+  /* While a page loads, its placeholder fills the screen, so the footer starts below the fold and doesn't jump down when
+     the page arrives (it was the largest layout shift in Lighthouse). */
+  :root[data-desk='deck'] .page-lazy-fallback { min-height: calc(100dvh - var(--header-h) - var(--ring-bottom, 0px)); }
+  /* A page that comes on screen glides in from the direction you travelled (every time, since pages stay mounted). */
+  :root[data-desk='deck'] .page-wrap > * { animation: deck-in-down 360ms cubic-bezier(.16, .84, .24, 1) backwards; }
+  :root[data-desk='deck'][data-deck-dir='up'] .page-wrap > * { animation-name: deck-in-up; }
+  
+
+  /* Chains: one row of coins under the tabs; the chosen one bright with a mint line under it. */
+  
+  
+  
+  
+  
+  
+  
+  
+
+}
+
+/* Narrower desktops: the spine folds to icons and opens over the stage on hover. */
+@media (min-width: 861px) and (max-width: 1320px) {
+  :root[data-desk='deck'] { --spine-w: 68px; --dock-w: 420px; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  :root[data-desk='deck'] .header-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
+  :root[data-desk='deck'] .site-header .brand { padding-right: 24px; }
+  
+}
+@keyframes deck-in-down { from { opacity: 0; transform: translateY(34px); } }
+@keyframes deck-in-up { from { opacity: 0; transform: translateY(-34px); } }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-desk='deck'] .page-wrap > * { animation: none; }
+  
+}
+
+/* ======================================================================
+   Every other product in the frame: one stage width, one gutter.
+   Pages were sized against the whole window (100vw); in the frame the stage is the window minus the spine.
+   ====================================================================== */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] { --stage-w: calc(100vw - var(--spine-w)); --stage-gutter: 32px; }
+  :root[data-desk='deck'] .page-wrap { width: 100%; max-width: 1720px; margin-inline: auto; padding: 26px var(--stage-gutter) 56px; }
+  :root[data-desk='deck'] .page-wrap:is([data-floor='swap'], [data-floor='perps']) { max-width: none; padding: 0; }
+
+  /* Perps (Simple and Advanced) fill the stage instead of the window. */
+  
+  
+  
+
+  /* The market strip under the chart stays compact so the chart gets the height. */
+  
+  
+  
+}
+
+/* The toggle only exists on wide desktops: narrower ones fold the spine to icons by themselves (open on hover). */
+
+
+/* ---------- Collapsed spine (the toggle, wide desktops): icons only, more room for the page ---------- */
+@media (min-width: 1321px) {
+  
+  :root[data-desk='deck'] .main-content { transition: margin-left 260ms var(--ease-out); }
+  :root[data-desk='deck'][data-spine='collapsed'] { --spine-w: 72px; }
+  :root[data-desk='deck'][data-spine='collapsed'] .header-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
+  :root[data-desk='deck'][data-spine='collapsed'] .site-header .brand { padding-right: 24px; }
+  /* Collapsed: names are hidden from sight but still read out by screen readers (the buttons keep their names). */
+  
+  
+  
+  
+  
+  
+  /* Section names become a short line between groups. */
+  
+  
+  /* Wallets: the chain icon and the dollar total; the hover label shows the coins. */
+  
+  
+  
+  
+  
+}
+

@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Status (/uptime on the main site, components/UptimePage.tsx), v3 "Polar": calm. The overall state is the page title
+   with a status pill; the numbers in one card; each group of services in one card (a dot, the name, 90 slim day bars,
+   uptime, the state in words). No rings, no glow. Tokens only; both themes. The day bars: page-treasury-uptime-safety.css.
+   ========================================================================== */
+.st-v3 {
+  --tone: var(--text-3);
+  box-sizing: border-box; display: grid; gap: clamp(24px, 2vw, 36px); align-content: start;
+  width: min(100%, calc(1120px + 2 * var(--app-gutter, 32px))); margin: 0 auto;
+  padding: clamp(28px, 3vw, 64px) var(--app-gutter, 32px) clamp(72px, 6vw, 128px);
+  color: var(--text);
+}
+.st-v3 > .ui-pagehead { margin: 0; }
+.st-tone-operational { --tone: var(--up); }
+.st-tone-degraded { --tone: var(--warn); }
+.st-tone-outage { --tone: var(--down); }
+
+/* ---------- The hero: the overall state, centred, in a card with a soft glow of its colour ---------- */
+.st-hero { position: relative; overflow: hidden; isolation: isolate; }
+.st-hero-main { display: grid; justify-items: center; gap: 12px; padding: clamp(40px, 4vw, 72px) 24px clamp(28px, 2.6vw, 44px); text-align: center; }
+.st-hero-icon { margin-bottom: 10px; box-shadow: 0 0 0 10px color-mix(in srgb, var(--tone) 7%, transparent) !important; }
+.st-hero-icon:is(.ui-gicon) { animation: st-breathe 4.8s var(--ease-out) infinite; }
+@keyframes st-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .st-hero-icon { animation: none !important; } }
+:root:root:root .st-hero-title { margin: 0; color: var(--text); font: 600 var(--fs-title)/1.02 var(--type-display); letter-spacing: var(--track-title); text-wrap: balance; }
+.st-hero-lead { max-width: 48ch; margin: 0 0 10px; color: var(--text-2); font-size: var(--fs-lead); line-height: 1.5; }
+
+/* ---------- The numbers (the hero's foot) ---------- */
+.st-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg-sunken) 45%, transparent); }
+.st-stats > div { display: grid; justify-items: center; gap: 8px; min-width: 0; padding: clamp(18px, 1.5vw, 26px) clamp(16px, 1.4vw, 24px); text-align: center; }
+.st-stats > div + div { box-shadow: inset 1px 0 0 var(--line); }
+.st-stats dt { color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.st-stats dd .ui-figure { font: inherit; letter-spacing: inherit; }
+.st-stats dd { margin: 0; color: var(--text); font: 600 clamp(22px, 1.6vw, 30px)/1.1 var(--type-display); letter-spacing: -.03em; font-feature-settings: 'tnum'; }
+.st-stats dd small { margin-left: 4px; color: var(--text-3); font: 500 var(--fs-meta)/1 var(--type-ui); letter-spacing: 0; }
+/* ---------- Groups of services ---------- */
+.st-group { display: grid; gap: 12px; }
+.st-group-title { display: flex; align-items: baseline; gap: 10px; margin: 0; color: var(--text); font: 600 var(--fs-h3)/1.2 var(--type-display); letter-spacing: -.025em; }
+.st-group-title .num { color: var(--text-3); font: 500 var(--fs-meta)/1 var(--type-data); letter-spacing: 0; }
+.st-card { overflow: visible; }
+.st-list { display: grid; margin: 0; padding: 0 clamp(20px, 1.7vw, 30px); list-style: none; }
+.st-row {
+  display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) 92px 112px; align-items: center; gap: clamp(16px, 2vw, 32px);
+  min-height: 84px; padding: 12px 0;
+}
+.st-row + .st-row { border-top: 1px solid var(--line); }
+.st-state-operational { --tone: var(--up); }
+.st-state-degraded { --tone: var(--warn); }
+.st-state-outage { --tone: var(--down); }
+.st-state-unknown { --tone: var(--text-3); }
+.st-row-name { display: flex; align-items: center; gap: 14px; min-width: 0; }
+/* The provider's mark in a tile, its status dot on the corner. */
+.st-logo {
+  position: relative; display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%), inset 0 0 0 1px var(--line-strong), 0 8px 18px -10px rgb(0 0 0 / 50%);
+}
+:root[data-theme='light'] .st-logo { background: color-mix(in srgb, var(--text) 5%, #fff); box-shadow: inset 0 0 0 1px var(--line-strong), 0 6px 14px -8px rgb(40 32 20 / 25%); }
+.st-logo > i { width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+.st-logo > b { font: 600 17px/1 var(--type-display); }
+.st-logo > em { position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 0 3px var(--bg-raised); }
+.st-row-name > span { display: grid; gap: 3px; min-width: 0; }
+.st-row-name h3 { margin: 0; overflow: hidden; color: var(--text); font: 600 var(--fs-body)/1.25 var(--type-ui); letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+.st-row-name small { color: var(--text-3); font-size: var(--fs-label); }
+.st-row-graph { min-width: 0; animation: st-graph-in 900ms var(--ease-enter) backwards; }
+.st-row-graph .uptime-graph { height: 28px; margin: 0; }
+.st-row-uptime { display: grid; justify-items: end; gap: 2px; color: var(--text); font: 500 var(--fs-ui)/1.1 var(--type-data); }
+.st-row-uptime small { color: var(--text-3); font: 400 var(--fs-label)/1 var(--type-ui); }
+.st-row-state {
+  justify-self: end; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--tone) 11%, transparent); color: var(--tone); font: 600 var(--fs-label)/1 var(--type-ui); white-space: nowrap;
+}
+
+/* ---------- Foot ---------- */
+.st-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; color: var(--text-3); font-size: var(--fs-label); }
+.st-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.st-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.st-legend i { width: 4px; height: 12px; border-radius: var(--r-pill); background: var(--bar); }
+
+/* History graph reveal: wipes in left to right, then no clip remains (the day tooltips sit above the bars). */
+@keyframes st-graph-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+@media (max-width: 900px) {
+  .st-v3 { padding-top: 72px; }
+  .st-row-name h3 { white-space: normal; overflow: visible; }
+  .st-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-stats > div:nth-child(3) { box-shadow: none; }
+  .st-stats > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .st-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; padding: 16px 0; }
+  .st-row-graph { grid-column: 1 / -1; grid-row: 2; overflow: hidden; }
+  .st-row-uptime { display: none; }
+  .st-row-graph .uptime-graph { gap: 1px; }
+  .st-row-graph .uptime-graph > * { flex: 1 1 0; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .st-row-graph { animation: none; } }

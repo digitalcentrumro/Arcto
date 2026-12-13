@@ -1,0 +1,183 @@
+/* ==========================================================================
+   Perps trade panel (components/perps-app/TicketParts.tsx, TradePanel): the Trade screen's coin ticket, the Calls page
+   and the Baskets ready-made ticket. v3 Polar (6 Dec 2026): a premium swap widget on the kit.
+
+     token pill (icon · name ▾) ........ price + move pill
+     [ ↗ Up | ↘ Down ]                    tinted pill track, 48px
+     ┌ You put in ─────────── $940 free ┐ the amount: a big figure in a sunken well, quick chips inside
+     └──────────────────────────────────┘
+     Leverage / Target / Stop             label rows; their choices as full-width pill tracks under them
+     Trade size · Fees · Trade ends       the cost and risk summary, quiet rows
+     [ ↗ Go Up · $50 ]                    one full-width action: Up = --up fill, Down = --down fill, dark ink
+
+   Tokens only, both themes. Sentence case, tabular Inter for every figure.
+   ========================================================================== */
+
+.tk { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.tk .is-up { color: var(--up); }
+.tk .is-down { color: var(--down); }
+.tk .num { font-family: var(--type-data); font-variant-numeric: tabular-nums slashed-zero; }
+
+/* ---------- What you trade: the token pill and its price ---------- */
+.tk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin: 0 0 12px; }
+.tk-head-id { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+.tk-token {
+  display: inline-flex; align-items: center; gap: 9px; max-width: 100%; min-width: 0; height: 40px; padding: 0 14px 0 5px;
+  border: 0; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text); font: 600 16px/1 var(--type-display); letter-spacing: -.02em;
+}
+.tk-token:not(.is-button) { background: none; box-shadow: none; padding-left: 0; }
+.tk-token.is-button { cursor: pointer; transition: background-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out); }
+.tk-token.is-button:hover { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.tk-token.is-button:active { transform: scale(.985); transition-duration: var(--t-press); }
+.tk-token-name { overflow: hidden; min-width: 0; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.tk-token-chevron { flex: none; color: var(--text-3); transition: transform var(--t-base) var(--ease-out); }
+.tk-token.is-button:hover .tk-token-chevron { color: var(--text); transform: translateY(1px); }
+.tk-head-icon { display: grid; place-items: center; flex: none; width: 30px; height: 30px; color: var(--accent); }
+.tk-head-icon .coin-icon, .tk-head-icon img { width: 30px !important; height: 30px !important; border-radius: 50%; }
+.tk-head-icon:has(> .pb-tile) { width: auto; height: auto; }
+.tk-head-line {
+  display: flex; align-items: center; gap: 6px; overflow: hidden; max-width: 100%; min-height: 18px; padding-left: 4px;
+  color: var(--text-3); font-size: var(--fs-label); line-height: 18px; white-space: nowrap; text-overflow: ellipsis;
+}
+.tk-head-px { display: flex; align-items: center; gap: 8px; flex: none; }
+.tk-head-px b { color: var(--text); font: 600 18px/1.1 var(--type-data); letter-spacing: -.02em; }
+.tk-delta { display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px 2px 5px; border-radius: var(--r-pill); font-size: var(--fs-label); white-space: nowrap; }
+.tk-delta.is-up { background: var(--up-soft); }
+.tk-delta.is-down { background: var(--down-soft); }
+/* A basket's coins: a small stack of icons on the head's second line. */
+.tk-stack { display: inline-flex; align-items: center; flex: none; }
+.tk-stack > * { width: 16px !important; height: 16px !important; margin-left: -4px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--bg-raised); }
+.tk-stack > :first-child { margin-left: 0; }
+
+/* ---------- Up | Down: a tinted pill track ---------- */
+.tk-side { display: grid; margin: 0 0 12px; }
+/* The kit's lg track (with its glass lens); a subtle press, the chosen arrow a touch bigger. */
+.tk-direction .ui-segment { transition: color var(--t-fast) var(--ease-out), transform var(--t-press) var(--ease-out); }
+.tk-direction .ui-segment:not(:disabled):active { transform: scale(.965); }
+.tk-direction .ui-segment .ui-icon { transition: transform var(--t-base) var(--ease-out); }
+.tk-direction .ui-segment[data-state='on'] .ui-icon { transform: scale(1.12); }
+.tk-payoff { color: var(--text-3); }
+
+/* ---------- Amount: the big figure in a sunken well, quick chips inside it ---------- */
+.tk-amount {
+  display: grid; gap: 6px; padding: 10px 14px 10px;
+  border-radius: var(--r-lg); background: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow var(--t-fast) var(--ease-out);
+}
+.tk-amount:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.tk-amount:focus-within { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 0 4px var(--accent-soft); }
+.tk-amount .ui-numfield { gap: 4px; }
+.tk-amount .ui-numfield-label { color: var(--text-3); }
+/* The well is the field: the kit's own box goes flat inside it. */
+:root:root .tk-amount .ui-numfield-lg .ui-numfield-box,
+:root:root .tk-amount .ui-numfield-lg .ui-numfield-box:hover,
+:root:root .tk-amount .ui-numfield-lg .ui-numfield-box:focus-within { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+:root:root:root .tk-amount .ui-numfield-lg input.ui-numfield-input { padding: 2px 0; font-size: clamp(36px, 2.6vw, 48px); letter-spacing: -.045em; }
+.tk-amount .ui-numfield-lg .ui-numfield-affix.is-prefix { color: var(--text-3); font-size: clamp(26px, 1.8vw, 32px); }
+.tk-amount .ui-numfield-hint b { color: var(--text); font-weight: 500; }
+.tk-amount .ui-numfield-action { color: var(--text-2); }
+/* Label and the free balance on top, the figure, then "Most you can lose" under it. */
+.tk-amount .ui-numfield { display: grid; grid-template-areas: 'label action' 'box box' 'hint hint'; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; }
+.tk-amount .ui-numfield-label { grid-area: label; }
+.tk-amount .ui-numfield-box { grid-area: box; }
+.tk-amount .ui-numfield-foot { display: contents; }
+.tk-amount :is(.ui-numfield-hint, .ui-numfield-error) { grid-area: hint; overflow: hidden; min-width: 0; font-size: var(--fs-label); text-overflow: ellipsis; white-space: nowrap; }
+.tk-amount .ui-numfield-hint { color: var(--text-3); }
+.tk-amount .ui-numfield-action { grid-area: action; justify-self: end; overflow: hidden; max-width: 100%; margin: 0; font-size: var(--fs-label); text-overflow: ellipsis; white-space: nowrap; }
+/* The quick amounts: chips, the chosen one lit. */
+/* The quick amounts: the kit's small track across the well (it carries the glass lens). */
+.tk-quick .ui-segment { padding: 0 6px; }
+.tk-join { overflow: hidden; margin: 10px 0 0; padding: 0 4px; color: var(--text-2); font-size: var(--fs-label); text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Leverage, Target profit, Stop loss, and callers' rows ---------- */
+.tk-rows { display: grid; gap: 0; padding: 4px 0 2px; }
+/* Target profit and Stop loss side by side; one that is on takes the whole row for its choices. */
+.tk-limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+.tk-limits > .tk-row { padding: 2px 0; }
+.tk-limits > .tk-row:has(.tk-limit) { grid-column: 1 / -1; }
+.tk-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; }
+.tk-row.is-stack { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-items: stretch; gap: 6px; padding: 6px 0; }
+.tk-row-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+.tk-row-label { color: var(--text-2); font: 500 var(--fs-meta)/1.3 var(--type-ui); white-space: nowrap; }
+.tk-row-aside { display: flex; align-items: center; gap: 10px; }
+.tk-row-end { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; }
+.tk-row-body { min-width: 0; }
+.tk-limit { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.tk-limit > .ui-segmented:only-child { grid-column: 1 / -1; }
+/* Leverage: each pace as a name over its leverage. */
+/* Leverage: the kit's lg track; each pace a name over its multiplier. */
+.tk-pace .ui-segment { height: 44px; padding: 0 6px; }
+.tk-pace-opt { display: grid; justify-items: center; gap: 4px; line-height: 1; }
+.tk-pace-opt b { font: inherit; font-size: var(--fs-meta); }
+.tk-pace-opt small { color: var(--text-3); font: 500 13px/1 var(--type-data); transition: color var(--t-fast); }
+.tk-pace .ui-segment[data-state='on'] .tk-pace-opt small { color: var(--text-2); }
+.tk-pace-opt.is-one b { font: 600 15px/1 var(--type-data); }
+.tk-row-end .ui-segment small, .tk-row-body .ui-segment small { font-size: 13px; }
+/* Custom %: a small figure well beside the presets. */
+.tk-custom { width: 86px; }
+:root:root:root .tk-custom input.ui-numfield-input { height: 32px; font-size: 14px; text-align: right; }
+.tk-custom .ui-numfield-box { padding: 0 10px; border-radius: var(--r-pill); }
+
+/* Leverage → Custom ▾: a small pill; the accent when a custom leverage is set; the Popover holds the field and Set. */
+.tk-more {
+  display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px 0 12px;
+  border: 0; border-radius: var(--r-pill); background: none; box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-3); font: 500 var(--fs-label)/1 var(--type-ui); cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out), background-color var(--t-fast);
+}
+.tk-more:not(:disabled):hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.tk-more.is-on { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+.tk-more svg { transition: transform var(--t-base) var(--ease-out); }
+.tk-more[data-state='open'] svg { transform: rotate(180deg); }
+.tk-more:disabled { opacity: .45; cursor: not-allowed; }
+.tk-more-form { display: flex; align-items: flex-end; gap: 12px; }
+.tk-more-form .ui-numfield { flex: 1; }
+
+/* ---------- Cost and risk: quiet label / figure rows over the button ---------- */
+/* A row of small facts (label over figure), one hairline above; two or three of them side by side. */
+.tk-summary { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin: 6px 0 10px; padding: 10px 0 0; border-top: 1px solid var(--line); }
+.tk-summary > div { display: grid; align-content: start; gap: 4px; min-width: 0; }
+.tk-summary > div + div { padding-left: 12px; box-shadow: inset 1px 0 0 var(--line); }
+.tk-summary dt { overflow: hidden; color: var(--text-3); font-size: 13px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.tk-summary dd { overflow: hidden; margin: 0; color: var(--text); font-size: var(--fs-meta); line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.tk-summary dd.is-words { color: var(--text-2); font-family: var(--type-ui); white-space: normal; }
+.tk-summary dd small { color: var(--text-3); font-size: 13px; }
+.tk-summary dd.is-warn { color: var(--warn); }
+
+/* ---------- The one action and its line ---------- */
+.tk-actions { display: grid; gap: 6px; padding-top: 2px; }
+.tk-go.ui-button-lg { --ui-h: 54px; font-size: 16px; }
+:root .tk-go.ui-button-primary.is-up { background: var(--up); color: var(--up-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%); }
+:root .tk-go.ui-button-primary.is-down { background: var(--down); color: var(--down-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%); }
+:root .tk-go.ui-button-primary.is-up:not(:disabled):hover { background: color-mix(in srgb, var(--up) 88%, white); }
+:root .tk-go.ui-button-primary.is-down:not(:disabled):hover { background: color-mix(in srgb, var(--down) 88%, white); }
+:root[data-theme='light'] .tk-go.ui-button-primary.is-up:not(:disabled):hover { background: color-mix(in srgb, var(--up) 88%, black); }
+:root[data-theme='light'] .tk-go.ui-button-primary.is-down:not(:disabled):hover { background: color-mix(in srgb, var(--down) 88%, black); }
+:root .tk-go.ui-button-primary:is(.is-up, .is-down):disabled { background: color-mix(in oklab, var(--text) 9%, transparent); color: var(--text-3); box-shadow: none; }
+.tk-note { overflow: hidden; margin: 0; color: var(--text-3); font-size: var(--fs-label); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.tk-note b { color: var(--text-2); font-weight: 500; }
+
+/* ---------- The call's review window (CallBuilder → kit Sheet) ---------- */
+.tk-review-lead { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; border-radius: var(--r-pill); font-weight: 600; }
+.tk-review-lead.is-up { color: var(--up); background: var(--up-soft); }
+.tk-review-lead.is-down { color: var(--down); background: var(--down-soft); }
+.tk-fine { margin: 14px 0 0; color: var(--text-3); font-size: var(--fs-label); text-align: center; }
+.tk-review .is-up { color: var(--up); }
+.tk-review .is-down { color: var(--down); }
+.tk-review .tk-off { color: var(--text-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-more svg, .tk-token, .tk-token-chevron, .tk-direction .ui-segment, .tk-direction .ui-segment .ui-icon, .tk-amount { transition: none; }
+  .tk-amount[data-pop] input.ui-numfield-input { animation: none !important; }
+}
+
+/* A quick amount or Max: the figure pops once (two names so each pick restarts it). */
+:root:root:root .tk-amount[data-pop='a'] input.ui-numfield-input { animation: tk-pop-a 280ms var(--ease-out); }
+:root:root:root .tk-amount[data-pop='b'] input.ui-numfield-input { animation: tk-pop-b 280ms var(--ease-out); }
+@keyframes tk-pop-a { 40% { transform: scale(1.06); } }
+@keyframes tk-pop-b { 40% { transform: scale(1.06); } }
+.tk-amount input.ui-numfield-input { transform-origin: left center; }

@@ -1,0 +1,15 @@
+/* ---------- Page not found (pages/[...page].astro), v3 "Polar" ---------- */
+.nf { position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr; justify-items: center; min-height: 100svh; padding: 24px var(--app-gutter) 64px; }
+.nf::before {
+  content: ''; position: fixed; inset: 0 0 auto; z-index: -1; height: 60vh; pointer-events: none;
+  background: none;
+}
+.nf > .brand { justify-self: start; }
+.nf > .brand .arcto-wordmark { width: auto; height: 24px; }
+.nf-body { display: grid; align-content: center; justify-items: center; gap: 14px; max-width: 560px; text-align: center; animation: rise-in 520ms var(--ease-enter) backwards; }
+.nf-code { margin: 0; font: 600 clamp(96px, 16vw, 200px)/.9 var(--type-display); letter-spacing: -.07em; }
+:root:root:root .nf-body h1 { margin: 0; font: 600 clamp(28px, 3vw, 44px)/1.05 var(--type-display); letter-spacing: -.04em; }
+.nf-body > p:not(.nf-code) { margin: 0; color: var(--text-2); font-size: var(--fs-lead); }
+.nf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+.nf-actions > * { display: inline-flex; align-items: center; min-height: 50px; padding: 0 26px; border-radius: var(--r-pill); font-size: 15px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .nf-body { animation: none; } }

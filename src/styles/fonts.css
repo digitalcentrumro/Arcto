@@ -1,0 +1,51 @@
+/* Arcto type (owner, 7 Dec 2026). Self-hosted from the official releases, SIL Open Font License:
+     Inter           every word and every figure: headings (optical size Display above ~20px), the interface, and
+                     numbers in tables (tabular, slashed zero). Variable: wght 100-900, opsz 14-32.
+     JetBrains Mono  addresses, hashes, order IDs and code only. Variable: wght 100-800.
+   Subset to Latin (preloaded from the page head) and Latin Extended (downloads only when such a character is on the
+   page), with every OpenType feature kept: tnum, zero, case, frac, ss01-ss08, cv01-cv14. The Google Fonts builds drop
+   zero / ss / cv, so never swap these files for them. Rebuild: pyftsubset on InterVariable.woff2 and
+   JetBrainsMono[wght].ttf with the same unicode ranges. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/inter-var-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/inter-var-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+2248, U+2260, U+2264-2265, U+221E, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url(/fonts/jetbrains-mono-var-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url(/fonts/jetbrains-mono-var-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+2248, U+2260, U+2264-2265, U+221E, U+FEFF, U+FFFD;
+}
+/* Inter Figures: the digits 0-9 only, cut from the same Inter with tabular widths and the slashed zero built in
+   (pyftfeatfreeze -f tnum,zero). It leads --type-data, so every figure lines up and 0 never reads as O, even where a
+   rule's `font:` shorthand resets font-variant-numeric; letters and signs fall through to Inter. ~6 KB. */
+@font-face {
+  font-family: 'Inter Figures';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/inter-figures.woff2) format('woff2');
+  unicode-range: U+0030-0039;
+}

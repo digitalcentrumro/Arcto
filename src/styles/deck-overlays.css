@@ -1,0 +1,179 @@
+/* ---------- Bug report evidence disclosure ---------- */
+/* Bug report · "Add screenshots or video" (desktop frame): a row on a line like the fields above it, flush with them.
+   Open, it reveals the note and the links field with no outlined box; its title turns mint. */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] dialog.bug-dialog .bug-evidence { border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--line); }
+  :root[data-desk='deck'] dialog.bug-dialog .bug-evidence[open] { box-shadow: none; }
+  :root[data-desk='deck'] dialog.bug-dialog .bug-evidence summary { padding: 12px 0; border-radius: 0; }
+  :root[data-desk='deck'] dialog.bug-dialog .bug-evidence[open] summary strong { color: var(--mint); }
+  :root[data-desk='deck'] dialog.bug-dialog .bug-evidence-body { padding: 0; }
+}
+
+/* ---------- Toast notifications ---------- */
+/* Toasts (desktop frame): the ✕ is a plain glyph, no filled circle on hover. While a right-edge sheet is open the stack
+   sits just left of the sheet (never across its hairline or over its bottom rows), narrowed so it never reaches the spine. */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] .app-toast button { border-radius: 0; }
+  :root[data-desk='deck'] .app-toast button:hover { background: none; color: var(--text); }
+  :root[data-desk='deck'] body:has(.wallet-pop-layer) .toast-stack { right: 444px; width: min(400px, calc(100vw - var(--spine-w) - 468px)); }
+  :root[data-desk='deck'] body:has(dialog.bug-dialog[open]) .toast-stack { right: 504px; width: min(400px, calc(100vw - var(--spine-w) - 528px)); }
+}
+
+/* ---------- Perps market picker dropdown ---------- */
+
+
+
+/* ---------- Perps location attest dialog ---------- */
+@media (min-width: 861px) {
+  /* Perps 'Before you trade': the Arcto Safety pop-up's look. Centred over the dimmed, blurred window; no card of its own. */
+  :root[data-desk='deck'] .pa-layer:has(> .pa-dialog[aria-labelledby='pa-title']) { padding: 24px; }
+  :root[data-desk='deck'] .pa-layer:has(> .pa-dialog[aria-labelledby='pa-title']) > .pa-scrim { inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: rgb(2 7 14 / 78%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); cursor: default; animation: wallet-scrim-in 200ms var(--ease-out) both; }
+  :root[data-desk='deck'] .pa-dialog[aria-labelledby='pa-title'] { gap: 16px; width: min(440px, 100%); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; animation: safety-pop-in 260ms var(--ease-out) both; }
+  :root[data-desk='deck'] .pa-dialog[aria-labelledby='pa-title'] > .pa-head { min-height: 40px; }
+  :root[data-desk='deck'] .pa-dialog[aria-labelledby='pa-title'] > .pa-head h2 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.04em; }
+  :root[data-desk='deck'] .pa-dialog[aria-labelledby='pa-title'] > .pa-head > .icon-button { top: 0; right: -6px; }
+  :root[data-desk='deck'] .pa-dialog[aria-labelledby='pa-title'] .pa-risk { color: var(--text-2); font-size: 14px; line-height: 1.5; }
+  /* Continue: the frame's solid main action (10px corners), not the base pill. */
+  :root[data-desk='deck'] .pa-dialog[aria-labelledby='pa-title'] .pa-go { width: 100%; min-height: 50px; margin-top: 6px; border: 0; border-radius: var(--r-sm); background: var(--accent-fill); box-shadow: none; color: var(--mint-ink); font: 700 16px var(--sans); letter-spacing: -.01em; transform: none; }
+  :root[data-desk='deck'] .pa-dialog[aria-labelledby='pa-title'] .pa-go::before { content: none; }
+  :root[data-desk='deck'] .pa-dialog[aria-labelledby='pa-title'] .pa-go:not(:disabled):hover { background: var(--mint-strong); box-shadow: none; filter: none; transform: none; }
+  :root[data-desk='deck'] .pa-dialog[aria-labelledby='pa-title'] .pa-go:not(:disabled):active { filter: brightness(.96); transform: scale(.985); }
+  :root[data-desk='deck'] .pa-dialog[aria-labelledby='pa-title'] .pa-go:disabled { background: color-mix(in oklab, var(--text) 7%, transparent); box-shadow: none; color: var(--text-3); filter: none; opacity: 1; cursor: default; }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: reduce) { :root[data-desk='deck'] :is(.pa-dialog[aria-labelledby='pa-title'], .pa-layer:has(> .pa-dialog[aria-labelledby='pa-title']) > .pa-scrim) { animation: none; } }
+
+/* ---------- Perps Simple confirm-trade sheet (also the Protect TP/SL sheet, same .ps-sheet) ---------- */
+
+
+
+/* ---------- Perps risks tooltip ---------- */
+
+
+/* ---------- Perps enable-trading tooltip ---------- */
+
+
+/* ---------- Chart drawing-tool flyouts ---------- */
+
+
+/* ---------- Pro chart drawing-tool column (flyout triggers) ---------- */
+
+
+/* ---------- Chart Indicators menu ---------- */
+
+
+/* ---------- Chart indicator / drawing settings panel ---------- */
+/* Chart settings (indicator / drawing): an opaque, flat drawer on the chart's own right edge, one hairline on its left.
+   Choices are text / glyphs (the chosen one mint with a short light line); Done is the solid main action. */
+
+
+/* ---------- Chart floating selection toolbar ---------- */
+
+
+/* ---------- Perps 30-day PnL share dialog (also Portfolio 'Share your PnL' and 'Share this swap') ---------- */
+/* Share cards (Perps 30-day PnL, Portfolio PnL, Share this swap) on desktop: centred over the dimmed, blurred page like
+   the Arcto Safety quick check. No card: title, the card image, a plain paste hint, then the solid main action and text actions. */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] dialog.share-dialog {
+    width: min(680px, calc(100vw - 48px));
+    max-width: calc(100vw - 48px);
+    max-height: calc(100dvh - 48px);
+    /* Never a scroll bar: the card scales to fit the window instead (see .share-preview below). */
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  :root[data-desk='deck'] dialog.share-dialog[open] { animation: safety-pop-in 260ms var(--ease-out) both; }
+  :root[data-desk='deck'] dialog.share-dialog::backdrop { background: rgb(2 7 14 / 78%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: wallet-scrim-in 200ms var(--ease-out) both; }
+  /* Light theme: the text is dark, so the page dims to light instead of near-black. */
+  :root[data-theme='light'][data-desk='deck'] dialog.share-dialog::backdrop { background: rgb(243 248 252 / 86%); }
+  :root[data-desk='deck'] dialog.share-dialog .share-dialog-body { gap: 18px; padding: 0; }
+  :root[data-desk='deck'] dialog.share-dialog .share-dialog-heading { min-height: 40px; }
+  :root[data-desk='deck'] dialog.share-dialog .share-dialog-heading h2 { font-size: 28px; font-weight: 700; letter-spacing: -.04em; }
+  /* The close button on the title row (beats .app-shell :is(...) top 8px / right 6px in sheet-close.css). */
+  :root[data-desk='deck'] dialog.share-dialog .share-dialog-heading > .icon-button { top: 0; right: -8px; }
+  /* The card keeps its shape and shrinks on short windows, so heading, card and actions always fit without scrolling. */
+  :root[data-desk='deck'] dialog.share-dialog .share-preview { width: min(100%, calc((100dvh - 250px) * var(--ratio, 1.6))); margin-inline: auto; border-radius: var(--r-md); box-shadow: none; }
+  :root[data-desk='deck'] dialog.share-dialog :is(.share-hint, .share-paste) { justify-content: center; text-align: center; }
+  :root[data-desk='deck'] dialog.share-dialog .share-paste { align-items: baseline; gap: 10px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  :root[data-desk='deck'] dialog.share-dialog .share-paste-icon { width: auto; height: auto; border-radius: 0; background: none; color: var(--mint); font-size: 15px; }
+  :root[data-desk='deck'] dialog.share-dialog .share-paste p { color: var(--text-2); font-size: 14px; }
+  :root[data-desk='deck'] dialog.share-dialog .share-paste strong { color: var(--mint); }
+  :root[data-desk='deck'] dialog.share-dialog .share-paste kbd { padding: 0 1px; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--line-strong); color: var(--text); font: 700 13px var(--sans); }
+  :root[data-desk='deck'] dialog.share-dialog .share-actions { align-items: center; justify-content: center; gap: 26px; }
+  :root[data-desk='deck'] dialog.share-dialog .share-actions > * { flex: none; }
+  :root[data-desk='deck'] dialog.share-dialog .share-actions .primary-button { min-height: 48px; padding: 0 26px; }
+  :root[data-desk='deck'] dialog.share-dialog .share-actions :is(.secondary-button, .ghost-button) { min-height: 48px; padding: 0; }
+  /* Copy image · Download are text buttons (owner, 30 Nov: no box or lift on hover): only the colour changes. */
+  :root[data-desk='deck'] dialog.share-dialog .share-actions :is(.secondary-button, .ghost-button),
+  :root[data-desk='deck'] dialog.share-dialog .share-actions :is(.secondary-button, .ghost-button):is(:hover, :focus-visible, :active) {
+    border: 0; border-radius: 0; background: none; box-shadow: none; transform: none;
+  }
+  :root[data-desk='deck'] dialog.share-dialog .share-actions :is(.secondary-button, .ghost-button):not(:disabled):hover { color: var(--mint); }
+  :root[data-desk='deck'] dialog.share-dialog .share-actions :is(.secondary-button, .ghost-button):focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: reduce) {
+  :root[data-desk='deck'] dialog.share-dialog[open], :root[data-desk='deck'] dialog.share-dialog::backdrop { animation: none; }
+}
+
+/* ---------- Chart in-place text editor ---------- */
+/* Chart note typed in place (desktop frame): the deck field rule strips the note's ink fill, which left its dark text
+   (#06110c) invisible on the dark chart. It is typed in the note's own colour on a line of that colour, with no box. */
+
+
+/* ---------- Full-window chart cover ---------- */
+/* Chart full-window cover (fallback when the browser refuses element full screen): it covers the whole window on every
+   floor. The Swap / Limit & DCA rule `.ts-chart > .perps-chart { position: absolute }` outranked it, and on Launches the
+   sticky .lt-detail made a stacking context that put the header and spine above it. */
+
+
+/* ---------- Chart full screen (Fullscreen API and the 'cover' fallback) ---------- */
+/* Chart full screen, fallback without the Fullscreen API: the chart covers the whole window on every page. */
+
+
+/* ---------- Referrals 'How do I get paid?' tooltip ---------- */
+/* Referrals · How do I get paid?: a flat, opaque note that drops under its link (never up under the header), square, one hairline. */
+
+
+/* ---------- Status day tooltips ---------- */
+/* Status · day tooltips (desktop frame): flat and opaque with one hairline, no rounded bubble. */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] .st-page .uptime-day::after {
+    padding: 8px 12px;
+    border-radius: 0;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--line-strong), 0 24px 50px -26px rgb(0 0 0 / 85%);
+  }
+}
+
+/* ---------- Cloudflare Turnstile challenge host ---------- */
+/* Cloudflare Turnstile (desktop frame): when Cloudflare needs a click, the check opens centred over the dimmed, blurred
+   page (or over the open sheet it was started from), never as a card in the window's corner over the sheet's actions. */
+@keyframes turnstile-in { from { opacity: 0; } }
+@media (min-width: 861px) {
+  :root[data-desk='deck'] .turnstile-host.is-interactive {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1000 !important;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgb(2 7 14 / 78%);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    animation: turnstile-in 200ms var(--ease-out) both;
+  }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: reduce) { :root[data-desk='deck'] .turnstile-host.is-interactive { animation: none; } }
+
+
+/* ---------- No-token scam flag in launch rows (related inline chip) ---------- */
+
+
+/* Settings → Sign-in & security (SecuritySheet): the wallet-menu style, plain rows, no boxes. */
+
+.two-step-to { font-size: 13px; word-break: break-all; }
+
+/* Sign-in & security, test 3 (owner, 30 Nov): small mint text actions on one line, labels get the width, no boxes. */

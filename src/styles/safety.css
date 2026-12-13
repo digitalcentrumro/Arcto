@@ -1,0 +1,15 @@
+/* Safety (Arcto v2 step 6; v3 "Polar" look): address book form, loss-limit lines. Fields in the kit's well, tokens only. */
+.safety-add { display: grid; gap: 12px; margin: 8px 0 4px; padding: 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--text) 3%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+:root:root .safety-add input:not([type='checkbox']) {
+  width: 100%; min-width: 0; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-sm);
+  background-color: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text); outline: 0;
+}
+:root:root .safety-add input:not([type='checkbox']):focus { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); background-image: none !important; }
+.safety-add input.mono { font-family: var(--type-data); font-size: 14px; }
+:root:root .safety-add input[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--down), 0 0 0 4px var(--down-soft); }
+.safety-hint { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text-3); font-size: var(--fs-label); }
+.safety-actions { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.safety-sub .num { color: var(--text-2); }
+.space-limit { color: var(--text-3); }
+.space-limit.is-on { color: var(--text-2); }
+.safety-limit .ui-segmented { margin-bottom: 4px; }

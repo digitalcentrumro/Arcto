@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Centred windows (owner, 26 Nov): the older pop-ups open centred, like Privy’s windows: a 400px card, --r-xl corners
+   (the radius knob, arcto.css), a soft shadow, the page behind only blurred (3px, no dim), the app's Arctic Day /
+   Aurora Night tokens in both themes. Also: Privy's own windows (Connect, Export) in Arcto's tokens.
+   INSIDE: no boxes, ever (owner, same day: "I hate panel style / boxed designs… Never again… minimalist, sleek, modern,
+   no panels, no boxes"). Rows are lines split by hairlines, fields are underlines, actions are text; the only filled
+   shape is the main mint action. Fewer words and fewer controls: the app is for newcomers.
+   Desktop only (≥761px); phones keep their bottom sheets. Loaded last, so it wins over the older right-edge sheet rules
+   (dialogs-desktop.css, deck-ring.css).
+   v2 (6 Dec 2026): every app pop-up (money, backup, sign-up, confirmations) is the UI kit's Sheet (components/ui/Sheet.tsx,
+   styles/ui.css). What is left here: Privy's windows, and the bug report's native <dialog> (BugReport.tsx) until it
+   moves to the kit. The rules for windows that no longer exist (wallet menu, sounds, token alerts, partner, account
+   dashboard, perps simple steps) were removed.
+   ========================================================================== */
+:root {
+  /* Arcto (5 Dec 2026): the windows use the app's own tokens, so both themes follow Arctic Day / Aurora Night. */
+  --pv-bg: var(--bg-raised);
+  --pv-fg: var(--text);
+  --pv-fg-2: var(--text-2);
+  --pv-fg-3: var(--text-3);
+  --pv-line: var(--line);
+  --pv-accent: var(--accent);
+  --pv-accent-fg: var(--accent-ink);
+  --pv-shadow: var(--shadow-popover);
+  --pv-font: var(--type-ui);
+}
+@keyframes pv-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* ---------- Privy's Export wallet window, every screen size: the Copy key / Copy phrase buttons are Privy's own page in
+   a frame, and that page clips them ~13px short of the frame's right edge (Privy's dark loading block showed through,
+   so the buttons looked cut). The frame is widened past that gap and clipped to the buttons' rounded shape. ---------- */
+div:has(> iframe[src*='auth.privy.io'][src*='/embedded-wallets/export']) { overflow: hidden; border-radius: var(--r-md); }
+iframe[src*='auth.privy.io'][src*='/embedded-wallets/export'] { width: calc(100% + 16px); max-width: none; }
+
+/* ---------- Privy's Connect window, every screen size (FX-1b, 5 Dec 2026): Arcto's tokens in both themes. Privy writes
+   its --privy-* variables on :root (a styled-components global style); set on #privy-dialog, ours are nearer and win.
+   The surface is --bg-raised (dark #102235, not the page --bg), corners follow the radius knob, the footer text is
+   --text-3 (AA), and the sign-in options are rows split by hairlines: no row boxes, no icon tiles. ---------- */
+#privy-dialog {
+  --privy-color-background: var(--bg-raised);
+  --privy-color-background-2: var(--surface);
+  --privy-color-background-hover: var(--surface);
+  --privy-color-background-clicked: var(--surface-hover);
+  --privy-color-foreground: var(--text);
+  --privy-color-foreground-2: var(--text-2);
+  --privy-color-foreground-3: var(--text-3);
+  --privy-color-foreground-4: var(--line);
+  --privy-color-foreground-accent: var(--accent-ink);
+  --privy-color-accent: var(--accent);
+  --privy-color-accent-light: var(--accent-strong);
+  --privy-color-accent-hover: var(--accent-strong);
+  --privy-color-accent-dark: var(--accent-strong);
+  --privy-color-border-default: var(--line);
+  --privy-color-border-hover: var(--line-strong);
+  --privy-color-border-focus: var(--accent);
+  --privy-color-border-interactive: var(--accent);
+  --privy-color-border-interactive-hover: var(--accent-strong);
+  --privy-color-icon-muted: var(--text-3);
+  --privy-color-icon-subtle: var(--text-3);
+  --privy-link-navigation-color: var(--accent);
+  --privy-border-radius-xs: var(--r-xs);
+  --privy-border-radius-sm: var(--r-sm);
+  --privy-border-radius-md: var(--r-md);
+  --privy-border-radius-mdlg: var(--r-md);
+  --privy-border-radius-lg: var(--r-lg);
+  --privy-border-radius-full: var(--r-switch);
+  font-family: var(--type-ui);
+}
+#privy-dialog #privy-modal-content { border-radius: var(--r-xl); background: var(--card-fill); box-shadow: var(--card-edge), var(--shadow-popover); font-family: var(--type-ui); }
+#privy-dialog [id^='headlessui-dialog-panel'] { box-shadow: none; }
+#privy-dialog #privy-modal-content h3 { color: var(--text); font-family: var(--type-display); font-weight: 600; letter-spacing: -.02em; }
+/* The ✕: a plain glyph, no filled circle. */
+#privy-dialog #privy-modal-content button[aria-label='close modal'] { background: none; color: var(--text-3); }
+#privy-dialog #privy-modal-content button[aria-label='close modal']:hover { background: none; color: var(--text); }
+
+@media (min-width: 761px) {
+  /* ---------- The window (same specificity as deck-ring.css's sheet rule, loaded later, so it wins) ---------- */
+  :root dialog.bug-dialog[open],
+  :root[data-desk='deck'] dialog.bug-dialog[open] {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    width: min(400px, calc(100vw - 32px));
+    max-width: min(400px, calc(100vw - 32px));
+    height: fit-content;
+    max-height: min(620px, calc(100dvh - 48px));
+    margin: auto;
+    padding: 0;
+    overflow-y: auto; overflow-x: hidden;
+    border: 0;
+    border-radius: var(--r-xl);
+    background: var(--pv-bg);
+    box-shadow: var(--pv-shadow);
+    clip-path: none;
+    color: var(--pv-fg);
+    font-family: var(--pv-font);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: pv-in 220ms var(--ease-out) both;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pv-line) transparent;
+  }
+  :root dialog.bug-dialog[open]:not(:modal) { z-index: 120 !important; }
+
+  /* ---------- Behind the window: blurred, not dimmed ---------- */
+  :root dialog.bug-dialog::backdrop,
+  :root[data-desk='deck'] dialog.bug-dialog::backdrop { inset: 0; border-radius: 0; background: transparent; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+
+  /* ---------- Header: a plain ✕ top right, the title centred ---------- */
+  :root dialog.bug-dialog .bug-dialog-heading,
+  :root[data-desk='deck'] dialog.bug-dialog .bug-dialog-heading {
+    position: relative; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) !important; justify-content: stretch !important;
+    justify-items: center; gap: 4px; width: 100%; min-height: 0; padding: 40px 28px 14px; border: 0; background: none; text-align: center;
+  }
+  :root dialog.bug-dialog .bug-dialog-heading :is(h2, h3) {
+    justify-self: center !important; margin: 0; color: var(--pv-fg); font-family: var(--type-display); font-size: 19px; font-weight: 600; line-height: 28px; letter-spacing: -.02em; text-align: center !important;
+  }
+  :root dialog.bug-dialog .bug-dialog-heading p { max-width: 32ch; margin: 0; color: var(--pv-fg-2); font-size: 14px; line-height: 20px; }
+  :root dialog.bug-dialog .bug-dialog-heading > div { display: grid; justify-items: center; gap: 4px; }
+  :root dialog.bug-dialog .bug-dialog-icon { display: none; }
+  :root dialog.bug-dialog .bug-dialog-close,
+  :root[data-desk='deck'] dialog.bug-dialog .bug-dialog-close {
+    position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 28px; height: 28px; min-width: 0; min-height: 0;
+    padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--pv-fg-3); font-size: 15px; line-height: 1; cursor: pointer; transition: color 120ms;
+  }
+  :root dialog.bug-dialog .bug-dialog-close:hover { background: none; color: var(--pv-fg); }
+  :root dialog.bug-dialog .bug-dialog-close svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+  /* ---------- Body: lines and text ---------- */
+  :root dialog.bug-dialog :is(p, small, label, li, span, button) { font-family: var(--pv-font); }
+  :root dialog.bug-dialog :is(.bug-dialog-fields, .bug-dialog-actions) { padding: 0 24px 20px; }
+
+  /* Fields: one underline. */
+  :root dialog.bug-dialog :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']), textarea, select) {
+    box-sizing: border-box; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-sm); background: var(--bg-sunken);
+    box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--pv-fg); font-family: var(--pv-font); font-size: 14px; outline: 0;
+  }
+  :root dialog.bug-dialog textarea { padding: 10px 0; }
+  :root dialog.bug-dialog :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea, select):focus { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); outline: 0; }
+  :root dialog.bug-dialog :is(input, textarea)::placeholder { color: var(--pv-fg-3); }
+
+  /* The main action: solid accent (the one filled shape). Everything else is text. */
+  :root dialog.bug-dialog .primary-button { min-height: 46px; border-radius: var(--r-pill); background: var(--btn); color: var(--btn-ink); font-family: var(--pv-font); font-size: 14px; font-weight: 600; }
+  :root dialog.bug-dialog :is(.ghost-button, .secondary-button) {
+    min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--pv-accent); font-family: var(--pv-font); font-size: 13px; font-weight: 600;
+  }
+  :root dialog.bug-dialog .bug-context-note { color: var(--pv-fg-3); font-size: 13px; line-height: 18px; }
+  :root dialog.bug-dialog hr { border: 0; border-top: 1px solid var(--pv-line); }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) {
+  :root dialog.bug-dialog[open] { animation: none; }
+}
+
+/* Phones (the main site): the bug report and share windows on the page's own surface, one hairline on top. */
+@media (max-width: 760px) {
+  :root { --sheet-bg: color-mix(in oklab, var(--bg) 96%, var(--bg-raised)); --sheet-shadow: inset 0 1px 0 var(--line), 0 -20px 40px -24px rgb(0 0 0 / 70%); }
+  :root dialog:is(.bug-dialog, .share-dialog)[open] { background: var(--sheet-bg); box-shadow: var(--sheet-shadow); }
+  :root dialog.bug-dialog :is(.bug-dialog-body, .bug-dialog-heading) { background: var(--sheet-bg); }
+  :root dialog.bug-dialog .primary-button { border-radius: var(--r-pill); }
+}
+
+/* Disabled main buttons, every screen size (owner, 26 Nov): a faint grey fill, grey text, no border, glow or fade. */
+:root .primary-button:disabled {
+  border: 0 !important;
+  background: color-mix(in oklab, var(--text) 7%, transparent) !important;
+  box-shadow: none !important;
+  color: var(--text-3) !important;
+  text-shadow: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+:root .primary-button:disabled::before { display: none; }

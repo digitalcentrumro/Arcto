@@ -1,0 +1,153 @@
+/* ==========================================================================
+   Perps & DCA — same language as the Swap page: centered hero, a dock of quick
+   picks, one raised card with the orbiting edge light, minimal lists below.
+   ========================================================================== */
+
+/* A coin's logo. No fill behind a real logo: its own smoothed edge must blend into the surface under it (a dark fill
+   there showed as a jagged dark fringe). Only the letter fallback and dark/light art get a disc. */
+.coin-icon { flex: 0 0 auto; border-radius: 50%; background: none; object-fit: cover; }
+.coin-icon.is-fallback { background: var(--bg-inset); }
+.coin-icon.is-fallback { display: inline-grid; place-items: center; color: var(--mint); font-size: 13px; font-weight: 700; }
+/* Hyperliquid icons drawn for one background only (lib/hyperliquid.ts ICON_TONE): a backing disc in the theme they'd fade in. */
+:root:not([data-theme='light']) .coin-icon.is-art-dark { background: #e6eef5; }
+:root[data-theme='light'] .coin-icon.is-art-light { background: #111111; }
+/* The generic input style (height, padding, ring) must not apply to the range slider. */
+
+
+/* ==========================================================================
+   Perps trading layout: ticker strip, market bar, order bar (horizontal),
+   full-width chart, positions / orders tabs. Wider than the page column.
+   ========================================================================== */
+
+
+/* Ticker strip */
+
+
+
+
+
+
+
+/* Shared surface for the blocks */
+
+
+/* Market bar */
+
+
+
+
+
+
+
+
+
+
+
+/* Order bar: five columns separated by hairlines */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Chart: full width */
+
+
+
+/* Price · MCap (owner, 25 Nov): always centred above the chart, out of the row's flow, so the timeframes and the tools
+   on the right never move; the same flat text toggles as the timeframes. */
+
+
+/* A narrow chart (a small desktop window): no room to centre past the timeframes, so it takes the gap between them and
+   the tools instead of covering them. */
+
+
+
+
+/* Positions / orders */
+
+
+
+
+
+
+/* The column titles stay pinned while Positions, Open orders or History scroll (above the rows). */
+
+/* Only while scrolled: a page-coloured background (no blur, which left seams between the column titles). */
+
+
+
+
+
+
+/* ---------- Limit & DCA panel refinements ---------- */
+
+/* Perps: restricted-region screen, one-time location confirmation, trading-key expiry and revoke. */
+.perps-attest { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; padding: 10px 12px; border-radius: var(--r-sm); background: var(--bg-inset); font-size: 13px; line-height: 1.5; color: var(--text-2); cursor: pointer; }
+.perps-attest input { margin-top: 1px; }
+/* Status: coloured text with a small dot (no pill). */
+
+/* Perps cashback (from the 13 Dec launch): one flat line on the account panel and the Simple ticket, no box. */
+
+
+
+
+
+
+/* Top traders: copy earnings waiting for a trader who hasn't joined yet (N7). */
+
+
+/* Arctic Day: a soft neutral disc behind every logo, so white or pale logos (MEGA, …) still read on white cards. The
+   fringe problem was a dark disc on dark surfaces; a pale disc on a pale card has none. */
+:root[data-theme='light'] .coin-icon:not(.is-fallback, .is-art-light) { background: #eef2f6; }
+:root[data-theme='light'] .ms-coin:not(.is-letter) { background: #eef2f6; }

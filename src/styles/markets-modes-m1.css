@@ -1,0 +1,359 @@
+/* ==========================================================================
+   Markets modes, agent M1 (P1a): Rivals and Steps (src/components/markets/modes/rivals|steps).
+   Sits on markets.css (shell) and arcto.css (tokens). v3 "Polar": stage and ticket are cards (ModeShell); everything on
+   them is flat, split by hairlines; choices are pill tracks with the chosen one lit (never a bare underline); one solid
+   pill button per ticket (--btn); labels sentence case; every number in the data face (.num); both themes through
+   tokens only; working screens calm (no looping motion), nothing moves with reduced motion.
+   ========================================================================== */
+
+/* ---------- Ticket: shared controls (rivals/ticket-parts.tsx, on the UI kit) ---------- */
+
+.mx-ticket { display: grid; gap: 0; }
+/* The ticket's sentence ("Buy BTC in 4 steps as it falls"): display face, the coin in the accent. */
+.mx-sentence {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  margin: 0 0 20px; color: var(--text-2);
+  font: 500 clamp(19px, 1.25vw, 22px)/1.25 var(--type-display); letter-spacing: -.02em;
+}
+/* The shell resets p margins (.mk :is(h1, h2, h3, p…) { margin: 0 }). */
+.mk .mx-sentence { margin: 0 0 20px; }
+.mx-sentence b { color: var(--accent); font-weight: 600; }
+.mx-sentence > span { color: var(--text); }
+
+.mx-row-label { color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui); white-space: nowrap; }
+
+/* A labelled row of choices (Segmented): label left, options right, hairline above. */
+.mx-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 48px; border-top: 1px solid var(--line);
+}
+.mx-row .ui-segmented { flex-wrap: wrap; justify-content: flex-end; }
+.mx-row .ui-segment .num { font-family: var(--type-data); }
+
+/* The big amount (NumberField lg) and its quick picks. */
+.mx-amount { display: grid; gap: 10px; padding: 0 0 16px; }
+.mx-quick { gap: 18px; }
+
+/* Goal / floor: two small dollar fields side by side. */
+.mx-goalfloor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 24px; padding: 12px 0 14px; }
+.mx-small.is-up .ui-numfield-box:focus-within { box-shadow: inset 0 0 0 1px var(--up), 0 0 0 4px var(--up-soft); }
+.mx-small.is-down .ui-numfield-box:focus-within { box-shadow: inset 0 0 0 1px var(--down), 0 0 0 4px var(--down-soft); }
+
+.mx-note { display: flex; align-items: center; gap: 8px; padding: 0 0 12px; color: var(--text-3); font-size: var(--fs-label); }
+.mx-note svg { width: 15px; height: 15px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Key figures: label over value, split by hairlines (no boxes). */
+.mx-figures {
+  display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column;
+  margin: 0 0 18px; padding-top: 12px; border-top: 1px solid var(--line);
+}
+.mx-figures > div { padding: 0 0 0 14px; }
+.mx-figures > div:first-child { padding-left: 0; }
+.mx-figures > div + div { border-left: 1px solid var(--line); }
+.mx-figures dt { color: var(--text-3); font-size: var(--fs-meta); }
+.mx-figures dd { margin: 4px 0 0; color: var(--text); font-size: 15px; font-weight: 500; white-space: nowrap; }
+.mx-figures dd.is-up { color: var(--up); }
+.mx-figures dd.is-down { color: var(--down); }
+
+/* One-line reasons: what is missing (hint), the wrong side, what happened (result). */
+.mx-hint, .mx-wrong, .mx-result { display: flex; align-items: flex-start; gap: 8px; font-size: var(--fs-label); line-height: 1.4; }
+.mx-hint .ui-icon, .mx-wrong .ui-icon, .mx-result .ui-icon { margin-top: 2px; }
+.mx-hint { margin: 0 0 12px; color: var(--warn); }
+.mx-wrong { margin: 0 0 14px; color: var(--text-2); }
+.mx-result { margin: 14px 0 0; }
+.mx-result.is-up { color: var(--up); }
+.mx-result.is-down { color: var(--down); }
+.mx-result.is-warn { color: var(--warn); }
+
+.mx-main { margin-top: 6px; }
+
+/* Older solid buttons outside the kit (EnginePage set-up row, Treat): the same look as the kit's primary button. */
+.mx-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; height: 50px; padding: 0 22px;
+  border: 0; border-radius: var(--r-pill);
+  background: var(--btn); color: var(--btn-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 1px 2px rgb(0 0 0 / 22%);
+  font: 600 16px/1 var(--type-ui); letter-spacing: -.01em;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+.mx-go:not(:disabled):hover { background: var(--btn-hover); }
+@media (hover: hover) and (pointer: fine) { .mx-go:not(:disabled):hover { transform: translateY(-1px); } }
+.mx-go:not(:disabled):active { transform: scale(.985); }
+.mx-go:disabled { background: color-mix(in oklab, var(--text) 9%, transparent); box-shadow: none; color: var(--text-3); cursor: not-allowed; }
+.mx-go[aria-busy='true'] { cursor: progress; }
+.mx-spin { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: mx-spin .8s linear infinite; }
+@keyframes mx-spin { to { transform: rotate(360deg); } }
+
+/* Hand-made switches still used by other modes (Ping's kind, Steps' market row): the kit's pill track, the chosen one lit. */
+.mx-kind, .mx-coins {
+  display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+}
+.mx-kind { margin: -4px 0 18px; }
+.mx-kind button, .mx-coins button {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; padding: 0 14px;
+  border: 0; border-radius: var(--r-pill); background: none;
+  color: var(--text-3); font: 500 var(--fs-ui)/1 var(--type-ui); cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+}
+.mx-kind button:hover, .mx-coins button:hover { color: var(--text); }
+.mx-kind button[aria-checked='true'], .mx-coins button[aria-checked='true'] {
+  color: var(--text); background: color-mix(in srgb, var(--text) 11%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), inset 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent);
+}
+:root[data-theme='light'] :is(.mx-kind, .mx-coins) button[aria-checked='true'] { background: var(--bg-raised); box-shadow: 0 1px 3px rgb(40 32 20 / 10%), inset 0 0 0 1px var(--line); }
+.mx-coins button { padding-left: 6px; color: var(--text-2); }
+.mx-coins button .coin-icon { opacity: .75; transition: opacity var(--t-fast); }
+.mx-coins button[aria-checked='true'] .coin-icon, .mx-coins button:hover .coin-icon { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .mx-spin { animation-duration: 2s; } }
+
+/* "In this mode" rows. */
+.mx-list { display: grid; }
+.mx-list-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.mx-list-main { color: var(--text); font-weight: 500; }
+.mx-list-main i { color: var(--text-3); font-style: normal; font-weight: 400; }
+.mx-list-meta { display: inline-flex; gap: 12px; color: var(--text-3); font-size: 14px; }
+.mx-list-meta .is-up { color: var(--up); }
+.mx-list-meta .is-down { color: var(--down); }
+.mx-list-row > b { font-weight: 600; text-align: right; min-width: 84px; }
+.mx-list-row .mk-quiet:disabled { color: var(--text-3); cursor: default; }
+.mx-list-row > :last-child:not(button) { grid-column: span 2; }
+/* The row's last cell when it is one item ("No group", or Bank + Close): its own column, not span 2. */
+.mx-list-row > .mx-list-end:last-child { grid-column: auto; }
+.mx-list-actions { display: inline-flex; gap: 16px; }
+
+/* ---------- Rivals stage (Baskets · A vs B; kit Segmented range, Skeleton, Empty, Kicker) ---------- */
+
+.mx-rv-stage { display: grid; }
+.mx-rv-faceoff { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.mx-rv-side {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  opacity: .58;
+  transition: opacity var(--t-base) var(--ease-out), background-color var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out);
+}
+.mx-rv-side.is-b { flex-direction: row-reverse; text-align: right; }
+.mx-rv-side[aria-pressed='true'] { opacity: 1; background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.mx-rv-side:hover { opacity: .9; }
+.mx-rv-side[aria-pressed='true']:hover { opacity: 1; }
+.mx-rv-side-text { display: grid; gap: 2px; min-width: 0; }
+.mx-rv-pick { color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.mx-rv-side[aria-pressed='true'] .mx-rv-pick { color: var(--accent); }
+.mx-rv-name { overflow: hidden; font-family: var(--type-display); font-size: clamp(26px, 2.3vw, 34px); font-weight: 600; line-height: 1.05; letter-spacing: -.035em; text-overflow: ellipsis; white-space: nowrap; }
+.mx-rv-sub { color: var(--text-3); font-size: 13px; }
+.mx-rv-sub b { font-weight: 500; }
+.mx-rv-vs { display: inline-grid; place-items: center; width: 40px; height: 40px; margin: 0 clamp(12px, 1.6vw, 24px); border-radius: 50%; background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-3); font: 600 var(--fs-label)/1 var(--type-ui); }
+
+.mx-rv-lead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 28px 0 8px; min-height: 36px; }
+.mx-rv-lead p { font-family: var(--type-display); font-size: 28px; font-weight: 600; letter-spacing: -.03em; }
+.mx-rv-lead p .num { font-family: var(--type-data); font-size: 24px; font-weight: 500; letter-spacing: -.02em; }
+.mx-rv-lead-sub { color: var(--text-3); font-size: 14px; }
+
+/* Gap chart. */
+.mx-gap { position: relative; height: clamp(220px, 24vw, 320px); margin: 4px 0 0; touch-action: pan-y; cursor: crosshair; }
+.mx-gap svg { display: block; width: 100%; height: 100%; overflow: visible; animation: mx-fade .5s var(--ease-out) both; }
+.mx-gap-stop-up { stop-color: var(--up); }
+.mx-gap-stop-down { stop-color: var(--down); }
+.mx-gap-zero { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 5; }
+.mx-gap-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mx-gap-line.is-up { stroke: var(--up); }
+.mx-gap-line.is-down { stroke: var(--down); }
+.mx-gap-axis { position: absolute; left: 0; transform: translateY(-50%); color: var(--text-3); font-size: var(--fs-label); pointer-events: none; }
+.mx-gap-axis.is-even { right: 0; left: auto; padding-left: 8px; background: var(--bg-raised); transform: translateY(-120%); font-family: var(--type-ui); font-size: var(--fs-label); }
+.mx-gap-cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--chart-crosshair); pointer-events: none; }
+.mx-gap-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--text-3); box-shadow: 0 0 0 3px var(--bg-raised); pointer-events: none; }
+.mx-gap-dot.is-up { background: var(--up); }
+.mx-gap-dot.is-down { background: var(--down); }
+.mx-gap-tip {
+  position: absolute;
+  display: grid;
+  justify-items: start;
+  padding: 0 0 0 12px;
+  transform: translateY(-130%);
+  color: var(--text-2);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.mx-gap-tip.is-left { justify-items: end; padding: 0 12px 0 0; transform: translate(-100%, -130%); }
+.mx-gap-tip b { font-size: 15px; font-weight: 600; }
+.mx-gap-tip.is-up b { color: var(--up); }
+.mx-gap-tip.is-down b { color: var(--down); }
+.mx-gap-tip span { color: var(--text-3); font-size: var(--fs-label); }
+.mx-gap-sk { display: block; height: clamp(220px, 24vw, 320px); margin-top: 4px; border-radius: var(--r-sm); opacity: .4; }
+
+/* Matchups. */
+.mx-rv-list { margin-top: clamp(28px, 3vw, 40px); }
+.mx-rv-list h2 { margin-bottom: 6px; }
+.mx-rv-list button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 96px 120px;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--t-base);
+}
+.mx-rv-list li:last-child button { border-bottom: 1px solid var(--line); }
+.mx-rv-list button:hover .mx-rv-pair { color: var(--accent); }
+.mx-rv-list button[aria-current='true'] .mx-rv-pair { color: var(--accent); }
+.mx-rv-list button[aria-current='true'] { margin-inline: -12px; padding-inline: 12px; width: calc(100% + 24px); border-radius: 12px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+.mx-rv-coins { display: inline-flex; }
+.mx-rv-coins .coin-icon { box-shadow: 0 0 0 2px var(--bg-raised); }
+.mx-ticket .mx-rv-coins .coin-icon, .mk-ticket .mx-rv-coins .coin-icon { box-shadow: 0 0 0 2px var(--bg-raised); }
+.mx-rv-coins .coin-icon + .coin-icon { margin-left: -7px; }
+.mx-rv-pair { font-weight: 600; transition: color var(--t-base); }
+.mx-rv-pair i { padding: 0 4px; color: var(--text-3); font-size: var(--fs-label); font-style: normal; font-weight: 500; }
+.mx-rv-spark { width: 96px; height: 24px; }
+.mx-rv-spark path { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-linecap: round; }
+.mx-rv-spark.is-up path { stroke: var(--up); }
+.mx-rv-spark.is-down path { stroke: var(--down); }
+.mx-rv-leader { color: var(--text-2); font-size: 14px; text-align: right; }
+.mx-rv-leader b { font-weight: 600; }
+/* Ticket: the swap ⇄ at the end of the sentence; the watcher's "Close it yourself" at the end of its line. */
+.mx-sentence .mx-rv-swap { margin-left: auto; }
+.mx-rv-swap:not(:disabled):hover { color: var(--accent); }
+.mx-result .mx-rv-stuck { margin-left: auto; }
+
+/* ---------- Steps stage ---------- */
+
+.mx-st-stage { display: grid; }
+.mx-st-head { display: flex; align-items: center; gap: 14px; }
+.mx-st-name { color: var(--text-2); font-size: 15px; font-weight: 500; }
+.mx-st-price { display: flex; align-items: baseline; gap: 12px; color: var(--text); font-size: clamp(28px, 2.4vw, 36px); font-weight: 500; letter-spacing: -.03em; }
+.mx-st-price span { font-size: 15px; font-weight: 500; letter-spacing: 0; }
+.mx-st-price small { color: var(--text-3); font-family: var(--type-ui); font-size: var(--fs-label); }
+.mx-st-kindline { margin-left: auto !important; color: var(--text-3); font-size: 14px; }
+
+.mx-ladder { position: relative; height: clamp(240px, 26vw, 340px); margin: 24px 0 0; }
+.mx-ladder svg { display: block; width: 100%; height: 100%; overflow: visible; animation: mx-fade .5s var(--ease-out) both; }
+.mx-ladder-history { fill: none; stroke: var(--text-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mx-ladder-now { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 5; }
+.mx-ladder-split { stroke: var(--line); stroke-width: 1; }
+.mx-ladder-step { stroke-width: 1.5; stroke-dasharray: 6 4; }
+.mx-ladder-step.is-dip { stroke: var(--accent); }
+.mx-ladder-step.is-bank { stroke: var(--up); }
+.mx-ladder-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 3px var(--bg-raised); }
+.mx-ladder-nowlabel { position: absolute; padding-right: 12px; transform: translate(-100%, -150%); color: var(--text-2); font-size: var(--fs-label); white-space: nowrap; }
+.mx-ladder-tag {
+  position: absolute;
+  right: 0;
+  display: inline-flex;
+  gap: 8px;
+  padding: 0 0 0 10px;
+  background: var(--bg-raised);
+  transform: translateY(-50%);
+  color: var(--text-3);
+  font-size: var(--fs-label);
+  line-height: 18px;
+  white-space: nowrap;
+}
+.mx-ladder-tag b { color: var(--text); font-weight: 600; }
+.mx-ladder-tag.is-dip span:last-child { color: var(--accent); }
+.mx-ladder-tag.is-bank span:last-child { color: var(--up); }
+.mx-ladder-sk { display: block; height: clamp(240px, 26vw, 340px); margin-top: 24px; border-radius: var(--r-sm); opacity: .4; }
+
+.mx-st-steps { display: grid; margin-top: clamp(24px, 2.6vw, 34px) !important; }
+.mx-st-steps li {
+  display: grid;
+  grid-template-columns: 28px minmax(110px, 1fr) 80px minmax(90px, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 46px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.mx-st-steps li:last-child { border-bottom: 1px solid var(--line); }
+.mx-st-i { color: var(--text-3); font-size: var(--fs-label); }
+.mx-st-steps b { font-weight: 600; }
+.mx-st-off { color: var(--text-3); }
+.mx-st-what { color: var(--text-3); font-size: 13px; text-align: right; }
+.mx-st-held { margin: -4px 0 10px; color: var(--text-3); font-size: 13px; text-align: right; }
+
+@keyframes mx-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Narrow windows (the shell stacks the ticket under the stage) ---------- */
+@media (max-width: 860px) {
+  .mx-rv-name { font-size: 24px; }
+  .mx-rv-list button { grid-template-columns: auto minmax(0, 1fr) 96px; }
+  .mx-rv-spark { display: none; }
+  .mx-st-steps li { grid-template-columns: 22px 1fr auto auto; }
+  .mx-st-what { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mx-gap svg, .mx-ladder svg { animation: none; }
+  .mx-rv-side, .mx-kind button, .mx-coins button { transition: none; }
+  .mx-spin { animation-duration: 2s; }
+}
+
+/* ---------- Engine pages (pages/*Page.tsx): set up trading, one line above the shell ---------- */
+
+.mx-setup {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 10px 10px 10px 18px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--warn) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 22%, transparent);
+  color: var(--text);
+  font-size: 14px;
+}
+/* Testnet only: a compact pill with a status dot, not a full-width bar. */
+.mx-setup[aria-label='Network'] {
+  display: flex; width: fit-content !important; gap: 8px; padding: 6px 14px 6px 12px;
+  border-radius: var(--r-pill); font: 500 13px/1.2 var(--type-ui);
+}
+.mx-setup[aria-label='Network']::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.mx-setup[aria-label='Network'] > span { margin-right: 0; }
+.mx-setup > span { margin-right: auto; }
+.mx-setup .is-down { color: var(--down); }
+.mx-setup .mx-go { width: auto; min-width: 180px; }
+
+/* The setup / network row sits above the mode shell: below the fixed header, on the shell's content width. */
+.pz-mode > .mx-setup {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--app-gutter, 32px));
+  max-width: var(--app-max, 1256px);
+  margin: clamp(24px, 2.4vw, 44px) auto 0;
+}
+.pz-mode > .mx-setup[aria-label='Network'] { margin-left: max(var(--app-gutter, 32px), calc((100% - var(--app-max, 1256px)) / 2)); }
+.pz.pz-mode > .mx-setup + .mk .mk-shell-head { padding-top: 24px; }
+
+/* A vs B › goal sheet: two dollar fields, Remove + Save. */
+.mx-goal-fields { display: grid; gap: 14px; }
+.mx-goal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.mx-goal-actions > .ui-button-danger { margin-right: auto; }

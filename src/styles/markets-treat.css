@@ -1,0 +1,20 @@
+/* Gifts (Treat), v3 "Polar": the gift as a card (a gift mark, one big amount that rolls as you pick it, one line), the
+   link in a well. The ticket and the shared Social parts (.so-ticket, .so-share, .so-banner) are in markets-social.css. */
+.so-tr-card { position: relative; display: grid; overflow: hidden; min-height: clamp(300px, 26vw, 400px); padding: clamp(28px, 2.6vw, 48px); }
+.so-tr-card > .ui-card-body { display: grid; justify-items: start; align-content: center; gap: 14px; }
+.so-tr-card.is-accent { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, var(--line)), inset 0 1px 0 rgb(255 255 255 / 5%), var(--card-lift); }
+.so-tr-icon {
+  position: relative; display: inline-grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px; border-radius: 16px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 1px 0 rgb(255 255 255 / 8%);
+  color: var(--accent);
+}
+.so-tr-kicker { position: relative; }
+.mk .so-tr-big { position: relative; margin: 0; color: var(--text); font: 600 clamp(64px, 6vw, 112px)/.95 var(--type-display); letter-spacing: -.06em; }
+.mk .so-tr-note { position: relative; max-width: 48ch; margin: 0; color: var(--text-2); font-size: var(--fs-body); line-height: 1.5; }
+.mk .so-tr-link {
+  position: relative; max-width: 100%; margin: 4px 0; padding: 14px 18px; border-radius: var(--r-md);
+  background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--accent); font: 500 clamp(16px, 1.2vw, 20px)/1.4 var(--type-data); overflow-wrap: anywhere;
+}
+.mk .so-tr-big.is-muted { color: var(--text-3); }

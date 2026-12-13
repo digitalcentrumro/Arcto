@@ -1,0 +1,136 @@
+/* ==========================================================================
+   The app's header nav groups (components/NavMenu.tsx, LandingNav site 'app'): Markets · Trade · Invest · Control ·
+   Social · Account · Docs. A group is a text button like the links beside it (mint + a thin line under when you're on
+   one of its modes; no pills). Its menu is one calm surface: the header's glass, a hairline, a soft shadow. Rows are
+   plain (glyph, name, one line); hover and the mode you're on show in colour only. Both themes via the variables.
+   ========================================================================== */
+
+.app-nav-group { position: relative; display: inline-flex; }
+
+/* The button: same type, colour and underline as .lp-nav a (styles/landing.css). */
+.lp-nav .app-nav-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -.005em;
+  cursor: pointer;
+  transition: color 200ms var(--lp-ease, ease);
+}
+.lp-nav .app-nav-trigger::after {
+  content: '';
+  position: absolute;
+  inset: auto 50% -8px;
+  height: 1px;
+  background: var(--accent-fill);
+  box-shadow: none;
+  opacity: 0;   /* a zero-width line still shows its glow as a dot on odd sub-pixels */
+  transition: inset 260ms var(--lp-ease, ease), opacity 200ms ease;
+}
+.lp-nav .app-nav-trigger:hover,
+.lp-nav .app-nav-group[data-open] .app-nav-trigger { color: var(--text); }
+.lp-nav .app-nav-trigger:hover::after { inset-inline: 0; opacity: 1; }
+.lp-nav .app-nav-trigger.is-active { color: var(--mint); }
+.lp-nav .app-nav-trigger.is-active::after { inset-inline: 0; opacity: 1; }
+.lp-nav .app-nav-trigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 2px; }
+
+.lp-nav .app-nav-chevron {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: .7;
+  transition: transform 200ms var(--lp-ease, ease);
+}
+.app-nav-group[data-open] .app-nav-chevron { transform: rotate(180deg); }
+
+/* ---------- The menu ---------- */
+.app-nav-menu {
+  position: absolute;
+  top: calc(100% + 22px);
+  left: 50%;
+  z-index: 60;
+  width: max-content;
+  min-width: 260px;
+  max-width: 340px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 10px);
+  background: color-mix(in oklab, var(--bg) 94%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: var(--shadow-popover);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -4px);
+  transition: opacity 160ms ease, transform 200ms var(--lp-ease, ease), visibility 0s linear 200ms;
+}
+/* A bridge over the gap between the button and the menu, so the pointer can cross it. */
+.app-nav-menu::before { content: ''; position: absolute; inset: -24px 0 100%; }
+.app-nav-group[data-open] .app-nav-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity 160ms ease, transform 200ms var(--lp-ease, ease), visibility 0s;
+}
+.app-nav-menu ul { margin: 0; padding: 0; list-style: none; }
+
+/* A mode: glyph, name, one line. Specific selectors: .lp-nav a (landing.css) would otherwise draw its underline here. */
+.lp-nav .app-nav-menu a.app-nav-item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 1px;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: var(--r-sm, 8px);
+  color: var(--text);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+.lp-nav .app-nav-menu a.app-nav-item::after { content: none; }
+.app-nav-item .app-nav-glyph { grid-row: 1 / span 2; width: 28px; height: 28px; color: var(--text-3); transition: color 160ms ease; }
+.app-nav-name { font-size: 15px; font-weight: 500; letter-spacing: -.005em; line-height: 1.3; }
+.app-nav-tagline { grid-column: 2; color: var(--text-3); font-size: 13px; font-weight: 400; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.lp-nav .app-nav-menu a.app-nav-item:hover .app-nav-name,
+.lp-nav .app-nav-menu a.app-nav-item:focus-visible .app-nav-name { color: var(--mint); }
+.lp-nav .app-nav-menu a.app-nav-item:hover .app-nav-glyph,
+.lp-nav .app-nav-menu a.app-nav-item:focus-visible .app-nav-glyph { color: var(--text-2); }
+.lp-nav .app-nav-menu a.app-nav-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* The mode you're on: mint name with a thin line under it. */
+.lp-nav .app-nav-menu a.app-nav-item[aria-current='page'] .app-nav-name { color: var(--mint); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-nav-menu,
+  .app-nav-group[data-open] .app-nav-menu { transition: none; }
+  .lp-nav .app-nav-chevron { transition: none; }
+}
+
+/* The app header keeps the nav centred while everything fits; when the right side grows (a long username in the account
+   button) its column takes the room it needs and the nav moves over instead of running under it. Overrides the
+   symmetric columns of landing.css only for the app nav. */
+@media (min-width: 861px) {
+  :root[data-landing] .site-header .header-inner:has(> .app-nav) {
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr) !important;
+    column-gap: 24px;
+  }
+}
+
+/* Markets ▾, Earn ▾, Social ▾ (owner, 9 Dec 2026): a small menu under a label that is itself a link: icon and name only,
+   tight rows. :root:root to sit over polar.css's menu. */
+:root:root .app-nav-menu.is-compact { min-width: 168px; padding: 5px; }
+:root:root .lp-nav .app-nav-menu.is-compact a.app-nav-item { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto; column-gap: 10px; padding: 6px 14px 6px 6px; border-radius: 10px; }
+:root:root .app-nav-menu.is-compact .app-nav-name { font-size: 14px; }
+:root:root .app-nav-menu.is-compact .app-nav-gicon { grid-row: auto; }
+:root:root .app-nav-menu.is-compact .app-nav-glyph { grid-row: auto; padding: 5px; border-radius: 8px; }
+.lp-nav a.app-nav-trigger.is-link { text-decoration: none; }

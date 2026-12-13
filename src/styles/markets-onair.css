@@ -1,0 +1,56 @@
+/* On air (P2): the stream overlay (.oa, own night/day colours: OBS pages have no theme) and the settings page (.mx-oa-*). */
+.oa {
+  --oa-bg: rgba(30, 30, 28, 0.92); --oa-text: #f3eee3; --oa-text-2: #d8c8b3; --oa-line: rgba(216, 200, 179, 0.16); --oa-accent: #6e95ff; --oa-up: #4cc38a; --oa-down: #ff7a6b;
+  display: flex; flex-direction: column; gap: 10px; width: 340px; padding: 14px 16px; border: 1px solid var(--oa-line); border-radius: 18px;
+  background: var(--oa-bg); color: var(--oa-text); font: 500 15px/20px 'Inter', system-ui, sans-serif; box-sizing: border-box;
+}
+.oa[data-theme='day'] { --oa-bg: rgba(251, 248, 242, 0.95); --oa-text: #111111; --oa-text-2: #3d3a35; --oa-line: rgba(17, 17, 17, 0.16); --oa-accent: #2458e6; --oa-up: #12784a; --oa-down: #b3261e; }
+.oa[data-layout='compact'] { width: 260px; }
+.oa[data-stale='true'] { opacity: 0.6; }
+.oa-head { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.oa-head b { letter-spacing: 0.02em; }
+.oa-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--oa-down); }
+.oa-name { color: var(--oa-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oa-tag { margin-left: auto; color: var(--oa-text-2); font-size: 13px; }
+.oa-tag + .oa-tag { margin-left: 0; }
+.oa-calls { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.oa-call { display: grid; grid-template-columns: 1fr auto 44px 64px; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--oa-line); font-variant-numeric: tabular-nums; }
+.has-usd .oa-call { grid-template-columns: 1fr auto 40px 60px 70px; }
+.oa-call:first-child { border-top: 0; }
+.oa-call.is-featured .oa-mkt { font-size: 17px; font-weight: 600; }
+.oa-side { display: inline-flex; align-items: center; gap: 4px; color: var(--oa-text-2); font-size: 13px; }
+.oa-side svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.oa-call.is-up .oa-side { color: var(--oa-up); }
+.oa-call.is-down .oa-side { color: var(--oa-down); }
+.oa-pace { color: var(--oa-text-2); font-size: 13px; text-align: right; }
+.oa-pct, .oa-usd { text-align: right; font-family: 'Inter Figures', 'Inter', system-ui, sans-serif; font-size: 14px; }
+.oa-pct.is-up, .oa-usd.is-up { color: var(--oa-up); }
+.oa-pct.is-down, .oa-usd.is-down { color: var(--oa-down); }
+.oa-empty { margin: 0; color: var(--oa-text-2); font-size: 13px; }
+.oa-join { display: flex; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid var(--oa-line); }
+.oa-qr { flex: none; width: 72px; height: 72px; border-radius: 6px; }
+.oa[data-layout='compact'] .oa-qr { width: 56px; height: 56px; }
+.oa-join-text { display: flex; flex-direction: column; min-width: 0; font-size: 13px; }
+.oa-join-text b { font-size: 14px; }
+.oa-link { color: var(--oa-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oa-join-text i { color: var(--oa-text-2); font-style: normal; font-size: 13px; }
+
+/* The overlay page (OBS browser source): transparent, fixed in the chosen corner. */
+.oa-page { margin: 0; background: transparent; }
+.oa-page .oa { position: fixed; margin: 24px; }
+.oa-page .oa[data-corner='top-left'] { top: 0; left: 0; }
+.oa-page .oa[data-corner='top-right'] { top: 0; right: 0; }
+.oa-page .oa[data-corner='bottom-left'] { bottom: 0; left: 0; }
+.oa-page .oa[data-corner='bottom-right'] { bottom: 0; right: 0; }
+
+/* Settings page previews (v2): over a checkerboard, as in OBS; captions and the URL line are the kit's / .so-oa-*. */
+.mx-oa-stage { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 1.4vw, 28px); }
+.mx-oa-preview { display: flex; align-items: flex-end; justify-content: flex-start; min-height: 300px; padding: 16px; border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 1px var(--line), var(--card-lift);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--text) 7%, transparent) 0 25%, transparent 0 50%) 0 0 / 20px 20px; }
+.mx-oa-preview[data-corner^='top'] { align-items: flex-start; }
+.mx-oa-preview[data-corner$='right'] { justify-content: flex-end; }
+.mx-oa-preview .oa { width: 100%; max-width: 340px; }
+.so-oa-figure { display: grid; gap: 10px; margin: 0; min-width: 0; }
+.so-oa-caption { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); font-size: var(--fs-label); }
+.mk .so-oa-url { margin-top: 10px; overflow: hidden; color: var(--text-2); font: 400 var(--fs-meta)/1.4 var(--type-data); text-overflow: ellipsis; white-space: nowrap; }

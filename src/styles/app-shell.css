@@ -1,0 +1,337 @@
+/* ==========================================================================
+   The app site's shell (components/AppShell.tsx, plan §17): the account control and menu in the header, the Account
+   page's column, and the Space pieces shared by the menu, the Account page and the Move sheet (WalletsMenu.tsx). Desktop
+   only. The menu wears the UI kit's menu look (ui.css: .ui-menu, .ui-menu-item, .ui-menu-head, .ui-menu-sep); this file
+   places it and styles what is particular to it. One surface (the menu itself), no boxes inside it, no pills on the
+   current item (accent text + a check).
+   ========================================================================== */
+
+/* ---------- The header's account control: one line in a glass pill (avatar + tier medal, name, Space, chevron) ----
+   Same height and material as the Balance pill beside it (HeaderBalance.tsx), so the two read as one group. */
+.app-account { position: relative; }
+.app-account-button.wallet-button.is-connected {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 40px; min-height: 40px; padding: 0 12px 0 5px;
+  border-radius: var(--r-pill); background: color-mix(in srgb, var(--bg-raised) 70%, transparent); box-shadow: var(--glass-edge);
+  color: var(--text); font: 600 14px/1 var(--type-ui); letter-spacing: 0;
+}
+.app-account-button.wallet-button.is-connected:hover,
+.app-account-button.wallet-button.is-connected[aria-expanded='true'] { background: color-mix(in srgb, var(--surface-hover) 80%, transparent); color: var(--text); }
+.app-account-orb { flex: none; }
+.app-account-name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The Space in use, after a hairline: quiet until the button is hovered or open. */
+.app-account-space {
+  max-width: 12ch; overflow: hidden; padding-left: 9px; border-left: 1px solid var(--line-strong);
+  color: var(--text-3); font: 500 13px/1 var(--type-ui); text-overflow: ellipsis; white-space: nowrap; transition: color var(--t-fast);
+}
+.app-account-button:hover .app-account-space, .app-account-button[aria-expanded='true'] .app-account-space { color: var(--text-2); }
+.app-account-button .app-account-chevron { color: var(--text-3); transition: transform var(--t-base) var(--ease-out), color var(--t-base); }
+.app-account-button:hover .app-account-chevron, .app-account-button[aria-expanded='true'] .app-account-chevron { color: var(--text); }
+.app-account-button[aria-expanded='true'] .app-account-chevron { transform: rotate(180deg); }
+
+/* ---------- The menu: one glass surface under the control's right edge ---------- */
+.app-account-menu.ui-menu {
+  position: absolute; top: calc(100% + 12px); right: 0; z-index: 60;
+  width: clamp(344px, 21vw, 380px); min-width: 0; max-width: none; padding: 8px; border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--bg-raised) 86%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+  transform-origin: top right;
+}
+/* Who you are: the face, the name, how you sign in. */
+.app-account-menu .app-account-who { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; padding: 10px 10px 14px; border-bottom: 0; }
+.app-account-who > :first-child { box-shadow: 0 0 0 3px var(--bg-raised), 0 0 0 4px var(--line-strong); border-radius: 50%; }
+.app-account-id { display: grid; gap: 2px; min-width: 0; }
+.app-account-id strong { overflow: hidden; color: var(--text); font: 600 16px/1.3 var(--type-display); letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+.app-account-id small { overflow: hidden; color: var(--text-3); font: 500 var(--fs-label)/1.4 var(--type-ui); text-overflow: ellipsis; white-space: nowrap; }
+
+/* The Space in use with its balance and the money actions: only below 900px, where the header has no Balance (from
+   901px up, money lives in HeaderBalance). Flat, on the menu's own surface: no well inside the menu. */
+.app-account-now {
+  position: relative; display: grid; gap: 6px; margin: 0 0 6px; padding: 4px 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 901px) { .app-account-now { display: none; } }
+/* USDC still apart in spot: one quiet line above the Spaces (Set up trading is in the list below). */
+.app-account-note { margin: 0 10px 8px; color: var(--text-3); font-size: var(--fs-label); line-height: 1.4; }
+.app-account-now-label { position: relative; display: flex; justify-content: space-between; gap: 12px; color: var(--text-3); font: 500 var(--fs-label)/1.4 var(--type-ui); }
+.app-account-now-label .num { font-size: 13px; }
+.app-account-now-value { position: relative; color: var(--text); font: 600 clamp(28px, 1.8vw, 34px)/1.1 var(--type-display); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.app-account-now-value .num { font-family: var(--type-display); letter-spacing: -.045em; }
+.app-account-now em { position: relative; color: var(--text-3); font-style: normal; font-size: var(--fs-label); }
+.app-account-money { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.app-account-money:has(> :nth-child(3)) > :first-child { grid-column: 1 / -1; }
+.app-account-money .ui-button { min-width: 0; padding-inline: 10px; }
+.app-account-money .ui-button:focus-visible { outline-offset: 2px; }
+.app-account-menu > .ui-menu-item { border-radius: 12px; }
+
+/* The Account page sits in the app's page column (landing layout); SecurityPage draws the rest. */
+.app-account-page { width: min(100%, clamp(1040px, 66vw, 1360px)); margin-inline: auto; }
+
+/* ---------- Spaces (WalletsMenu.tsx) ---------- */
+/* A Space's mark: its first letter on a soft disc with a hairline; the current Space in the accent. */
+.space-mark {
+  display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 1px 0 rgb(255 255 255 / 5%);
+  color: var(--text-2); font: 600 14px/1 var(--type-display); letter-spacing: -.01em; transition: box-shadow var(--t-fast), color var(--t-fast), background-color var(--t-fast);
+}
+.space-mark.is-sm { width: 26px; height: 26px; font-size: 13px; }
+.space-mark.is-current {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent);
+}
+.space-current { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 500 var(--fs-label)/1.35 var(--type-ui); }
+.ui-row.is-action:not(:disabled):hover .space-mark { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+/* The Space in use: the kit's picked look (.ui-picked, a glowing leading bar, a check disc). */
+.space-row-picked.ui-row { margin-inline: -12px; padding-inline: 12px; width: calc(100% + 24px); border-radius: 16px; }
+.space-current .ui-check-disc { width: 16px; height: 16px; }
+
+/* A name in a small well + its quiet action (rename, new Space). */
+.space-form { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; }
+.space-form.is-menu { padding: 4px 12px 4px 18px; }
+.space-row-edit { min-height: 52px; padding: 8px 0; }
+:root:root:root .space-form input {
+  flex: 1; min-width: 0; height: 38px; min-height: 0; margin: 0; padding: 0 12px;
+  border: 0; border-radius: var(--r-sm); background: var(--bg-sunken) !important; box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text); font: 500 var(--fs-ui)/1.2 var(--type-ui); outline: 0;
+}
+:root:root:root .space-form input:focus { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
+:root:root:root .space-form input::placeholder { color: var(--text-3); }
+
+/* In the menu: "SPACES · total", one row per Space (mark, name, check, balance; rename on hover / focus). */
+.space-menu { display: grid; padding-top: 4px; }
+.space-menu .space-menu-label { display: flex; justify-content: space-between; gap: 12px; }
+.space-menu-label .num { letter-spacing: 0; text-transform: none; }
+/* The total of every Space: the header's Balance shows it from 901px up, so the menu only repeats it below that. */
+@media (min-width: 901px) { .space-menu-total { display: none; } }
+.space-menu-row { display: flex; align-items: center; padding-right: 8px; }
+.space-menu-row [role='menuitemradio'] { flex: 1; min-width: 0; padding-right: 4px; }
+.space-menu-row.is-active [role='menuitemradio'] { color: var(--accent); }
+.space-menu-check { color: var(--accent); }
+.ui-menu-item .space-menu-check.ui-icon { color: var(--accent); }
+.space-menu-value { color: var(--text-3); font: 500 var(--fs-label)/1.4 var(--type-data); }
+.space-menu-row.is-active .space-menu-value { color: var(--text-2); }
+.space-menu-edit { opacity: 0; transition: opacity var(--t-fast), color var(--t-fast); }
+.space-menu-row:hover .space-menu-edit, .space-menu-edit:focus-visible { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-account-button .app-account-chevron, .space-menu-edit, .space-mark { transition: none; }
+}
+
+/* ---------- The header's Balance (HeaderBalance.tsx): money lives here ----------
+   One glass pill, the same height and material as the account button: the wallet glyph and every Space's money, live,
+   and a round Electric Blue "+" for Add money. The panel (hover, focus, tap) hangs from it: the total, each Space with
+   its share as a hairline bar, the money actions. No tinted rows: the Space in use is its accent mark and "In use". */
+.hb {
+  position: relative; display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 4px 0 2px;
+  border-radius: var(--r-pill); background: color-mix(in srgb, var(--bg-raised) 70%, transparent); box-shadow: var(--glass-edge);
+}
+.hb-chip {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px 0 12px;
+  border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text); cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.hb-chip:hover, .hb-chip[aria-expanded='true'] { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.hb-chip:focus-visible, .hb-add:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hb-icon { color: var(--text-3); transition: color var(--t-fast); }
+.hb-chip:hover .hb-icon, .hb-chip[aria-expanded='true'] .hb-icon { color: var(--text-2); }
+.hb-value { color: var(--text); font: 600 15px/1 var(--type-data); letter-spacing: -.01em; }
+.hb-add {
+  display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--btn); color: var(--btn-ink); cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%); transition: background-color var(--t-fast), transform var(--t-fast) var(--ease-out);
+}
+.hb-add:hover { background: var(--btn-hover); }
+.hb-add:active { transform: scale(.94); transition-duration: var(--t-press); }
+/* The panel hangs from the pill's right edge (an invisible bridge keeps the hover while the pointer crosses the gap). */
+.hb-panel {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 60; display: grid; gap: 4px; width: 320px; padding: 8px;
+  border-radius: var(--r-md); background: var(--bg-raised); box-shadow: var(--card-ring, 0 0 0 1px var(--line)), var(--shadow-popover);
+}
+.hb-panel::before { content: ''; position: absolute; inset: -12px 0 auto; height: 12px; }
+.hb-head { display: grid; gap: 4px; padding: 8px 10px 10px; }
+.hb-head-label { color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.hb-head-value { color: var(--text); font: 700 28px/1.1 var(--type-data); letter-spacing: -.02em; }
+/* Three small sums under the head: In trades · Open P/L · Total (hairlines between, like the Positions strip). */
+.hb-sums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 4px; padding: 10px 0; border-top: 1px solid var(--line); }
+.hb-sums > div { display: grid; gap: 4px; min-width: 0; padding: 0 10px; }
+.hb-sums > div + div { border-left: 1px solid var(--line); }
+.hb-sums dt { color: var(--text-3); font: 500 var(--fs-label)/1.2 var(--type-ui); }
+.hb-sums dd { margin: 0; overflow: hidden; color: var(--text); font: 500 var(--fs-meta)/1.2 var(--type-data); text-overflow: ellipsis; white-space: nowrap; }
+.hb-sums dd.is-up { color: var(--up); }
+.hb-sums dd.is-down { color: var(--down); }
+.hb-list { display: grid; gap: 2px; margin: 0; padding: 6px 0; list-style: none; border-block: 1px solid var(--line); }
+.hb-list li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center;
+  column-gap: 10px; row-gap: 6px; padding: 8px 10px;
+}
+.hb-list li .space-mark { grid-row: 1 / span 2; }
+.hb-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; color: var(--text); font: 500 var(--fs-ui)/1.2 var(--type-ui); white-space: nowrap; }
+.hb-name small { color: var(--accent); font: 500 var(--fs-label)/1 var(--type-ui); }
+.hb-amount { color: var(--text); font: 500 var(--fs-ui)/1.2 var(--type-data); }
+/* Each Space's share of the total: a hairline track under its name and amount. */
+.hb-share { grid-column: 2 / -1; position: relative; display: block; height: 3px; overflow: hidden; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.hb-share > i { position: absolute; inset: 0; border-radius: inherit; background: var(--text-3); transform-origin: left; transition: transform var(--t-slow) var(--ease-out); }
+.hb-list li.is-current .hb-share > i { background: var(--accent-fill); }
+.hb-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 2px 2px; }
+/* With Move there are three: Add money takes the first row, Withdraw and Move share the second (no cut labels). */
+.hb-actions.has-move > :first-child { grid-column: 1 / -1; }
+.hb-actions .ui-button { min-width: 0; padding-inline: 10px; }
+.hb-foot { margin: 2px 10px 4px; color: var(--text-3); font-size: var(--fs-label); line-height: 1.35; }
+/* Open P/L: its own glass pill left of the Balance, the same height and material; the figure in the result's colour,
+   an arrow beside it (colour is never the only signal), a quiet "P/L" after. A tap opens Positions. */
+.hp {
+  display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 12px;
+  border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--bg-raised) 70%, transparent); box-shadow: var(--glass-edge);
+  color: var(--text-2); cursor: pointer; transition: background-color var(--t-fast) var(--ease-out);
+}
+.hp:hover { background: color-mix(in srgb, var(--bg-raised) 92%, transparent); }
+.hp:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hp-value { font: 600 15px/1 var(--type-data); letter-spacing: -.01em; }
+.hp-label { color: var(--text-3); font: 500 var(--fs-label)/1 var(--type-ui); }
+.hp.is-up :is(.hp-icon, .hp-value) { color: var(--up); }
+.hp.is-down :is(.hp-icon, .hp-value) { color: var(--down); }
+.hp.is-flat :is(.hp-icon, .hp-value) { color: var(--text-2); }
+@media (max-width: 1180px) { .hp { display: none; } }
+@media (max-width: 900px) { .hb { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hb-chip, .hb-add, .hb-share > i { transition: none; } }
+
+/* ---------- Fee tier (TierBadge.tsx) and the reworked account button (owner, 7 Dec 2026) ---------- */
+.tier-badge {
+  display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px 0 6px; border-radius: var(--r-pill);
+  color: var(--text-2); font: 600 13px/1 var(--type-ui); letter-spacing: 0; white-space: nowrap;
+  background: color-mix(in srgb, var(--text) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+}
+.tier-badge svg { width: 12px; height: 12px; }
+.tier-badge.is-xs { height: 17px; padding: 0 6px 0 5px; font-size: 13px; }
+.tier-badge.is-xs svg { width: 11px; height: 11px; }
+.tier-badge.is-pro { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
+.tier-badge.is-elite { color: var(--warn); background: color-mix(in srgb, var(--warn) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 30%, transparent); }
+:root[data-theme='light'] .tier-badge.is-elite { color: color-mix(in srgb, var(--warn) 70%, var(--text)); }
+
+/* The button: avatar · name over tier and Space. */
+/* The avatar carries the tier as a small medal on its corner (TierMark), ringed in the surface colour. */
+.app-account-face { position: relative; display: inline-flex; flex: none; border-radius: 50%; }
+.tier-mark {
+  position: absolute; right: -3px; bottom: -3px; display: inline-grid; place-items: center; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--surface); color: var(--text-2); box-shadow: 0 0 0 2px var(--bg-raised), inset 0 0 0 1px var(--line-strong);
+}
+.tier-mark svg { width: 10px; height: 10px; }
+.tier-mark.is-pro { background: var(--accent-fill); color: var(--accent-ink); box-shadow: 0 0 0 2px var(--bg-raised); }
+.tier-mark.is-elite { background: var(--warn); color: var(--bg); box-shadow: 0 0 0 2px var(--bg-raised); }
+.app-account-name { font: 600 14px/1 var(--type-ui); }
+
+/* The menu: the name links to your public profile; the tier and the way to the next one under it. */
+.app-account-profile { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: var(--text); text-decoration: none; border-radius: 6px; }
+.app-account-profile strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-account-profile-go { flex: none; color: var(--text-3); transition: transform var(--t-fast) var(--ease-out), color var(--t-fast); }
+.app-account-profile:hover strong { color: var(--accent); }
+.app-account-profile:hover .app-account-profile-go { color: var(--accent); transform: translateX(2px); }
+.app-account-profile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app-account-tier { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 10px; margin: -2px 10px 12px; }
+.app-account-tier-text { color: var(--text-3); font-size: var(--fs-label); line-height: 1.3; }
+.app-account-tier-text .num { color: var(--text-2); }
+.app-account-tier-bar { grid-column: 1 / -1; position: relative; display: block; height: 4px; overflow: hidden; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.app-account-tier-bar i { position: absolute; inset: 0; border-radius: inherit; background: var(--accent-fill); transform-origin: left; }
+
+/* Rolling balances in the header and its menu: digits roll inside their own line (no neighbours showing mid-roll). */
+:is(.app-account-now-value, .space-menu-value, .hb-value, .hb-amount, .hb-total b, .hp-value, .hb-sums dd) number-flow-react {
+  --number-flow-char-height: 1.12em; --number-flow-mask-height: .3em; display: inline-block; line-height: 1.12; overflow: clip; vertical-align: bottom;
+}
+@media (prefers-reduced-motion: reduce) { .app-account-profile-go { transition: none; } }
+
+/* ---------- Header, v4 (owner, 8 Dec 2026) ----------
+   P/L and Balance as one joined pill with a hairline where they meet; the account as just its avatar and name; the bell
+   right of it; the theme and sky switches as a small row above the account, right-aligned. */
+.hpb {
+  position: relative; display: flex; align-items: center; height: 40px; padding: 0 2px;
+  border-radius: var(--r-pill); background: color-mix(in srgb, var(--bg-raised) 70%, transparent); box-shadow: var(--glass-edge);
+}
+.hpb > .hp, .hpb > .hb { height: 36px; background: transparent; box-shadow: none; }
+.hpb > .hp:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+/* The joint: a short hairline fading at both ends, with a small dot in the accent at its middle. */
+.hpb > .hp + .hb::before {
+  content: ''; position: absolute; left: -1px; top: 9px; bottom: 9px; width: 1px;
+  background: linear-gradient(transparent, var(--line-strong) 30%, var(--line-strong) 70%, transparent);
+}
+.hpb > .hp + .hb::after {
+  content: ''; position: absolute; left: -2px; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%;
+  background: var(--accent); opacity: .7;
+}
+.hpb > .hb { position: relative; }
+@media (max-width: 1180px) { .hpb > .hp + .hb::before, .hpb > .hp + .hb::after { display: none; } }
+
+.app-account-button.wallet-button.is-connected { gap: 9px; padding: 0 10px 0 4px; background: transparent; box-shadow: none; }
+.app-account-button.wallet-button.is-connected:hover,
+.app-account-button.wallet-button.is-connected[aria-expanded='true'] { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.app-account-button .app-account-chevron { opacity: .55; }
+.app-account-button:hover .app-account-chevron, .app-account-button[aria-expanded='true'] .app-account-chevron { opacity: 1; }
+
+/* The bell. */
+.nb { position: relative; }
+.nb-button {
+  position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--text-2); cursor: pointer; transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast);
+}
+.nb-button:hover, .nb-button[aria-expanded='true'] { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
+.nb-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.nb-count {
+  position: absolute; top: 4px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--r-pill);
+  background: var(--accent-fill, var(--blue)); color: #fff; font: 700 10px/17px var(--type-data); text-align: center;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.nb-panel.ui-menu {
+  position: absolute; top: calc(100% + 12px); right: 0; z-index: 60;
+  width: min(400px, calc(100vw - 24px)); min-width: 0; max-width: none; padding: 6px; border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--bg-raised) 90%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+  transform-origin: top right;
+}
+.nb-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 12px; border-bottom: 1px solid var(--line); }
+.nb-head strong { font: 600 15px/1.2 var(--type-ui); }
+.nb-head-actions { display: inline-flex; gap: 4px; }
+.nb-link {
+  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border: 0; border-radius: var(--r-pill);
+  background: transparent; color: var(--accent); font: 500 var(--fs-label)/1 var(--type-ui); cursor: pointer;
+}
+.nb-link.is-danger { color: var(--text-3); }
+.nb-link:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.nb-link.is-danger:hover:not(:disabled) { color: var(--down); }
+.nb-link:disabled { opacity: .4; cursor: default; }
+.nb-empty { margin: 0; padding: 28px 18px; color: var(--text-3); font-size: var(--fs-meta); line-height: 1.5; text-align: center; }
+.nb-list { display: grid; max-height: min(460px, 70vh); margin: 0; padding: 4px 0 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; scrollbar-width: thin; }
+.nb-item { position: relative; display: flex; align-items: flex-start; border-radius: 14px; }
+.nb-item:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.nb-item-main {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 10px; flex: 1; min-width: 0;
+  padding: 10px 6px 10px 10px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.nb-item-icon { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text-2); }
+.nb-item.is-security .nb-item-icon { color: var(--down); background: var(--down-soft); }
+.nb-item.is-auto .nb-item-icon, .nb-item.is-alert .nb-item-icon { color: var(--accent); background: var(--accent-soft); }
+.nb-item-text { display: grid; gap: 3px; min-width: 0; }
+.nb-item-text b { overflow: hidden; color: var(--text-2); font: 500 var(--fs-ui)/1.3 var(--type-ui); text-overflow: ellipsis; white-space: nowrap; }
+.nb-item.is-unread .nb-item-text b { color: var(--text); font-weight: 600; }
+.nb-item-text small { display: -webkit-box; overflow: hidden; color: var(--text-3); font-size: var(--fs-label); line-height: 1.4; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nb-item-time { padding-top: 2px; color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-data); white-space: nowrap; }
+.nb-item.is-unread::before { content: ''; position: absolute; left: 3px; top: 22px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.nb-item-actions { display: inline-flex; gap: 2px; padding: 8px 6px 0 0; opacity: 0; transition: opacity var(--t-fast); }
+.nb-item:hover .nb-item-actions, .nb-item:focus-within .nb-item-actions { opacity: 1; }
+@media (hover: none) { .nb-item-actions { opacity: 1; } }
+.nb-icon { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: var(--text-3); cursor: pointer; }
+.nb-icon:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+
+.header-switches { display: contents; }
+
+/* The landing header styles the account as a glass pill (polar.css, more specific): here it stays just avatar and name. */
+:root:root[data-landing] .site-header .app-account .app-account-button.wallet-button.is-connected { background: transparent; box-shadow: none; }
+:root:root[data-landing] .site-header .app-account .app-account-button.wallet-button.is-connected:hover,
+:root:root[data-landing] .site-header .app-account .app-account-button.wallet-button.is-connected[aria-expanded='true'] { background: color-mix(in srgb, var(--text) 6%, transparent); }
+
+/* Portfolio (owner, 9 Dec 2026): the value as a sum of up to five parts, the position size apart, each Space's value
+   with what's available there (components/HeaderBalance.tsx). */
+.hb-sums { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
+.hb-size { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 8px 10px 10px; border-top: 1px solid var(--line); color: var(--text-3); font: 500 var(--fs-label)/1.2 var(--type-ui); }
+.hb-size b { color: var(--text); font: 500 var(--fs-meta)/1.2 var(--type-data); }
+.hb-size small { margin-left: auto; font-size: var(--fs-label); }
+.hb-amount { display: grid; justify-items: end; gap: 2px; }
+.hb-amount small { color: var(--text-3); font: 500 11.5px/1.1 var(--type-ui); }

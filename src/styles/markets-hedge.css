@@ -1,0 +1,108 @@
+/* ==========================================================================
+   Harvest (src/components/markets/modes/harvest) on /earn, v3 "Polar": the funding rate as the hero figure (a year, live),
+   the two legs in a well, the funding history in a sunken panel with a range pill track (recharts, FundingBars.tsx),
+   and the ticket's split bar. Builder parts (sentence, wells) are automate.css; the chart look is automate.css .au-rc.
+   ========================================================================== */
+
+.hv-stage { display: grid; gap: clamp(22px, 2vw, 32px); min-width: 0; }
+
+/* ---------- Hero: the rate as a year ---------- */
+.hv-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 40px; }
+.hv-hero .ui-stat-lg .ui-stat-value { font-size: clamp(48px, 4.2vw, 84px); letter-spacing: -.055em; line-height: .95; }
+.hv-hero .ui-stat-label { font-size: var(--fs-meta); color: var(--text-2); }
+.hv-hero .ui-stat-hint { font-size: var(--fs-meta); }
+.hv-hero-side { display: flex; gap: 0; margin: 0; }
+.hv-hero-side > div { display: grid; gap: 6px; padding: 0 0 0 22px; }
+.hv-hero-side > div + div { margin-left: 22px; box-shadow: inset 1px 0 0 var(--line); }
+.hv-hero-side dt { color: var(--text-3); font-size: var(--fs-label); white-space: nowrap; }
+.hv-hero-side dd { margin: 0; color: var(--text); font-size: 19px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+.mk .hv-unit { margin-left: 2px; color: var(--text-3); font-family: var(--type-ui); font-size: var(--fs-label); font-weight: 500; letter-spacing: 0; }
+
+/* ---------- The two legs ---------- */
+.hv-legs { display: grid; gap: 12px; }
+.hv-legs .au-well { margin-top: 0; }
+.hv-legs .hv-dim { display: block; margin-top: 3px; color: var(--text-3); font-size: var(--fs-label); }
+.mk .hv-prompt { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--warn-soft); color: var(--text-2); font-size: var(--fs-meta); }
+.hv-prompt > .ui-button { margin-left: auto; }
+
+/* ---------- Funding per day ---------- */
+.hv-chart-wrap { display: grid; gap: 14px; padding-top: clamp(20px, 1.6vw, 28px); border-top: 1px solid var(--line); }
+.hv-chart-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.hv-chart-head > div:first-child { display: grid; gap: 4px; }
+:root .mk .hv-chart-title { margin: 0; color: var(--text); font: 600 var(--fs-h3)/1.2 var(--type-display); letter-spacing: -.025em; }
+.hv-chart-sub { margin: 0; color: var(--text-3); font-size: var(--fs-meta); }
+.hv-chart-well {
+  min-height: clamp(200px, 19vw, 280px); padding: 18px 16px 12px 6px;
+  border-radius: var(--r-lg); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line);
+}
+.mk .hv-chart-empty { justify-items: start; align-content: center; min-height: clamp(180px, 17vw, 260px); padding: 0 0 0 16px; text-align: left; }
+.mk .hv-chart-sk { display: block; height: clamp(180px, 17vw, 256px); margin-left: 10px; opacity: .4; }
+.mk .hv-foot { margin: 0; color: var(--text-3); font-size: var(--fs-label); }
+
+/* ---------- Ticket ---------- */
+.hv-ticket { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.hv-split { display: grid; gap: 10px; margin-top: 18px; }
+.hv-split-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; height: 8px; }
+.hv-split-bar i { border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 28%, transparent); }
+.hv-split-bar i + i { background: color-mix(in srgb, var(--down) 70%, transparent); }
+.hv-split dl { display: grid; grid-template-columns: 1fr 1fr; margin: 0; }
+.hv-split dl > div { display: grid; gap: 3px; }
+.hv-split dl > div + div { justify-items: end; text-align: right; }
+.hv-split dt { color: var(--text-3); font-size: var(--fs-label); }
+.hv-split dd { margin: 0; color: var(--text); font-size: 15px; font-weight: 500; }
+
+@media (max-width: 1100px) {
+  .hv-hero-side > div { padding-left: 0; }
+  .hv-hero-side > div + div { padding-left: 18px; margin-left: 18px; }
+}
+/* Hero figures read as display type (tabular), not the mono data face. */
+.hv-hero .ui-stat-value, .hv-hero .ui-stat-value .ui-figure { font-family: var(--type-display); font-feature-settings: 'tnum'; }
+
+/* ---------- v3 round 2: Earn's own hue (lichen lime, data-hue='earn' on the page) ---------- */
+/* The coin picker: the kit's Segmented (glass lens); each option a coin logo over its ticker and its rate a year. The
+   chosen pill takes the coin's own tint. */
+.hv-coinseg.ui-segmented { width: 100%; }
+.hv-coinseg .ui-segment { height: auto; min-height: 54px; padding: 7px 10px; min-width: 0; }
+.hv-coinopt { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.hv-coinopt img, .hv-coinopt svg { flex: none; }
+.hv-coinopt-text { display: grid; gap: 2px; min-width: 0; text-align: left; }
+.hv-coinopt-text b { color: inherit; font: 600 var(--fs-ui)/1.1 var(--type-ui); }
+.hv-coinopt-text small { color: var(--text-3); font-size: var(--fs-label); line-height: 1.1; font-weight: 500; }
+.hv-coinopt-text small.is-up { color: var(--hue, var(--up)); }
+.hv-coinopt-text small.is-down { color: var(--down); }
+.hv-coinseg .ui-segment { --coin: var(--hue, var(--accent)); }
+.hv-coinseg .ui-segment:has([data-coin='BTC']) { --coin: var(--hue-baskets); }
+.hv-coinseg .ui-segment:has([data-coin='ETH']) { --coin: var(--hue-automate); }
+.hv-coinseg .ui-segment:has([data-coin='SOL']) { --coin: var(--hue-trade); }
+.hv-coinseg .ui-segment:has([data-coin='HYPE']) { --coin: var(--aurora-1); }
+.hv-coinseg .ui-segment:has([data-coin='ZEC']) { --coin: var(--warn); }
+.hv-coinseg .ui-segment[data-state='on'] .ui-segment-line {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--coin) 30%, transparent), color-mix(in srgb, var(--coin) 12%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--coin) 50%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--coin) 38%, transparent);
+}
+@media (max-width: 1320px) { .hv-coinopt img, .hv-coinopt svg { width: 20px; height: 20px; } .hv-coinopt { gap: 7px; } }
+
+/* The hero: the yearly rate in the place's hue. */
+.hv-hero { position: relative; isolation: isolate; }
+.hv-hero .ui-figure.is-up { color: var(--hue, var(--up)); }
+/* Positive days in the place's hue (paid to Down trades); negative in the down colour. */
+.ea-page .au-rc .recharts-rectangle.is-up { fill: var(--hue); fill-opacity: .8; }
+.ea-page .au-rc-tip.is-up b { color: var(--hue); }
+.ea-page .hv-split-bar i:first-child { background: var(--hue); }
+.ea-page .hv-split-bar i + i { background: color-mix(in srgb, var(--down) 70%, transparent); }
+.ea-page :is(.hv-hero-side dd, .au-well-figures dd).is-up { color: var(--hue); }
+
+/* Phones: the coin picker wraps into an even grid; the hero, its figures and the chart head stack. */
+@media (max-width: 640px) {
+  .hv-coinseg.ui-segmented { flex-wrap: wrap; border-radius: 18px; }
+  .hv-coinseg.ui-segmented.is-block .ui-segment { flex: 1 1 calc(33% - 4px); min-height: 50px; padding: 6px 8px; }
+  .hv-coinseg .ui-segment .ui-segment-line { border-radius: 14px; }
+  .hv-coinopt { gap: 6px; }
+  .hv-hero { flex-direction: column; align-items: stretch; gap: 18px; }
+  .hv-hero-side { width: 100%; }
+  .hv-hero-side > div { flex: 1; padding-left: 0; }
+  .hv-hero-side > div + div { padding-left: 16px; margin-left: 16px; }
+  .hv-chart-head { flex-wrap: wrap; align-items: flex-start; }
+  .hv-chart-well { padding: 14px 8px 8px 0; }
+  .hv-split dl { gap: 8px; }
+}

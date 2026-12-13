@@ -1,0 +1,162 @@
+/* Admin (components/admin/AdminPage.tsx). Tables and chips come from support.css. */
+.adm-page { display: grid; gap: 18px; }
+.adm-body { display: grid; gap: 18px; }
+.adm-pad { display: grid; gap: 10px; padding: 18px clamp(20px, 1.5vw, 28px); }
+.adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.adm-tile {
+  display: block; min-height: 0; padding: 18px 20px; border: 0; border-radius: var(--r-md); text-align: left; cursor: pointer;
+  background: var(--bg-raised); box-shadow: var(--card-ring, inset 0 0 0 1px var(--line)); color: var(--text); font: inherit;
+  transition: box-shadow var(--t-fast) var(--ease-out);
+}
+.adm-tile:not(.is-static):hover { box-shadow: var(--card-ring-hover, inset 0 0 0 1px var(--text-3)); }
+.adm-tile.is-static { cursor: default; }
+.adm-tile.is-hot .ui-stat-value { color: var(--warn); }
+
+.adm-card { overflow: hidden; }
+.adm-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px clamp(20px, 1.5vw, 28px); border-bottom: 1px solid var(--line); }
+.adm-search { display: flex; gap: 8px; flex: 1 1 280px; max-width: 460px; }
+.adm-search.is-wide { max-width: 640px; }
+:root:root .adm-search input { flex: 1; min-width: 0; }
+.adm-static { cursor: default; }
+
+/* One ticket: thread + compose on the left, the user and status on the right. */
+.adm-ticket { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; }
+.adm-ticket-main { display: grid; gap: 16px; align-content: start; }
+.adm-messages { max-height: min(46vh, 480px); }
+.sp-message.adm-note { margin-inline: 0; background: var(--warn-soft); box-shadow: inset 3px 0 0 var(--warn); }
+.adm-compose { display: grid; gap: 10px; }
+.adm-compose-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.adm-compose-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.adm-inline { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: var(--fs-meta); }
+.adm-ticket-side { display: grid; gap: 10px; align-content: start; }
+.adm-ticket-side h4, .adm-user h4 { margin: 8px 0 0; color: var(--text-2); font: 600 var(--fs-label)/1.3 var(--type-ui); }
+.adm-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: var(--fs-meta); }
+.adm-dl dt { color: var(--text-3); }
+.adm-dl dd { margin: 0; overflow-wrap: anywhere; }
+
+/* One user */
+.adm-user { display: grid; gap: 12px; }
+.adm-facts { grid-template-columns: repeat(5, max-content 1fr); }
+.adm-spaces .sp-tr td { height: 48px; }
+.adm-spaces :is(th, td):first-child { width: auto; }
+.adm-actions { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.adm-actions li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--text) 4%, transparent); }
+.adm-actions li > div { display: grid; gap: 2px; }
+.adm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.adm-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-meta); }
+.adm-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+@media (max-width: 900px) {
+  .adm-ticket, .adm-two { grid-template-columns: 1fr; }
+  .adm-facts { grid-template-columns: max-content 1fr; }
+}
+.adm-feedback { white-space: normal !important; }
+.adm-feedback > span { display: block; padding: 8px 0; }
+.adm-feedback > span + span { padding-top: 0; font-size: var(--fs-meta); }
+.adm-row-actions { display: inline-flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+
+
+/* ---------- Admin › Stats (StatsSection.tsx; ast-*: st-* is the Status page's) ---------- */
+.ast { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ast-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ast-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.ast-grid > .is-wide { grid-column: 1 / -1; }
+
+/* Sub-navigation (underline) and the range, on one line. */
+.ast-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
+.ast-tabs { display: flex; gap: 4px; margin-bottom: -1px; overflow-x: auto; }
+.ast-tab {
+  position: relative; min-height: 0; padding: 10px 14px 12px; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer;
+  color: var(--text-2); font: 500 var(--fs-ui)/1 var(--type-ui); white-space: nowrap;
+  transition: color var(--t-fast, .15s) var(--ease-out, ease);
+}
+.ast-tab:hover { color: var(--text); }
+.ast-tab.is-on { color: var(--text); }
+.ast-tab.is-on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--blue); }
+.ast-tab:focus-visible { outline: 2px solid var(--focus, var(--blue)); outline-offset: -2px; border-radius: 6px; }
+.ast-head-side { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
+.ast-net { padding: 4px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text-2); font: 500 var(--fs-label)/1.2 var(--type-ui); white-space: nowrap; }
+
+/* Info / warning line */
+.ast-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--r-md); font-size: var(--fs-meta); line-height: 1.5; }
+.ast-note p { margin: 0; }
+.ast-note svg { flex: none; margin-top: 2px; }
+.ast-note code { padding: 1px 5px; border-radius: 5px; background: color-mix(in srgb, var(--text) 8%, transparent); font-family: var(--type-data); font-size: .92em; }
+.ast-note.is-info { background: var(--accent-soft); color: var(--text); }
+.ast-note.is-info svg { color: var(--accent); }
+.ast-note.is-warn { background: var(--warn-soft); color: var(--text); }
+.ast-note.is-warn svg { color: var(--warn); }
+
+/* KPI strip: equal cells divided by hairlines (the 1px grid gap shows the line colour). */
+/* Card puts its children in .ui-card-body: the grid lives there. */
+.ast-kpis { overflow: hidden; }
+.ast-kpis > .ui-card-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; background: var(--line); }
+.ast-kpi { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 18px 20px; background: var(--card-bg); }
+.ast-kpi-label { color: var(--text-2); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.ast-kpi-value { color: var(--text); font: 600 24px/1.1 var(--type-ui); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ast-kpi-sub { color: var(--text-3); font-size: var(--fs-meta); line-height: 1.35; }
+
+/* Panels: a title row (title + caption left, figure + CSV right), then the chart or table. */
+.ast-panel { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.ast-panel > .ui-card-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.ast-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px 12px; }
+.ast-panel-titles { min-width: 0; }
+.ast-panel-titles h4 { margin: 0; color: var(--text); font: 600 var(--fs-ui)/1.3 var(--type-ui); }
+.ast-panel-titles p { margin: 3px 0 0; color: var(--text-3); font-size: var(--fs-meta); }
+.ast-panel-side { display: flex; align-items: center; gap: 6px; flex: none; }
+.ast-panel-figure { color: var(--text); font: 600 18px/1 var(--type-ui); font-variant-numeric: tabular-nums; }
+.ast-panel-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.ast-plot { padding: 0 16px 14px 4px; }
+.ast-axis { font: 500 11px/1 var(--type-ui); font-variant-numeric: tabular-nums; }
+.ast-axis text { fill: var(--text-3); }
+.ast-tip { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--bg-raised); box-shadow: var(--card-ring, inset 0 0 0 1px var(--line)), 0 8px 24px rgb(0 0 0 / 0.18); font-size: var(--fs-meta); }
+.ast-tip span { color: var(--text-2); }
+.ast-tip strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.ast-empty { display: grid; place-items: center; flex: 1; min-height: 210px; padding: 16px 24px 24px; color: var(--text-3); font-size: var(--fs-meta); text-align: center; }
+
+/* Tables: label column left, numbers right in tabular figures, hairline rows. */
+.ast-table-wrap { overflow-x: auto; border-top: 1px solid var(--line); }
+.ast-table { width: 100%; border-collapse: collapse; font-size: var(--fs-ui); }
+.ast-table th, .ast-table td { padding: 0 20px; text-align: left; white-space: nowrap; }
+.ast-table th + th, .ast-table td + td { padding-left: 8px; }
+.ast-table .is-end { text-align: right; font-variant-numeric: tabular-nums; }
+.ast-table .is-muted { color: var(--text-2); }
+:root .ast-table th { text-transform: none; letter-spacing: 0; }
+.ast-table thead th { height: 38px; color: var(--text-3); font: 500 var(--fs-label)/1.2 var(--type-ui); border-bottom: 1px solid var(--line); }
+.ast-table tbody td { height: 42px; color: var(--text); border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent); }
+.ast-table tbody td.is-muted { color: var(--text-2); }
+.ast-table tbody tr:last-child td { border-bottom: 0; }
+.ast-table tbody tr:hover td { background: color-mix(in srgb, var(--text) 2.5%, transparent); }
+
+/* Health: name, what it says, and the state (icon + word). */
+.ast-health { overflow: hidden; }
+.ast-health-row { display: grid; grid-template-columns: minmax(160px, 220px) 1fr auto; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent); }
+.ast-health-row:last-child { border-bottom: 0; }
+.ast-health-name { color: var(--text); font-weight: 600; }
+.ast-health-value { display: grid; gap: 3px; color: var(--text-2); font-size: var(--fs-ui); }
+.ast-health-value small { color: var(--text-3); font-size: var(--fs-meta); overflow-wrap: anywhere; }
+.ast-state { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: var(--r-pill); font: 600 var(--fs-label)/1 var(--type-ui); white-space: nowrap; }
+.ast-state.is-ok { background: var(--up-soft); color: var(--up); }
+.ast-state.is-check { background: var(--warn-soft); color: var(--warn); }
+.ast-state.is-waiting { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text-2); }
+
+@media (max-width: 960px) {
+  .ast-grid { grid-template-columns: minmax(0, 1fr); }
+  .ast-head { flex-direction: column; align-items: stretch; }
+  .ast-head-side { justify-content: space-between; }
+  .ast-health-row { grid-template-columns: 1fr auto; }
+  .ast-health-value { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Overview: the Stats KPI strips, titled; cells that lead somewhere are buttons. */
+.adm-strip { display: flex; flex-direction: column; gap: 10px; }
+.adm-strip > h4 { margin: 0; color: var(--text-2); font: 600 var(--fs-label)/1.2 var(--type-ui); }
+.adm-strip > h4 .num { margin-left: 6px; color: var(--text-3); font-weight: 500; }
+.adm-note { margin: 0; color: var(--text-2); font-size: var(--fs-meta); line-height: 1.5; }
+button.ast-kpi.is-link {
+  min-height: 0; border: 0; border-radius: 0; box-shadow: none; text-align: left; cursor: pointer; font: inherit; color: inherit;
+  transition: background-color var(--t-fast, .15s) var(--ease-out, ease);
+}
+button.ast-kpi.is-link:hover { background: color-mix(in srgb, var(--text) 3%, var(--card-bg)); }
+button.ast-kpi.is-link:focus-visible { outline: 2px solid var(--focus, var(--blue)); outline-offset: -2px; }
+.ast-kpi-value.is-hot { color: var(--warn); }

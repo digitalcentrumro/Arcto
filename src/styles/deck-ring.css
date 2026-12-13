@@ -1,0 +1,179 @@
+/* ==========================================================================
+   Framed desktop (owner, 25 Nov, local trial): the whole app sits in a rounded window with space around it, on a
+   calm, slightly lighter background, as a native trading app would.
+
+   .deck-ring paints the background in a ring around the window (a full layer minus a rounded mask); .deck-ring-edge
+   draws the window's light top edge and its drop shadow onto the ring, which lifts the app off the background.
+   The app itself moves inside the window: the header gains the ring's width on top (--header-h grows with it, so
+   every pinned panel stays aligned), the sidebar and the page step in from the left, right and bottom, and every
+   full-height panel also leaves the bottom edge free (--ring-bottom in its height). The page scrollbar is drawn inside
+   the window (.deck-scroll, DeckFrame), since the native one would sit under the ring. Pop-ups (z-index 120 and up,
+   dialogs in the top layer) and toasts stay above the frame.
+   ========================================================================== */
+:root {
+  --ring-gap: 20px;
+  --ring-radius: var(--r-lg);
+}
+@media (min-width: 861px) {
+  :root[data-desk='deck'] {
+    /* Tall screens (portrait desktop monitors; owner, 1 Dec): the window is at most 1.25x as tall as the screen is wide,
+       centred, with the background above and below instead of an over-stretched app. Landscape never reaches the cap. */
+    --ring-top: max(var(--ring-gap), calc((100dvh - 125vw) / 2));
+    --header-h: calc(68px + var(--ring-top));
+    --ring-bottom: var(--ring-top);
+    --stage-w: calc(100vw - var(--spine-w) - 2 * var(--ring-gap));
+    /* The native scrollbar would sit under the ring: the window draws its own (.deck-scroll). */
+    scrollbar-width: none;
+  }
+  :root[data-desk='deck']::-webkit-scrollbar { display: none; }
+
+  /* ---------- The background around the window ---------- */
+  
+  /* Fine grain, so the gradients never band. */
+  
+
+  /* ---------- The window's edge: a light line along the top, a dark rim, a deep shadow below ---------- */
+  
+
+  /* ---------- Light theme: a soft cool grey-green background, a lighter shadow ---------- */
+  
+  
+  
+
+  /* ---------- The app inside the window ---------- */
+  /* Header: the ring's width on top, then the usual 68px row; the brand and the actions step in from the sides. */
+  :root[data-desk='deck'] .site-header { padding-top: var(--ring-top); }
+  :root[data-desk='deck'] .header-inner { min-height: calc(var(--header-h) - var(--ring-top)); padding-inline-end: calc(24px + var(--ring-gap)); }
+  :root[data-desk='deck'] .site-header .brand { padding-left: calc(24px + var(--ring-gap)); }
+  /* Sidebar and page: in from the left, right and bottom. */
+  
+  :root[data-desk='deck'] .main-content { margin-left: calc(var(--spine-w) + var(--ring-gap)); padding-right: var(--ring-gap); padding-bottom: var(--ring-bottom); }
+  
+  /* Each page's own light (styles/deck-glow.css) stays inside the window: dimmer in the frame, and its corner rounded with
+     the window's so it never shows past the edge (owner, 25 Nov). */
+  
+  
+
+  /* ---------- The page scrollbar, inside the window's right edge (only when the page scrolls) ---------- */
+  
+  
+  
+  
+  
+  
+}
+/* Mid-size desktops (sidebar folded to icons, opening over the page on hover): the header keeps its auto brand column. */
+@media (min-width: 1321px) {
+  :root[data-desk='deck']:not([data-spine='collapsed']) .header-inner { grid-template-columns: calc(var(--spine-w) + var(--ring-gap)) minmax(0, 1fr) auto; }
+}
+
+/* The scrollbar takes no clicks while the page doesn't scroll. */
+
+/* The light beside the active sidebar item, which slides when you switch pages (deck.css .deck-light): in the frame it
+   starts at the page's edge (not under the sidebar or its border), is cut off under the header and above the window's
+   bottom edge, and is a little dimmer (owner, 25 Nov). Its height stays the window's, so the slide lines up as before. */
+
+/* The footer is a full-width band over the bottom of the sidebar; its content (partner logos, columns, bottom row)
+   keeps the collapsed sidebar's width (72px) of space on its left and its right inside the window (owner, 25 Nov), so
+   it lines up with the page above, and room above the window's bottom edge. */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] { --footer-side: calc(var(--ring-gap) + 72px); }
+  :root[data-desk='deck'] :is(.site-footer-inner, .site-footer-bottom, .site-footer > .integrations) { padding-right: var(--footer-side); padding-left: var(--footer-side); }
+  :root[data-desk='deck'] .site-footer-bottom { padding-bottom: calc(24px + var(--ring-bottom)); }
+}
+/* Right-edge sheets (Token alerts, Notifications, bug report: dialog.bug-dialog; wallet
+   menu and Sounds: .wallet-pop; Buy crypto; Perps Simple confirm / protect) open in exactly the Swap panel's space
+   (owner, 25 Nov): under the header, which stays visible and undimmed, the Swap panel's width (--dock-w), 20px in from
+   the window's right and bottom, the bottom-right corner rounded with the window's. The wallet, Sounds and Perps sheets
+   sat on layers below the frame (z-index 90); they now sit above it. Toasts move left of the sheet. */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] :is(dialog.bug-dialog[open], .wallet-pop, .pa-dialog.buy-sheet, .perps-order-simple .ps-sheet) {
+    top: var(--header-h);
+    right: var(--ring-gap);
+    bottom: var(--ring-bottom);
+    left: auto;
+    width: var(--dock-w);
+    max-width: var(--dock-w);
+    height: calc(100dvh - var(--header-h) - var(--ring-bottom));
+    max-height: calc(100dvh - var(--header-h) - var(--ring-bottom));
+    border-radius: 0 0 var(--ring-radius) 0;
+  }
+  :root[data-desk='deck'] .wallet-pop-layer { z-index: 113; }
+  
+  
+  /* The dimmed backdrop starts under the header, so the header and the frame's top stay as they are. */
+  :root[data-desk='deck'] dialog.bug-dialog::backdrop { top: var(--header-h, 88px); }
+  :root[data-desk='deck'] :is(.wallet-pop-scrim, .perps-order-simple .ps-scrim, .pa-layer:has(> .pa-dialog.buy-sheet) > .pa-scrim) { top: var(--header-h); }
+  :root[data-desk='deck'] body:is(:has(dialog.bug-dialog[open]), :has(.wallet-pop-layer), :has(.pa-layer > .pa-dialog.buy-sheet)) .toast-stack { right: calc(var(--dock-w) + var(--ring-gap) + 16px); }
+}/* Inside the sheets, the Swap panel's own measurements (owner, 25 Nov): a 58px title row with a 17px bold title and a
+   hairline under it, no icon tile, 28px side padding, and the main action as the Swap button (60px, 10px corners,
+   17px bold). */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] dialog.bug-dialog .bug-dialog-heading { align-items: center; min-height: 58px; padding: 10px 56px 10px 28px; border-bottom: 1px solid var(--line); }
+  :root[data-desk='deck'] dialog.bug-dialog .bug-dialog-icon { display: none; }
+  :root[data-desk='deck'] dialog.bug-dialog .bug-dialog-heading h2 { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+  :root[data-desk='deck'] dialog.bug-dialog .bug-dialog-heading p { margin-top: 2px; font-size: 13px; }
+  :root[data-desk='deck'] dialog.bug-dialog :is(.bug-dialog-fields, .bug-dialog-actions) { padding-right: 28px; padding-left: 28px; }
+  :root[data-desk='deck'] dialog.bug-dialog .primary-button { min-height: 60px; border-radius: var(--r-sm); font-size: 17px; font-weight: 700; }
+}
+/* Side panels and their dim layer stay inside the window (owner, 25 Nov): the dim covers only the window under the
+   header (never the frame's background), the panel's shadow falls only to its left, and the header stays clickable
+   (its icons switch panels, lib/side-panel). Notifications and Token alerts open without blocking the page on the
+   framed desktop (AlertsCenter), so they get the dim layer as a button (.side-panel-scrim): a click outside closes. */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] :is(.side-panel-scrim, .wallet-pop-scrim, .perps-order-simple .ps-scrim, .pa-layer:has(> .pa-dialog.buy-sheet) > .pa-scrim) {
+    position: fixed;
+    top: var(--header-h);
+    right: var(--ring-gap);
+    bottom: var(--ring-bottom);
+    left: var(--ring-gap);
+    width: auto;
+    height: auto;
+    border-radius: 0 0 var(--ring-radius) var(--ring-radius);
+  }
+  /* A dialog that doesn't block the page isn't in the top layer: it sits above the frame and the dim layer. */
+  :root[data-desk='deck'] dialog.bug-dialog[open]:not(:modal) { z-index: 114; }
+  /* The blocking dialogs' own backdrop (bug report): the same window-only area. Plain numbers, since a
+     backdrop may not read the page's variables: header 68 + 20, frame 20, radius 22. */
+  :root[data-desk='deck'] dialog.bug-dialog::backdrop { top: 88px; right: 20px; bottom: 20px; left: 20px; border-radius: 0 0 var(--r-lg) var(--r-lg); }
+  /* The wallet / Sounds layer spans the screen but only its dim and its panel take clicks, so the header stays usable. */
+  :root[data-desk='deck'] .wallet-pop-layer { pointer-events: none; }
+  :root[data-desk='deck'] .wallet-pop-layer > * { pointer-events: auto; }
+  /* The panel's shadow only on its left, inside the window: clipped at its top, right and bottom edges. */
+  :root[data-desk='deck'] :is(dialog.bug-dialog[open], .wallet-pop, .pa-dialog.buy-sheet, .perps-order-simple .ps-sheet) {
+    clip-path: inset(0 0 0 -90px round 0 0 var(--ring-radius) 0);
+  }
+}
+/* Side panels show the page's own colour (owner, 25 Nov: "the exact color our app has, on light and dark theme"). On
+   screen the app is the page colour plus each page's soft light (styles/deck-glow.css), which is what makes the Swap
+   panel look lighter than a flat --bg. So the panels are see-through, and behind them sits a second copy of that light
+   (.deck-ambient-mirror, DeckFrame) on the page colour, cut to the panel's place and shown only while one is open. The
+   dim layer stops at the panel's left edge, so nothing darkens it. */
+@media (min-width: 861px) {
+  
+  
+  :root[data-desk='deck'] :is(dialog.bug-dialog[open], .wallet-pop, .perps-order-simple .ps-sheet) {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-desk='deck'] :is(.side-panel-scrim, .wallet-pop-scrim, .perps-order-simple .ps-scrim, .pa-layer:has(> .pa-dialog.buy-sheet) > .pa-scrim) {
+    right: calc(var(--ring-gap) + var(--dock-w));
+    border-radius: 0 0 0 var(--ring-radius);
+  }
+  :root[data-desk='deck'] dialog.bug-dialog::backdrop { right: calc(20px + var(--dock-w, 448px)); border-radius: 0 0 0 var(--r-lg); }
+}
+/* Side panels that scroll (Sounds, a long Notifications or Token alerts list) use a thin, dark scrollbar in the app's
+   colours, never the browser's light-grey track and arrows (owner, 25 Nov: Sounds looked different from the others). */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] :is(dialog.bug-dialog[open], .wallet-pop, .perps-order-simple .ps-sheet) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--text) 18%, transparent) transparent;
+  }
+}
+/* Switching between side panels (lib/side-panel marks <html data-side-switch> for a moment): the new panel appears in
+   place and the dim stays steady, instead of a slide-in and a fade that looked like the app reloading. Only the length
+   changes (0s), so nothing restarts when the mark goes. While two dim layers overlap for a frame, only one shows. */
+@media (min-width: 861px) {
+  :root[data-desk='deck'][data-side-switch] :is(dialog.bug-dialog[open], .wallet-pop, .side-panel-scrim, .wallet-pop-scrim) { animation-duration: 0s; }
+}

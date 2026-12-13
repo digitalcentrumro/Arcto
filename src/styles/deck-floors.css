@@ -1,0 +1,302 @@
+/* ==========================================================================
+   Deck floors: every product on the same structure as the Trade floor.
+
+     ┌──────────────── stage ────────────────┬──── dock ────┐
+     │ what you look at: the chart, the feed, │ title        │
+     │ the holdings, the numbers              │ switches,    │
+     │                                        │ lists, the   │
+     │                                        │ actions      │
+     └────────────────────────────────────────┴──────────────┘
+
+   The dock is always on the right, always var(--dock-w) wide, always starts with the product's title in a 58px row,
+   always split from the stage by one line. A page's own big headline becomes that title (its intro line and eyebrow
+   go: the menu on the left already says where you are). Pages are re-placed into this grid without new markup:
+   wrappers that only grouped things become `display: contents` and each piece is put in the stage or the dock.
+   ========================================================================== */
+@media (min-width: 861px) {
+  /* ---------- The page fills the stage area, edge to edge ---------- */
+  :root[data-desk='deck'] .page-wrap { width: 100%; max-width: none; margin: 0; padding: 0 0 48px; }
+
+  /* ---------- Dock title row (shared) ---------- */
+  :root[data-desk='deck'] .app-shell .page-wrap :is(.page-heading, .pf-head) h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+  :root[data-desk='deck'] .page-wrap :is(.page-heading, .pf-head) {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    min-height: 58px;
+    margin: 0;
+    padding: 0 28px;
+    box-shadow: inset 0 -1px 0 var(--line);
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  :root[data-desk='deck'] .page-wrap :is(.page-heading, .pf-head) > div:first-child { display: flex; align-items: center; gap: 10px; min-height: 58px; }
+  :root[data-desk='deck'] .page-wrap :is(.page-heading, .pf-head) :is(.eyebrow, p) { display: none; }
+  /* The dock title is the product's name (Tracker's page headline is a slogan). */
+  :root[data-desk='deck'] .page-wrap :is(.page-heading, .pf-head) :is(.secondary-button, .refresh-button) { min-height: 32px; padding: 0; font-size: 13px; }
+
+  /* ======================================================================
+     Treasury: where fees go and swap volume on the stage; balances and wallets in the dock
+     ====================================================================== */
+  
+  
+  
+  
+  
+  
+  /* Narrower desktops (portrait monitors, owner 1 Dec): the fee summary stays inside its column (its head ran under the
+     wallets dock), and below 1280px the two fee rings stack, so their legends keep room for their labels. */
+  
+  
+  
+  
+  /* The three parts need 3 x 210px side by side; narrower, they use the phone layout (one under another). */
+  
+  
+  
+  
+  
+  /* Our wallets stays under swap volume; the DefiLlama listings close the stage after it, with the same padding and
+     hairline as the blocks above. */
+  
+  
+
+  /* ======================================================================
+     Activity: history on the stage; title and actions in the dock
+     ====================================================================== */
+  
+  
+  /* Signed out: the message and its three points sit together in the middle of the stage (rows never stretch). */
+  
+  
+  
+
+  /* ======================================================================
+     Perps: chart on the stage, the ticket in the dock (same width and title row as every product)
+     ====================================================================== */
+  
+  /* Advanced: the order ticket at the dock's width, the same divider. */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  /* ======================================================================
+     One chart: the same toolbar above every price chart (Swap, Limit & DCA, Launches, Perps)
+     ====================================================================== */
+  
+  
+  
+  
+  
+  
+  
+}
+
+@media (min-width: 861px) {
+  /* The header's Connect wallet: text and its light line only (no glow block behind it in the slim header). */
+  :root[data-desk='deck'] .app-shell .site-header .wallet-button:not(.is-connected) { min-height: 42px; padding: 0 22px; background: none; font-size: 14px; }
+  :root[data-desk='deck'] .app-shell .site-header .wallet-button:not(.is-connected):hover { background: none; }
+}
+
+/* ==========================================================================
+   Secondary pages on the same stage + dock structure
+   ========================================================================== */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] :is(.st-page, .info-page) {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--dock-w);
+    grid-template-rows: 58px auto auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0;
+    width: 100%;
+    max-width: none;
+    min-height: calc(100dvh - var(--header-h) - var(--ring-bottom, 0px));
+    margin: 0;
+  }
+  :root[data-desk='deck'] :is(.st-page, .info-page)::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: var(--dock-w);
+    bottom: 0;
+    border-left: 1px solid var(--line);
+    pointer-events: none;
+  }
+
+/* ---------- Status: the overall state in the dock, every service on the stage ---------- */
+  /* Status: one page, no dock. Everything centred in one column: the overall state, then every service, then the legend. */
+  :root[data-desk='deck'] .st-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; justify-items: center; align-content: start; }
+  :root[data-desk='deck'] .st-page::after { content: none; }
+  :root[data-desk='deck'] .st-page > * { grid-column: 1; grid-row: auto; width: min(1080px, 100%); margin: 0; }
+  :root[data-desk='deck'] .st-page .st-hero { display: grid; justify-items: center; gap: 14px; padding: 48px 32px 32px; text-align: center; }
+  :root[data-desk='deck'] .app-shell .page-wrap .st-page .st-hero h1 { font-size: 30px; }
+  :root[data-desk='deck'] .st-page .st-meta { flex-wrap: wrap; justify-content: center; }
+  :root[data-desk='deck'] .st-page .st-list { padding: 8px 32px 0; border-top: 1px solid var(--line); }
+  :root[data-desk='deck'] .st-page .st-foot { padding: 18px 32px 40px; }
+
+  /* Telegram bot page: see deck-telegram.css. */
+
+  /* ---------- Legal pages: contents in the dock, the document on the stage ---------- */
+  :root[data-desk='deck'] .info-page > .info-layout { display: contents; }
+  :root[data-desk='deck'] .info-page .info-toc { grid-column: 2; grid-row: 2 / -1; position: sticky; top: calc(var(--header-h) + 58px); width: 100%; padding: 16px 28px; }
+  :root[data-desk='deck'] .info-page .info-content { grid-column: 1; grid-row: 1 / -1; width: 100%; max-width: 820px; padding: 22px 32px 40px; }
+  /* The heading spans both columns and stacks (label, title, one line, "Last updated"); the document and "On this
+     page" start under it, and the column divider starts there too (QA, 5 Dec 2026: the heading was squeezed into the
+     dock and ran into "On this page"). */
+  :root[data-desk='deck'] .info-page:not(.info-page-contact) { grid-template-rows: auto auto minmax(0, 1fr); }
+  :root[data-desk='deck'] .info-page:not(.info-page-contact)::after { inset: 0 auto 0 0; grid-column: 2; grid-row: 2 / -1; }
+  :root[data-desk='deck'] .page-wrap .info-page > .info-heading { grid-column: 1 / -1; grid-row: 1; display: block; min-height: 0; margin: 0; padding: 0 0 28px; box-shadow: inset 0 -1px 0 var(--line); }
+  :root[data-desk='deck'] .page-wrap .info-page > .info-heading > div:first-child { display: grid; justify-items: start; gap: 10px; min-height: 0; padding: 0; }
+  :root[data-desk='deck'] .app-shell .page-wrap .info-page > .info-heading h1 { margin: 0; font-size: clamp(30px, 2.6vw, 40px); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+  :root[data-desk='deck'] .page-wrap .info-page > .info-heading p { max-width: 64ch; margin: 0; }
+  :root[data-desk='deck'] .page-wrap .info-page > .info-heading .info-updated { margin-top: 2px; }
+  :root[data-desk='deck'] .info-page:not(.info-page-contact) .info-content { grid-row: 2 / -1; padding-top: 32px; }
+  :root[data-desk='deck'] .info-page:not(.info-page-contact) .info-toc { grid-row: 2 / -1; top: calc(var(--header-h) + 24px); padding: 32px 0 16px 28px; }
+
+  /* ---------- Contact: one centred page, no dock (like Status and Arcto Safety) ----------
+     Top to bottom: the mark and headline, the topics as text tabs with the hint of the chosen one, the form
+     (underline fields, light-line send), then the four other ways to reach us in one row split by lines. */
+  :root[data-desk='deck'] .info-page-contact {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 32px 48px;
+  }
+  :root[data-desk='deck'] .info-page-contact::after { content: none; }
+  :root[data-desk='deck'] .info-page-contact::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 460px;
+    background: none; /* calm (QA, 5 Dec 2026): no spotlight behind the heading */
+    pointer-events: none;
+  }
+  :root[data-desk='deck'] .info-page-contact :is(.ct-frame, .ct-rail) { display: contents; }
+  :root[data-desk='deck'] .info-page-contact > *,
+  :root[data-desk='deck'] .info-page-contact :is(.ct-topics, .ct-topic-hint, .ct-main, .ct-rail-note) { position: relative; width: min(800px, 100%); }
+  :root[data-desk='deck'] .info-page-contact > .ct-hero { order: 1; gap: 10px; padding: 0 0 24px; }
+  :root[data-desk='deck'] .info-page-contact .ct-mark { margin-bottom: 4px; }
+  :root[data-desk='deck'] .app-shell .page-wrap .info-page-contact > .ct-hero h1 { font-size: 30px; }
+  :root[data-desk='deck'] .info-page-contact > .ct-hero p { color: var(--text-3); font-size: 15px; }
+  :root[data-desk='deck'] .info-page-contact .ct-rail :is(h2, .ct-rail-sub) { display: none; }
+
+  /* Topics: text tabs; the chosen one bright with the mint light line under it, which glides between them. */
+  :root[data-desk='deck'] .info-page-contact .ct-topics { order: 2; display: flex; justify-content: center; gap: 30px; margin: 0; box-shadow: inset 0 -1px 0 var(--line); }
+  :root[data-desk='deck'] .app-shell .info-page-contact .ct-topic { min-height: 44px; padding: 0; border-radius: 0; color: var(--text-3); }
+  :root[data-desk='deck'] .app-shell .info-page-contact .ct-topic:not(:disabled):hover { color: var(--text); }
+  :root[data-desk='deck'] .info-page-contact .ct-topic-text strong { font-size: 14px; font-weight: 700; white-space: nowrap; }
+  :root[data-desk='deck'] .info-page-contact .ct-topic.is-active .ct-topic-text small { display: none; }
+  :root[data-desk='deck'] .info-page-contact .ct-topic-pill { inset: auto 0 0; width: 22px; height: 2px; margin-inline: auto; border-radius: var(--r-hair) var(--r-hair) 0 0; background: var(--accent-fill); box-shadow: none; }
+  :root[data-desk='deck'] .info-page-contact .ct-topic-pill::after { content: none; }
+  :root[data-desk='deck'] .info-page-contact .ct-topic-hint { order: 3; display: block; margin: 0; padding: 14px 0 0; color: var(--text-3); font-size: 13px; text-align: center; }
+
+  /* The form: no frame, the fields are underlines. */
+  :root[data-desk='deck'] .info-page-contact .ct-main { order: 4; padding: 22px 0 0; border: 0; background: none; }
+  :root[data-desk='deck'] .info-page-contact .ct-form fieldset { gap: 22px; }
+  :root[data-desk='deck'] .info-page-contact .ct-row { gap: 28px; }
+  :root[data-desk='deck'] .info-page-contact .ct-field { gap: 4px; }
+  :root[data-desk='deck'] .info-page-contact .ct-label { color: var(--text-3); font-size: 13px; font-weight: 600; }
+  :root[data-desk='deck'] .app-shell .info-page-contact .ct-field :is(input, textarea) { padding-inline: 0; border-radius: 0; background: none; }
+  :root[data-desk='deck'] .app-shell .info-page-contact .ct-field input { height: 44px; }
+  :root[data-desk='deck'] .app-shell .info-page-contact .ct-field textarea { min-height: 120px; padding-block: 10px; resize: none; }
+  :root[data-desk='deck'] .info-page-contact .ct-submit .primary-button { min-width: 180px; }
+  :root[data-desk='deck'] .info-page-contact .ct-sent { min-height: 300px; }
+
+  /* Other ways to reach us: one row, split by thin lines, no cards. */
+  :root[data-desk='deck'] .info-page-contact > .ct-channels { order: 5; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; width: min(980px, 100%); margin-top: 30px; border-block: 1px solid var(--line); }
+  :root[data-desk='deck'] .info-page-contact .ct-channels > * + * { border-left: 1px solid var(--line); }
+  :root[data-desk='deck'] .info-page-contact .ct-channels :is(.ct-channel, .contact-side-card),
+  :root[data-desk='deck'] .info-page-contact .ct-channels :is(.ct-channel, .contact-side-card):hover { grid-template-columns: auto minmax(0, 1fr); gap: 10px; width: 100%; height: 100%; padding: 14px 20px; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+  :root[data-desk='deck'] .info-page-contact .ct-channels :is(.ct-channel, .contact-side-card):hover { background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--mint) 7%, transparent)); }
+  :root[data-desk='deck'] .info-page-contact .ct-channels :is(.ct-channel-icon, .contact-side-icon) { width: 22px; height: 22px; background: none; box-shadow: none; color: var(--mint); }
+  :root[data-desk='deck'] .info-page-contact .ct-channels :is(.ct-channel-arrow, .contact-arrow) { display: none; }
+  :root[data-desk='deck'] .info-page-contact .ct-channels :is(.ct-channel-text, .contact-side-card > span:nth-child(2)) strong { font-size: 14px; }
+  :root[data-desk='deck'] .info-page-contact .ct-channels :is(.ct-channel-text, .contact-side-card > span:nth-child(2)) small { font-size: 13px; }
+  :root[data-desk='deck'] .info-page-contact .ct-channels :is(.ct-channel, .contact-side-card):hover strong { color: var(--mint); }
+  :root[data-desk='deck'] .info-page-contact .ct-rail-note { order: 6; display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0; padding: 16px 0 0; }
+}
+
+@media (min-width: 861px) {
+  /* The chart fills its area on every screen height (its own fixed 54vh height left a blank band on tall screens). */
+  
+  
+
+  /* Swap / Limit & DCA: chart and the rewards strip on one screen, the strip right under the chart (no gap). */
+  :root[data-desk='deck'] { --deck-strip-h: 196px; }
+
+}
+
+/* ==========================================================================
+   Fit pass (21 Nov): Portfolio, Tracker, Earn and Activity on the stage + dock structure.
+   ========================================================================== */
+@media (min-width: 861px) {
+  /* Dock title: one row, centred in its 58px (some pages stack their heading block as a column). */
+  :root[data-desk='deck'] .page-wrap :is(.page-heading, .pf-head) > div:first-child { flex-direction: row; }
+
+}
+
+/* ==========================================================================
+   Earn: one column, no dock. The page reads top to bottom across the full width:
+     1 tabs (and where payouts go) · 2 season totals + progress · 3 your rewards | this season · 4 the leaderboard / tab content
+   Signed out: the programme, then the earnings calculator as a full-width band, then levels and the payout guide.
+   ========================================================================== */
+
+/* Earn polish: no stretched gaps, flat tabs and states, Referrals across the full width, one left edge for every tab. */
+
+/* Weekly contest: Rules and Verify the result open on the page itself (a line above, no card, no box inside). */
+
+/* Launches: Filters opens as a menu that drops from the dock's title row, right under the Filters button.
+   Each filter is a row (label left, value right) split by lines; Reset at the end. No floating card. */
+@keyframes lf-drop { from { opacity: 0; transform: translateY(-6px); } }
+
+/* Launches · Filters: "Hide risky is on" is a small mint light after the word, centred on it (not a dot on top of the text).
+   While the menu is open the button is mint, like an open tab. */
+
+/* ==========================================================================
+   Arcto Safety quick check: centred over the dimmed, blurred page. No panel, border or box of its own.
+   Chains (logo + name) on the left; the title, the token address on a line and Check on the right.
+   ========================================================================== */
+@keyframes safety-pop-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+
+/* Powered by (desktop frame): always a running loop, also with reduced motion (owner: never empty spaces). It's slow
+   and decorative; the swipe-only fallback below 861px is unchanged. */
+@media (min-width: 861px) and (prefers-reduced-motion: reduce) {
+  :root[data-desk='deck'] .integration-marquee { overflow: hidden; }
+  :root[data-desk='deck'] .integration-track { animation: marquee var(--marquee-time, 60s) linear infinite !important; }
+  :root[data-desk='deck'] .integration-track::before, :root[data-desk='deck'] .integration-track::after { content: none; }
+  :root[data-desk='deck'] .integration-track li[aria-hidden='true'] { display: list-item; }
+}
+
+/* Privacy notice in the desktop frame: the same flat bar (shell.css), from the spine to the right edge of the window. */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] .consent { left: calc(var(--spine-w) + var(--ring-gap, 0px)); right: var(--ring-gap, 0px); bottom: var(--ring-bottom, 0px); border-bottom-right-radius: var(--ring-radius, 0px); }
+  /* The row is centred on the screen, not on the bar (owner, 26 Nov): it's pushed right by the screen's half-width
+     minus the bar's left edge and half the row; on narrow screens it simply starts at the bar's edge. */
+  :root[data-desk='deck'] .consent-row { --consent-w: min(920px, 100%, calc(2 * (50vw - var(--spine-w) - var(--ring-gap, 0px) - 24px))); width: var(--consent-w); margin-left: max(0px, calc(50vw - var(--spine-w) - var(--ring-gap, 0px) - 24px - var(--consent-w) / 2)); margin-right: 0; }
+  :root[data-desk='deck'] body:has(.consent) .toast-stack { bottom: 96px; }
+}
+
+/* ======================================================================
+   Recent Runners (owner, 29 Nov 2026): three columns. The runners list on the left (title, Filters and Refresh above
+   it), the token and its chart in the middle, and on the right its Arcto Safety rating on top of a swap form for it.
+   Each column is as tall as the screen and scrolls on its own. Placed last so it wins over the older two-column rules.
+   ====================================================================== */

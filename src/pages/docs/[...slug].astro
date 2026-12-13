@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import AppLayout from '../../layouts/AppLayout.astro';
+import DocsShell from '../../components/docs/DocsShell.astro';
+import Icon from '../../components/docs/Icon.astro';
+import { DOC_SECTIONS } from '../../content.config';
+import { SECTION_META, readingMinutes } from '../../components/docs/docs-meta';
+import { GlassIcon } from '../../components/ui/GlassIcon';
+
+export const prerender = false;
+
+/** Docs pages that were renamed (7 Dec 2026): Calls → Trade, Packs → Baskets. Old links land on the new page. */
+const MOVED: Record<string, string> = {
+  'markets/calls': 'markets/trade',
+  'markets/packs': 'markets/baskets',
+};
+const movedTo = MOVED[(Astro.params.slug ?? '').replace(/\/$/, '')];
+if (movedTo) return Astro.redirect(`/docs/${movedTo}`, 301);
+
+// Every section, Markets included (no feature switches: the hub is the app's home).
+const all = await getCollection('docs');
+const nav = all.map((entry) => ({ id: entry.id, ...entry.data }));
+const slug = Astro.params.slug ?? '';
+const entry = all.find((item) => item.id === slug);
+if (!entry) {
+  Astro.response.status = 404;
+}
+const ordered = DOC_SECTIONS.flatMap((section) => nav.filter((item) => item.section === section).sort((a, b) => a.order - b.order));
+const index = entry ? ordered.findIndex((item) => item.id === entry.id) : -1;
+const previous = index > 0 ? ordered[index - 1] : null;
+const next = index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : null;
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+const headings = rendered ? rendered.headings : [];
+const minutes = entry ? readingMinutes(entry.body ?? '') : 0;
+---
+<AppLayout title={entry ? `${entry.data.title} · Docs` : 'Page not found'} description={entry?.data.description ?? 'This docs page does not exist.'} canonicalPath={`/docs/${slug}`}>
+  <DocsShell nav={nav} currentId={entry?.id} headings={headings}>
+    {entry && Content ? (
+      <article class="docs-article">
+        <nav class="docs-crumbs" aria-label="Breadcrumb"><a href="/docs">Docs</a><Icon name="chevron" /><span data-hue={SECTION_META[entry.data.section].hue}><GlassIcon icon={SECTION_META[entry.data.section].glyph} size="xs" />{entry.data.section}</span></nav>
+        <h1>{entry.data.title}</h1>
+        <p class="docs-lede">{entry.data.description}</p>
+        <p class="docs-meta"><Icon name="clock" />{minutes} min read</p>
+        <div class="docs-prose"><Content /></div>
+        <nav class="docs-pager" aria-label="More docs">
+          {previous ? <a class="is-prev" href={`/docs/${previous.id}`}><small>Previous</small><span>{previous.title}</span></a> : <span />}
+          {next ? <a class="is-next" href={`/docs/${next.id}`}><small>Next</small><span>{next.title}</span></a> : <span />}
+        </nav>
+        <p class="docs-help">Something unclear or out of date? <a href="/contact">Tell us</a> and we’ll fix it.</p>
+      </article>
+    ) : (
+      <article class="docs-article">
+        <h1>Page not found</h1>
+        <p class="docs-lede">This docs page doesn’t exist. Pick a topic from the list, or start with the <a href="/docs/getting-started/introduction">Introduction</a>.</p>
+      </article>
+    )}
+  </DocsShell>
+</AppLayout>

@@ -1,0 +1,104 @@
+/* ==========================================================================
+   Docs, part two (v3 "Polar", 6 Dec 2026): the search window (Ctrl K). The docs home was removed (owner, 8 Dec 2026):
+   /docs opens Getting started › Introduction.
+   The frame, sidebar and prose: docs.css.
+   ========================================================================== */
+
+/* ---------- Search window (Ctrl K, desktop) ---------- */
+.docs-k { display: none; }
+.docs-k[hidden] { display: none !important; }
+@media (min-width: 961px) {
+  .docs-k:not([hidden]) { position: fixed; inset: 0; z-index: 80; display: grid; justify-items: center; align-items: start; padding-top: 12vh; }
+  .docs-k-scrim { position: absolute; inset: 0; background: var(--scrim); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: docs-fade var(--t-fast) ease-out; }
+  .docs-k-win {
+    position: relative; width: min(640px, calc(100vw - 48px)); overflow: hidden;
+    border-radius: var(--r-xl); background: var(--card-fill); box-shadow: var(--card-edge), var(--shadow-popover);
+    animation: docs-pop var(--t-base) var(--ease-enter);
+  }
+  .docs-k-field { position: relative; display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  .docs-k-field .docs-icon { width: 18px; height: 18px; color: var(--text-3); }
+  .docs-k-field input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none !important; color: var(--text); font: 400 17px var(--type-ui); outline: none; box-shadow: none !important; }
+  .docs-k-field input::placeholder { color: var(--text-3); }
+  .docs-k-field input::-webkit-search-cancel-button { display: none; }
+  .docs-k-list { max-height: min(56vh, 520px); overflow-y: auto; overflow-x: hidden; margin: 0; padding: 8px; list-style: none; }
+  .docs-k-list a { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 14px; color: var(--text-2); text-decoration: none; }
+  .docs-k-list [aria-selected='true'] a { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+  .docs-k-kind {
+    display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+    background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text-3); font: 500 15px var(--type-data);
+  }
+  .docs-k-kind svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+  [aria-selected='true'] .docs-k-kind { color: var(--accent); }
+  .docs-k-text { display: grid; min-width: 0; gap: 2px; }
+  .docs-k-text strong { overflow: hidden; color: inherit; font-size: var(--fs-ui); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  .docs-k-text small { overflow: hidden; color: var(--text-3); font-size: var(--fs-label); text-overflow: ellipsis; white-space: nowrap; }
+  .docs-k-empty { padding: 28px 18px; color: var(--text-3); font-size: var(--fs-ui); text-align: center; }
+  .docs-k-foot { display: flex; gap: 18px; margin: 0; padding: 12px 20px; border-top: 1px solid var(--line); color: var(--text-3); font-size: var(--fs-label); }
+  .docs-k-foot span { display: inline-flex; align-items: center; gap: 4px; }
+}
+@keyframes docs-fade { from { opacity: 0; } }
+@keyframes docs-pop { from { opacity: 0; transform: translateY(8px) scale(.985); } }
+
+/* ---------- Branding kit (content/docs/brand/branding-kit.md) ----------
+   Logo cards on the background each version is for (Charcoal or Cream, whatever the docs theme), SVG / PNG downloads,
+   colour swatches and type specimens. The brand colours here are fixed values, not theme tokens: they show the colour
+   itself. */
+.docs-prose .brand-kit-grid { display: grid; gap: 14px; max-width: none; }
+.docs-prose .brand-kit-grid.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.docs-prose .brand-kit-grid.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.brand-kit-card { display: grid; grid-template-rows: auto auto; margin: 0; overflow: hidden; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+.brand-kit-art { display: grid; place-items: center; min-height: 168px; padding: 32px 24px; }
+.brand-kit-card.is-dark .brand-kit-art { background: #1e1e1c; }
+.brand-kit-card.is-light .brand-kit-art { background: #f3eee3; }
+.brand-kit-card.is-split .brand-kit-art { background: linear-gradient(135deg, #1e1e1c 0 50%, #f3eee3 50% 100%); }
+.brand-kit-art img { display: block; width: auto; max-width: 100%; height: auto; max-height: 72px; margin: 0; border-radius: 0; box-shadow: none; }
+.brand-kit-card.is-split .brand-kit-art img { max-height: 76px; }
+.brand-kit-card figcaption {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; padding: 12px 14px;
+  border-top: 1px solid var(--line); background: var(--bg-raised);
+}
+.brand-kit-what { display: grid; gap: 2px; min-width: 0; line-height: 1.3; }
+.brand-kit-what b { color: var(--text); font-size: var(--fs-ui); font-weight: 600; white-space: nowrap; }
+.brand-kit-what small { color: var(--text-3); font-size: var(--fs-label); }
+.brand-kit-get { display: inline-flex; flex: none; gap: 6px; }
+.docs-prose .brand-kit-get a {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text); font: 600 var(--fs-label)/1 var(--type-ui); text-decoration: none; transition: background-color var(--t-fast), color var(--t-fast);
+}
+.docs-prose .brand-kit-get a:hover { background: var(--accent-fill); color: var(--accent-ink); box-shadow: none; }
+
+.docs-prose .brand-kit-swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; max-width: none; }
+.brand-kit-swatch { display: grid; gap: 3px; align-content: start; min-width: 0; line-height: 1.35; }
+.brand-kit-chip { display: block; height: 96px; margin-bottom: 8px; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px rgb(127 127 127 / 22%); }
+.brand-kit-chip.is-blue { background: #2f6bff; }
+.brand-kit-chip.is-charcoal { background: #1e1e1c; }
+.brand-kit-chip.is-sand { background: #d8c8b3; }
+.brand-kit-chip.is-cream { background: #f3eee3; }
+.brand-kit-chip.is-ink { background: #111111; }
+.brand-kit-swatch b { color: var(--text); font-size: var(--fs-ui); font-weight: 600; }
+.docs-prose .brand-kit-swatch code { justify-self: start; padding: 0; background: none; box-shadow: none; color: var(--text-2); font-size: var(--fs-label); user-select: all; }
+.brand-kit-swatch small { color: var(--text-3); font-size: var(--fs-label); }
+
+.docs-prose .brand-kit-type { display: grid; max-width: none; border-top: 1px solid var(--line); }
+.brand-kit-face { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 280px); align-items: center; gap: 12px 24px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.docs-prose .brand-kit-face p { max-width: none; margin: 0; }
+.docs-prose .brand-kit-sample { color: var(--text); line-height: 1.2; overflow-wrap: anywhere; }
+.docs-prose .brand-kit-sample.is-display { font: 700 clamp(30px, 3vw, 44px)/1.05 var(--type-display); letter-spacing: -.03em; }
+.docs-prose .brand-kit-sample.is-text { font: 400 18px/1.5 var(--type-ui); }
+.docs-prose .brand-kit-sample.is-figures { font: 500 22px/1.3 var(--type-data); font-variant-numeric: tabular-nums slashed-zero; }
+.docs-prose .brand-kit-sample.is-mono { font: 500 18px/1.4 var(--type-code); }
+.docs-prose .brand-kit-face-name { display: grid; gap: 2px; line-height: 1.35; }
+.brand-kit-face-name b { color: var(--text); font-size: var(--fs-ui); font-weight: 600; }
+.brand-kit-face-name small { color: var(--text-3); font-size: var(--fs-label); }
+
+@media (max-width: 980px) {
+  .docs-prose .brand-kit-grid.is-three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .docs-prose .brand-kit-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .docs-prose .brand-kit-grid.is-two, .docs-prose .brand-kit-grid.is-three { grid-template-columns: minmax(0, 1fr); }
+  .docs-prose .brand-kit-swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brand-kit-face { grid-template-columns: minmax(0, 1fr); }
+}

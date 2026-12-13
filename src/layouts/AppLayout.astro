@@ -1,0 +1,142 @@
+---
+import '../styles/fonts.css';
+import '../styles/global.css';
+// The header nav look on the desktop frame (both sites, scoped by html[data-site]).
+import '../styles/site-header.css';
+import '../styles/brand.css';
+import '../styles/scenes.css';
+import { readPrefCookie, THEME_KEY } from '../lib/shared-prefs';
+import { arctoOrigins, arctoPageSite, arctoSiteForPath, INSTALLED_COOKIE, isOneSiteRequest, sharedCookieDomain, SITE_APP_NAMES } from '../lib/site';
+import { BRAND, pageTitle } from '../lib/brand';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogImage?: string;
+  /** The URL link previews open (og:url). Defaults to the canonical URL; invite links keep their ?ref here. */
+  shareUrl?: string;
+}
+
+const { title, description, canonicalPath, ogImage = 'default', shareUrl } = Astro.props;
+// Which of the two sites this is (lib/site.ts: arcto.markets = main, app.arcto.markets = app; local hosts: ?site= / its
+// cookie). A page is canonical on the site that owns it; "/" (both sites have their own) on this one. Links, manifests and
+// the browser's nav read <html data-arcto-site> and <html data-origins>, so the page and the server always agree.
+const arctoSite = arctoPageSite(Astro.url, Astro.request);
+// <html data-site> carries the same value, for the stylesheets scoped by it.
+const site = arctoSite;
+const origins = arctoOrigins(Astro.url);
+const canonicalSite = arctoSiteForPath(canonicalPath) ?? arctoSite;
+const ogImageUrl = `${origins[arctoSite]}/og/${ogImage}.png`;
+const canonicalUrl = `${origins[canonicalSite]}${canonicalPath}`;
+// The public origins for the browser's links between sites (never the local ones: the browser adds ?site= itself there).
+const originsJson = JSON.stringify(arctoOrigins(null));
+// Phones (set from the request, for the stylesheets).
+const oneSite = isOneSiteRequest(Astro.request) ? '1' : undefined;
+// The theme both sites share (lib/shared-prefs): drawn by the server, so the page never flashes the other theme. Light
+// (Cream Day) unless dark was chosen (owner, 9 Dec 2026: Light is the default on the presentation site and the app).
+const savedTheme = readPrefCookie(Astro.request.headers.get('cookie'), THEME_KEY);
+const theme = savedTheme === 'dark' ? 'dark' : 'light';
+const themeSaved = savedTheme === 'light' || savedTheme === 'dark';
+const prefDomain = sharedCookieDomain(Astro.url.hostname) ?? '';
+const fullTitle = pageTitle(title);
+// Theme colours of the browser bar: Arctic Day / Aurora Night backgrounds.
+const THEME_COLOR = { light: '#F3EEE3', dark: '#1E1E1C' };
+const cookiePrefix = BRAND.cookiePrefix;
+const storagePrefix = BRAND.storagePrefix;
+---
+
+<!doctype html>
+<html lang="en" class={theme} data-theme={theme} data-desk="deck" data-site={site} data-arcto-site={arctoSite} data-origins={originsJson} data-one-site={oneSite}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={theme === 'light' ? THEME_COLOR.light : THEME_COLOR.dark} />
+    <!-- Fonts are served from our own site (src/styles/fonts.css): no wait on Google before the first paint. -->
+    <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-figures.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline define:vars={{ prefDomain, themeSaved, installedCookie: INSTALLED_COOKIE, themeKey: THEME_KEY, cookiePrefix, storagePrefix, darkThemeColor: THEME_COLOR.dark }}>
+      // P0a-1 design gate, local only: compare corners with ?radius=square or ?radius=soft (remembered; ?radius=clear
+      // forgets). Production uses the CSS default until the owner picks (src/styles/arcto.css, html[data-radius]).
+      try {
+        if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+          var radiusParam = new URLSearchParams(location.search).get('radius');
+          if (radiusParam === 'square' || radiusParam === 'soft') localStorage.setItem('arcto:dev-radius', radiusParam);
+          if (radiusParam === 'clear') localStorage.removeItem('arcto:dev-radius');
+          var devRadius = localStorage.getItem('arcto:dev-radius');
+          if (devRadius) document.documentElement.dataset.radius = devRadius;
+        }
+      } catch {}
+      // Settings both sites share (src/lib/shared-prefs.ts): a shared cookie (arcto_*) plus this site's own storage.
+      window.__psSavePref = function (key, value) {
+        try { localStorage.setItem(key, value); } catch {}
+        try {
+          var name = cookiePrefix + (key.indexOf(storagePrefix) === 0 ? key.slice(storagePrefix.length) : key).replace(/[^a-z0-9]+/gi, '_');
+          document.cookie = name + '=' + encodeURIComponent(value) + '; Path=/; Max-Age=34560000; SameSite=Lax'
+            + (location.protocol === 'https:' ? '; Secure' : '') + (prefDomain ? '; Domain=' + prefDomain : '');
+        } catch {}
+      };
+      // iPhone and iPad: no automatic zoom when a text field smaller than 16px is tapped (it left the page zoomed in and
+      // dragging sideways). Safari still lets people pinch to zoom; Android keeps its own viewport untouched.
+      try {
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+          document.querySelector('meta[name="viewport"]').content = 'width=device-width, initial-scale=1, maximum-scale=1';
+        }
+      } catch {}
+      // Running as the installed app: tell the server for the rest of the visit (it then never sends the app to the other
+      // site, src/lib/site.ts). Host-only: an app installed from another host stays there.
+      try {
+        if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+          document.cookie = installedCookie + '=1; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+        }
+      } catch {}
+      try {
+        // No shared theme yet: this site's saved one applies and becomes the shared one.
+        var localTheme = themeSaved ? null : localStorage.getItem(themeKey);
+        if (localTheme === 'light' || localTheme === 'dark') window.__psSavePref(themeKey, localTheme);
+        if (localTheme === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.documentElement.classList.replace('light', 'dark');
+          document.querySelector('meta[name="theme-color"]').content = darkThemeColor;
+        }
+        // The desktop sidebar starts open (owner, 26 Nov); collapsed by the user before, it starts collapsed. A new key:
+        // the old one saved "collapsed" for everyone automatically.
+        if (localStorage.getItem('arcto:sidebar') === 'collapsed') document.documentElement.dataset.spine = 'collapsed';
+      } catch {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content={SITE_APP_NAMES[arctoSite]} />
+    <meta name="application-name" content={BRAND.fullName} />
+    <meta name="description" content={description} />
+    <meta property="og:site_name" content={BRAND.fullName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={shareUrl ?? canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={fullTitle} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={`@${BRAND.social.x}`} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={fullTitle} />
+    <link rel="canonical" href={canonicalUrl} />
+    <title>{fullTitle}</title>
+  </head>
+  <body>
+    <slot />
+    <script is:inline>
+      // Installable app + push notifications. The worker never caches pages, APIs or quotes.
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
+      }
+    </script>
+  </body>
+</html>

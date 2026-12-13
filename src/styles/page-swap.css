@@ -1,0 +1,156 @@
+/* ==========================================================================
+   Swap page — hero, chain dock, the swap card, recent swaps, powered-by.
+   ========================================================================== */
+
+
+
+/* ---------- Hero ---------- */
+
+/* ---------- Recent swaps: quiet one-line rows under the card ---------- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------- Powered by ---------- */
+.integrations { min-width: 0; width: min(100%, 860px); margin-top: clamp(56px, 9vw, 96px); text-align: center; }
+.integrations h2 { color: var(--text-3); font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+/* Moving right to left, only while on screen (Integrations sets data-running) and not hovered or focused. The selectors
+   outrank the desktop frame's `animation … !important`, which would otherwise always run it. */
+/* Reduce motion: the strip stands still and swipes sideways instead (the loop copy is hidden). */
+@media (prefers-reduced-motion: reduce) {
+  .integration-marquee { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .integration-marquee::-webkit-scrollbar { display: none; }
+  .integration-track { animation: none !important; }
+  /* Room at both ends so the first and last logos can be swiped clear of the faded edges. */
+  .integration-track::before, .integration-track::after { content: ''; flex: none; width: min(18vw, 140px); }
+  .integration-track li[aria-hidden='true'] { display: none; }
+}
+@keyframes marquee { to { transform: translateX(calc(-50% - 6px)); } }
+html:root .integration-marquee:not([data-running]) .integration-track,
+html:root .integration-marquee:is(:hover, :focus-within) .integration-track { animation-play-state: paused !important; }
+.integration-item :is(.integration-wordmark, .integration-mark) { opacity: .55; }
+/* Brands whose own kit has white and black files (GeckoTerminal): shown untouched, one file per theme. */
+/* The words CoinGecko's attribution guide asks for, next to the logo; the item is a link to the data source. */
+.integration-item.is-link :is(.integration-wordmark, .integration-mark) { opacity: .8; transition: opacity .2s ease; }
+.integration-item.is-link:is(:hover, :focus-visible) :is(.integration-wordmark, .integration-mark) { opacity: 1; }
+
+
+/* ---------- Savings line + share ---------- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+.share-dialog { width: min(720px, calc(100vw - 32px)); }
+.share-dialog-body { display: flex; flex-direction: column; gap: 16px; padding: 22px; }
+.share-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.share-dialog-heading h2 { font-size: 19px; font-weight: 600; }
+.share-preview { width: 100%; max-width: 100%; border-radius: var(--r-md); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.share-preview img, .share-preview .skeleton { display: block; width: 100%; height: 100%; }
+
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-actions > * { flex: 1 1 auto; }
+
+
+.share-paste { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); background: var(--mint-soft); box-shadow: inset 0 0 0 1px var(--mint-glow); animation: fade-in var(--t-base) var(--ease-out) backwards; }
+.share-paste-icon { display: grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-fill); color: var(--mint-ink); font-size: 13px; font-weight: 700; }
+.share-paste p { color: var(--text); font-size: 14px; line-height: 1.5; }
+.share-paste kbd { padding: 1px 6px; border-radius: var(--r-xs); background: var(--bg-raised-2); box-shadow: inset 0 0 0 1px var(--line-strong); font: 600 13px var(--sans); }
+
+/* Invite banner above the swap box: shown when a ?ref= code is waiting for the wallet to sign in. */
+
+
+
+
+/* "Include gas on arrival" switch under the swap card (cross-chain swaps to EVM chains). */
+
+
+
+/* "Install Arcto" suggestion under the swap card. */
+
+
+
+
+
+
+
+
+
+/* Swap streak badge on the "Earned" tab. */
+
+
+/* "Better price via 0x / Jupiter" card under the swap box (same-chain swaps). */
+
+
+
+
+.share-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.share-actions button svg { width: 16px; height: 16px; flex: none; }
+
+/* The desktop frame (deck-ring.css) pins every dialog.bug-dialog into the Swap panel's space, with a see-through
+   surface over a copy of the page light. Receive is a centred card instead, over a dim that covers the whole page. */
+
+.rx { position: relative; display: grid; justify-items: center; gap: 14px; padding: 26px 24px 22px; text-align: center; }
+.rx h2 { margin: 6px 0 0; color: var(--text); font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media (max-width: 760px) { .rx { padding: 22px 16px calc(20px + env(safe-area-inset-bottom)); } }
+
+/* ---------- Under the swap card (owner, 26 Nov: "too much text, users will avoid reading all that") ----------
+   Three facts as icon + number + one word (fee · back · saved), the earned line the same way, then one row of actions
+   (Buy · Receive · Invite code). No sentences, no boxes; the detail is in tooltips. */
+
+
+
+
+
+
+
+
+
+
+
+
+

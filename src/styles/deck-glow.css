@@ -1,0 +1,6 @@
+/* Deck frame (desktop): the body stays clear so the page colour on <html> and any light behind the content show. */
+@media (min-width: 861px) {
+  /* <html> carries the page colour; the body stays clear so lights behind the content (z-index below 0) show. */
+  :root[data-desk='deck'] body { background: transparent; }
+}
+

@@ -1,0 +1,240 @@
+/* ==========================================================================
+   App shell — header, navigation, footer, toasts, page transitions.
+   ========================================================================== */
+
+.app-shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+.main-content { flex: 1; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  transition: background-color var(--t-slow) var(--ease-out), box-shadow var(--t-slow) var(--ease-out), backdrop-filter var(--t-slow);
+}
+.site-header[data-scrolled='true'] {
+  background: color-mix(in oklab, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 1px 0 var(--line);
+}
+.header-inner {
+  display: grid;
+  /* The actions column never shrinks below its contents (alert icons + "Connect wallet"), so nothing gets squeezed. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 1440px);
+  min-height: var(--header-h);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Brand (kept exactly as the logo: skewed mint bars + wordmark) */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.075em;
+}
+
+/* Desktop nav: a floating pill with a gliding highlight */
+
+.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.theme-toggle svg { animation: spin-in var(--t-slow) var(--ease-spring); }
+@keyframes spin-in { from { transform: rotate(-90deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.wallet-button { min-height: 40px; padding: 0 16px; white-space: nowrap; }
+.header-actions > * { flex-shrink: 0; }
+/* The icons + wallet group adds no box of its own. */
+.header-tools { display: contents; }
+/* Signed in: just the avatar and the address, no capsule (owner, 26 Nov: no pills); the address turns mint on hover. */
+.wallet-button.is-connected {
+  gap: 8px;
+  padding: 0 2px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  box-shadow: none;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.wallet-button.is-connected:hover { background: none; box-shadow: none; color: var(--mint); }
+.wallet-button.is-connected::before { display: none; }
+@media (max-width: 1060px) {
+  .header-inner { gap: 10px; }
+}
+@media (min-width: 861px) and (max-width: 960px) {
+  /* Narrow desktops: the logo mark alone, so nav, alert icons and the wallet button all fit. */
+  .site-header .brand > span:last-child { display: none; }
+}
+
+/* Mobile tab bar (hidden on desktop) */
+
+@media (max-width: 860px) {
+  :root { --header-h: 60px; }
+  .header-inner { grid-template-columns: auto 1fr; }
+  .brand { font-size: 20px; }
+  /* No bottom tab bar any more (the nav is the header's pill row): nothing reserved under the page (mobile review, 7 Dec 2026). */
+  :root { --tabbar-h: 0px; }
+  /* The header keeps alerts, notifications and the wallet; Sound and Theme are in the More sheet. */
+  .header-actions .theme-toggle { display: none; }
+}
+@media (max-width: 420px) {
+  .wallet-button { padding: 0 14px; font-size: 13px; }
+}
+
+/* ---------- Page transitions ---------- */
+.page-enter { animation: page-in 320ms var(--ease-out) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Thin progress bar shown while a page is fetching (driven by [data-loading] on the shell) */
+.app-shell::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 100%;
+  height: 2px;
+  background: var(--brand-gradient);
+  box-shadow: none;
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+}
+.app-shell[data-loading='true']::before { opacity: 1; animation: load-bar 1.4s var(--ease-out) infinite; }
+@keyframes load-bar { 0% { transform: scaleX(0); } 60% { transform: scaleX(.75); } 100% { transform: scaleX(1); opacity: 0; } }
+
+/* ---------- Footer ---------- */
+/* Powered by: the footer's first row, full width, a line under it. */
+/* Featured footer links (Telegram Bot, Become a partner): icon before the label. */
+
+/* Privacy notice (owner, 26 Nov): no card, no icon bubble, no pill buttons. A flat bar on the bottom edge, like the
+   header: hairline and a short mint light on top, one centred row with one short line, the links, "Essential only" as
+   text and "Allow analytics" as the one solid mint action. Phones: the same bar, just above the tab bar. */
+@keyframes consent-bar-in { from { transform: translateY(100%); opacity: 0; } }
+.consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; padding: 14px 24px calc(14px + env(safe-area-inset-bottom)); background: color-mix(in oklab, var(--bg) 92%, transparent); box-shadow: inset 0 1px 0 var(--line), 0 -24px 48px -36px rgb(0 0 0 / 60%); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); animation: consent-bar-in 420ms cubic-bezier(.16, .84, .24, 1) both; }
+.consent::before { content: none; }
+.consent p { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
+/* Arcto: one solid accent button per screen, so the consent choice is the quiet secondary (a hairline). */
+@media (max-width: 860px) {
+  .consent { bottom: calc(var(--tabbar-h, 60px) + env(safe-area-inset-bottom)); padding: 14px 16px; }
+  .consent p { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .consent { animation: none; } }
+/* Live status on the bottom line (left): a dot and one quiet line; opens the Status page. */
+@keyframes footer-status-pulse { 50% { opacity: .45; } }
+
+
+
+
+/* The narrowest phones (320px): one column, and the social icons wrap, so nothing runs past the screen. */
+@media (max-width: 360px) {
+  .site-footer-inner { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .footer-socials { flex-wrap: wrap; }
+}
+
+/* ---------- Toasts (owner, 26 Nov: reworked, simple for newcomers) ----------
+   One small card per message, like Privy's windows: their own soft surface, 14px corners, a quiet shadow, a small
+   status mark (no glow, no tinted tile, no colour wash or side bar), one short line of text, a plain ✕ and a thin
+   time-left line. Desktop: bottom right, newest nearest the corner. Phones: under the header, full width. */
+:root { --toast-bg: var(--bg-raised); --toast-fg: var(--text); --toast-fg-3: var(--text-3); --toast-line: var(--line); --toast-shadow: var(--shadow-popover); }
+/* Shown as a popover (top layer): undo the browser's popover box so it keeps the position above. */
+.toast-stack[popover]:not(:popover-open) { display: none; }
+.app-toast {
+  position: relative;
+  /* Clickable even while a modal has disabled pointer events on <body>. */
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 11px 8px 12px 14px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--toast-bg);
+  box-shadow: 0 0 0 1px var(--toast-line), var(--toast-shadow);
+  color: var(--toast-fg);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  animation: toast-in 320ms var(--ease-out) both;
+}
+.app-toast::after {
+  /* time-left line */
+  content: '';
+  position: absolute;
+  right: 14px;
+  bottom: 0;
+  left: 14px;
+  height: 2px;
+  border-radius: var(--r-hair);
+  background: var(--toast-tone);
+  opacity: .55;
+  transform-origin: left;
+  animation: toast-timer var(--toast-ms, 6s) linear forwards;
+}
+.app-toast button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--toast-fg-3); cursor: pointer; transition: color var(--t-base); }
+.app-toast button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.app-toast button:hover { background: none; color: var(--toast-fg); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes toast-pop { 0% { transform: scale(.5); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes toast-draw { to { stroke-dashoffset: 0; } }
+@keyframes toast-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .app-toast { animation: none; stroke-dashoffset: 0; } .app-toast::after { animation: none; opacity: 0; } }
+/* Desktop: bottom-right corner; the newest message sits nearest the corner and rises into place. */
+@keyframes toast-rise { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Phones and tablets: under the header, full width with a small margin. */
+@media (max-width: 860px) {
+  .toast-stack, .toast-stack[popover] { inset: calc(var(--header-h) + 6px) 10px auto 10px; width: auto; justify-items: stretch; }
+  .app-toast { width: 100%; }
+}
+
+/* Footer bottom row: the live status on the left, the copyright on the right (desktop centres it, see deck-pages). */
+
+/* Shown while a page's code loads (lazy pages) and before the app starts (boot shell): no box — a thin mint
+   light sweeping across the top and the logo's bars rising and falling, centred. It waits a beat before showing,
+   so quick loads flash nothing. */
+.page-lazy-fallback { position: relative; display: grid; place-items: center; min-height: 60vh; margin: 0; animation: lazy-in 400ms ease-out 220ms backwards; }
+.page-lazy-fallback::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--mint), transparent) no-repeat; background-size: 38% 100%; animation: lazy-sweep 1.15s ease-in-out infinite; }
+@keyframes lazy-in { from { opacity: 0; } }
+@keyframes lazy-sweep { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+.boot-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.boot-shell-bar { display: flex; align-items: center; justify-content: space-between; padding: 18px max(16px, env(safe-area-inset-left, 0px)); }
+.boot-shell-main { flex: 1; width: min(1180px, 100% - 32px); margin: 24px auto; }
+@media (prefers-reduced-motion: reduce) { .page-lazy-fallback, .page-lazy-fallback::before { animation: none; } }
+
+
+/* ---------- Phones: a lighter, more compact shell (owner feedback: mobile felt heavy) ---------- */
+@media (max-width: 520px) {
+  :root { --header-h: 54px; }
+  .brand { font-size: 18px; }
+  .header-actions { gap: 4px; }
+  .header-actions .icon-button { width: 34px; height: 34px; }
+  .header-actions .icon-button svg { width: 17px; height: 17px; }
+  .wallet-button { min-height: 36px; padding: 0 12px; font-size: 13px; }
+  :root { --tabbar-h: 0px; }
+  /* Narrow phones: the logo mark alone, so the header never runs past the screen. */
+  .site-header .brand > span:last-child { display: none; }
+
+}
+
+/* A page that hit a rendering error (ErrorBoundary): plain text and one button, centred, no panel. */
+.page-error { display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 50vh; padding: 32px 16px; text-align: center; }
+.page-error strong { font-size: 17px; font-weight: 600; }
+.page-error p { max-width: 44ch; margin: 0; color: var(--text-3); font-size: 14px; line-height: 1.5; }
+.page-error .primary-button { margin-top: 6px; min-width: 140px; }

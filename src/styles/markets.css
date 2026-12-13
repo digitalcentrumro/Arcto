@@ -1,0 +1,795 @@
+/* ==========================================================================
+   Markets hub + mode shell, v3 "Polar" (owner, 6 Dec 2026: full redesign): src/components/markets/.
+     1. Page frame
+     2. Hub hero: title, the search as a command bar, the most traded coin live (the sky shows through: no backdrop)
+     3. Places: a bento of six cards with live previews
+     4. Sections: Popular now (coin cards), Ready-made baskets, Friends & creators, For you, Your Space today
+     5. Mode shell: stage · ticket · details as three cards; place tabs as the kit's pill track (places.css)
+     6. Ticket and stage parts (ModeTicket.tsx .mt-*)
+   Tokens only (arcto.css), both themes. Cards are the kit's material (ui.css .ui-card); labels are sentence case;
+   figures in tabular Inter, big figures in Inter Display; hover lifts 1px, motion 150–220ms ease-out, nothing
+   moves with reduced motion.
+   ========================================================================== */
+
+/* ---------- 1. Page frame ---------- */
+
+.mk {
+  /* An inner glass panel on a card (a quote, a position, a league): a lighter pane with a top light. */
+  --mk-glass: linear-gradient(180deg, color-mix(in srgb, var(--text) 5.5%, transparent), color-mix(in srgb, var(--text) 2%, transparent));
+  --mk-glass-edge: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(255 255 255 / 6%), 0 12px 28px -18px rgb(0 0 0 / 60%);
+  --mk-gap: clamp(14px, 1.2vw, 22px);
+  --mk-pad: clamp(22px, 1.6vw, 30px);
+  width: 100%;
+  /* The app column (arcto.css --app-max / --app-gutter, the header uses the same). */
+  max-width: calc(var(--app-max, 1320px) + 2 * var(--app-gutter, 32px));
+  margin: 0 auto;
+  padding: 0 var(--app-gutter, 32px) clamp(32px, 3vw, 56px);
+  color: var(--text);
+  font-family: var(--type-ui);
+}
+.mk :is(h1, h2, h3, p, ul, ol) { margin: 0; }
+.mk :is(ul, ol) { padding: 0; list-style: none; }
+.mk a { color: inherit; text-decoration: none; }
+.mk button { font: inherit; }
+.mk .is-up { color: var(--up); }
+.mk .is-down { color: var(--down); }
+.mk .is-none { color: var(--text-2); }
+.mk svg { flex: none; }
+
+/* Quiet action (older callers): accent text that gets a soft pill on hover. */
+.mk-quiet {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: -4px -10px; padding: 4px 10px;
+  border: 0; border-radius: var(--r-pill); background: none;
+  color: var(--accent); font-size: var(--fs-meta); font-weight: 600;
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}
+.mk-quiet:not(:disabled):hover { color: var(--accent-strong); background: var(--accent-soft); }
+.mk-quiet:active { transform: scale(.98); }
+
+/* Today's move: a tinted pill with an arrow (the kit's Stat delta look). */
+.mk-move {
+  display: inline-flex; align-items: center; gap: 2px; flex: none;
+  padding: 3px 9px 3px 7px; border-radius: var(--r-pill);
+  font: 500 var(--fs-meta)/1.2 var(--type-data); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.mk-move.is-sm { padding: 2px 8px 2px 6px; font-size: var(--fs-label); }
+.mk .mk-move.is-up { color: var(--up); background: var(--up-soft); }
+.mk .mk-move.is-down { color: var(--down); background: var(--down-soft); }
+.mk .mk-move.is-none { padding-inline: 9px; color: var(--text-3); background: color-mix(in srgb, var(--text) 6%, transparent); }
+
+/* A coin's line: the stroke by direction, a soft fill under it. */
+.mk-line { display: block; width: 100%; overflow: visible; }
+.mk-line-path { fill: none; stroke: var(--text-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mk-line-stop { stop-color: var(--text-2); }
+.mk-line.is-up .mk-line-path { stroke: var(--up); }
+.mk-line.is-up .mk-line-stop { stop-color: var(--up); }
+.mk-line.is-down .mk-line-path { stroke: var(--down); }
+.mk-line.is-down .mk-line-stop { stop-color: var(--down); }
+/* No candles: a quiet straight dotted line, never a curve that suggests detail. */
+.mk-line-path.is-approx { stroke: var(--text-3); stroke-width: 1.25; stroke-dasharray: 1 5; }
+
+/* ---------- 2. Hub hero ---------- */
+
+.mk-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
+  align-items: center;
+  gap: clamp(32px, 4vw, 88px);
+  padding-top: clamp(40px, 4.6vw, 96px);
+}
+.mk-hero-main { display: grid; min-width: 0; }
+.mk-hub .mk-head { margin-bottom: clamp(26px, 2.2vw, 40px); }
+.mk-head .ui-pagehead-lead .num { color: var(--text); font-weight: 500; }
+
+/* The day on Hyperliquid: volume big, breadth as a split bar, the best and worst market. */
+.mk-day.ui-card, .mk-pulse.ui-card {
+  display: grid; gap: 18px; min-width: 0;
+  padding: clamp(22px, 1.6vw, 28px);
+  overflow: hidden;
+  color: inherit;
+  background: var(--card-bg);
+}
+.mk-pulse > .ui-card-body { display: contents; }
+.mk-day.is-ghost { align-content: start; min-height: 330px; }
+.mk-day.is-ghost .ui-skeleton { display: block; }
+.mk-day-head { display: flex; align-items: center; gap: 8px; color: var(--text-2); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.mk-day-count { margin-left: auto; color: var(--text-3); font-size: var(--fs-label); }
+.mk-live { position: relative; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-fill); box-shadow: 0 0 0 3px var(--accent-soft); }
+.mk-live::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 1px var(--accent); opacity: 0; animation: mk-live 2.4s var(--ease-out) infinite; }
+@keyframes mk-live { 0% { opacity: .6; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.8); } }
+.mk-day-big { display: grid; gap: 6px; }
+:root .mk-day-volume { color: var(--text); font: 600 clamp(44px, 3.4vw, 64px)/1 var(--type-display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.mk-day-caption { color: var(--text-3); font-size: var(--fs-meta); }
+.mk-day-breadth { display: grid; gap: 8px; }
+.mk-day-bar { display: flex; gap: 3px; height: 8px; }
+.mk-day-bar i { display: block; border-radius: var(--r-pill); transition: width var(--t-slow) var(--ease-out); }
+.mk-day-bar i.is-up { background: var(--up); }
+.mk-day-bar i.is-down { flex: 1; background: var(--down); opacity: .85; }
+.mk-day-legend { display: flex; justify-content: space-between; font-size: var(--fs-label); }
+.mk-day-rows { display: grid; margin: 0 -10px; }
+.mk-day-row {
+  display: grid; grid-template-columns: 48px 24px minmax(0, 1fr) auto auto; align-items: center; gap: 10px;
+  min-height: 46px; padding: 0 10px; border-radius: 12px;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.mk-day-row + .mk-day-row { box-shadow: inset 0 1px 0 var(--line); }
+.mk-day-row:hover { background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: none; }
+.mk-day-row-label { color: var(--text-3); font-size: var(--fs-label); }
+.mk-day-row b { overflow: hidden; font: 600 var(--fs-ui)/1.2 var(--type-ui); white-space: nowrap; text-overflow: ellipsis; }
+:root .mk-day-row-px { color: var(--text-2); font: 500 var(--fs-meta)/1 var(--type-data); }
+.mk-pulse-coin { display: flex; align-items: center; gap: 10px; }
+.mk-pulse-coin b { font: 600 18px/1.2 var(--type-display); letter-spacing: -.02em; }
+.mk-pulse-coin .mk-move { margin-left: auto; }
+:root:root .mk-pulse-price { color: var(--text); font: 600 clamp(36px, 2.8vw, 52px)/1 var(--type-display); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.mk-pulse-line { height: 128px; width: calc(100% + 2 * clamp(22px, 1.6vw, 28px)); margin: 0 calc(-1 * clamp(22px, 1.6vw, 28px)) calc(-1 * clamp(22px, 1.6vw, 28px)); }
+
+/* ---------- Search: a command bar (HubSearch.tsx; .mk-search is read by the hub's analytics) ---------- */
+
+.mk-search { position: relative; z-index: 20; width: min(100%, 640px); }
+.mk-search-field {
+  display: flex; align-items: center; gap: 12px;
+  height: 60px; padding: 0 12px 0 22px;
+  border-radius: var(--r-pill);
+  /* Lighter blur over the moving sky, fuller fill (owner, 9 Dec 2026, performance audit). */
+  background: color-mix(in srgb, var(--bg-raised) 80%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(150%); backdrop-filter: blur(10px) saturate(150%);
+  box-shadow: var(--glass-edge), var(--card-lift);
+  color: var(--text-3);
+  cursor: text;
+  transition: box-shadow var(--t-base) var(--ease-out), background-color var(--t-base) var(--ease-out);
+}
+.mk-search-field:hover { box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 1px 0 rgb(255 255 255 / 5%), var(--card-lift); }
+.mk-search-field:focus-within {
+  background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 0 4px var(--accent-soft), var(--card-lift);
+  color: var(--text-2);
+}
+.mk .mk-search .mk-search-field input.mk-search-input,
+.mk .mk-search .mk-search-field input.mk-search-input:is(:hover, :focus, :focus-visible) {
+  flex: 1; min-width: 0; height: 100%; padding: 0;
+  border: 0; border-radius: 0; outline: none;
+  background: none !important; box-shadow: none;
+  color: var(--text); font: 400 17px/1.2 var(--type-ui); letter-spacing: -.01em;
+  appearance: none;
+}
+.mk-search-input::placeholder { color: var(--text-3); }
+.mk-search-input::-webkit-search-cancel-button { display: none; }
+.mk-search-kbd {
+  display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px;
+  border-radius: 10px; background: color-mix(in srgb, var(--text) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-3); font: 500 var(--fs-label)/1 var(--type-data);
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+.mk-search-field:focus-within .mk-search-kbd { opacity: 0; }
+
+.mk-search-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-left: 6px; }
+.mk-search-try-label { margin-right: 4px; color: var(--text-3); font-size: var(--fs-label); }
+.mk-search-chip {
+  height: 30px; padding: 0 13px;
+  border: 0; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bg-raised) 55%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-2); font: 500 var(--fs-label)/1 var(--type-ui);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+.mk-search-chip:hover { color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
+.mk-search-chip:active { transform: scale(.97); }
+
+.mk-search-pop {
+  position: absolute; top: 68px; right: 0; left: 0;
+  max-height: min(62vh, 540px);
+  padding: 6px;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--bg-raised) 95%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: var(--glass-edge), var(--shadow-popover);
+}
+.mk-search-group { padding: 10px 12px 6px; color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.mk-search-option {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  min-height: 52px; padding: 7px 12px 7px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.mk-search-option.is-active { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.mk-search-icon { display: grid; place-items: center; width: 40px; height: 40px; }
+.mk-search-icon .pb-tile { width: 40px !important; height: 40px !important; }
+.mk-search-text { display: grid; gap: 2px; min-width: 0; }
+.mk-search-title { color: var(--text); font: 600 var(--fs-ui)/1.25 var(--type-ui); }
+.mk-search-note { overflow: hidden; color: var(--text-3); font-size: var(--fs-label); white-space: nowrap; text-overflow: ellipsis; }
+.mk-search-enter { color: var(--text-3); opacity: 0; transition: opacity var(--t-fast) var(--ease-out); }
+.mk-search-option.is-active .mk-search-enter { opacity: 1; }
+.mk-search-none { padding: 16px 12px; color: var(--text-2); font-size: var(--fs-ui); }
+.mk-search-keys {
+  display: flex; gap: 18px; margin: 6px -6px -6px; padding: 10px 18px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--text-3); font-size: var(--fs-label);
+}
+.mk-search-keys > span { display: inline-flex; align-items: center; gap: 4px; }
+.mk-search-keys kbd {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 6px; background: color-mix(in srgb, var(--text) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-2); font: 500 13px/1 var(--type-data);
+}
+.mk-search-keys > span > kbd + kbd { margin-left: -1px; }
+
+.mk-place-go { margin-left: auto; align-self: flex-start; color: var(--text-3); transition: color var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out); }
+
+:root[data-theme='light'] .mk { --mk-glass: linear-gradient(180deg, rgb(255 255 255 / 90%), rgb(249 246 239 / 80%)); --mk-glass-edge: inset 0 0 0 1px var(--line), 0 10px 24px -18px rgb(40 32 20 / 25%); }
+
+/* ---------- 4. Sections ---------- */
+
+.mk-section { margin-top: clamp(64px, 5.4vw, 112px); }
+.mk-section:focus { outline: none; }
+.mk-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: clamp(18px, 1.5vw, 28px); }
+.mk-section-titles { display: grid; gap: 6px; min-width: 0; }
+.mk-section-head h2 { font: 600 var(--fs-h2)/1.08 var(--type-display); letter-spacing: -.035em; }
+.mk .mk-section-sub { color: var(--text-3); font-size: var(--fs-ui); }
+.mk-section-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.mk-section-link { flex: none; }
+.mk-section-aside { display: flex; align-items: baseline; gap: 10px; color: var(--text-3); font-size: var(--fs-meta); }
+.mk-section-aside b { font-size: 18px; font-weight: 500; }
+.mk-hub-error .ui-empty-icon, .mk-pop-empty .ui-empty-icon { color: var(--down); }
+
+/* Popular now: a featured market in its coin's tint + a ranked list. */
+.mk-pop { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--mk-gap); align-items: stretch; }
+.mk-feature.ui-card {
+  position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0;
+  padding: clamp(22px, 1.8vw, 30px);
+  overflow: hidden;
+  color: inherit;
+  background: var(--card-bg);
+}
+.mk-feature.is-ghost, .mk-rank.is-ghost { display: grid; align-content: start; gap: 16px; padding: 28px; }
+.mk-feature.is-ghost .ui-skeleton { display: block; }
+.mk-feature-head { display: flex; align-items: center; gap: 14px; }
+.mk-feature-mark { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--tint) 14%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint) 24%, transparent); }
+.mk-feature-names { display: grid; gap: 2px; min-width: 0; }
+.mk-feature-names b { font: 600 24px/1.1 var(--type-display); letter-spacing: -.03em; }
+.mk-feature-names small { overflow: hidden; color: var(--text-3); font-size: var(--fs-meta); white-space: nowrap; text-overflow: ellipsis; }
+.mk-feature-head .mk-move { margin-left: auto; }
+:root .mk-feature-price { color: var(--text); font: 600 clamp(40px, 3.2vw, 60px)/1 var(--type-display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.mk-feature-line { flex: 1; height: auto; min-height: 150px; width: calc(100% + 2 * clamp(22px, 1.8vw, 30px)); margin: 0 calc(-1 * clamp(22px, 1.8vw, 30px)); }
+.mk-feature-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 16px; border-top: 1px solid var(--line); }
+.mk-feature-stats > span { display: grid; gap: 4px; padding-left: 14px; }
+.mk-feature-stats > span:first-child { padding-left: 0; }
+.mk-feature-stats > span + span { box-shadow: inset 1px 0 0 var(--line); }
+.mk-feature-stats small { color: var(--text-3); font-size: var(--fs-label); }
+.mk-feature-stats b { color: var(--text); font: 500 16px/1.1 var(--type-data); }
+.mk-feature-go { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font: 600 var(--fs-meta)/1 var(--type-ui); transition: color var(--t-fast) var(--ease-out); }
+.mk-feature-go .ui-icon { transition: transform var(--t-base) var(--ease-out); }
+:is(.mk-feature, .mk-bk):hover .mk-feature-go { color: var(--text); }
+:is(.mk-feature, .mk-bk):hover .mk-feature-go .ui-icon { transform: translateX(3px); }
+
+.mk-rank > .ui-card-body { display: contents; }
+.mk-rank.ui-card { display: flex; flex-direction: column; min-width: 0; padding: 8px; }
+.mk-rank-list { display: grid; flex: 1; grid-auto-rows: 1fr; }
+.mk-rank-list > li { display: grid; min-width: 0; }
+.mk-rank-list > li + li { box-shadow: inset 0 1px 0 var(--line); }
+.mk-rank-row {
+  display: grid; grid-template-columns: 22px 32px minmax(0, 1fr) minmax(90px, 160px) minmax(96px, auto) 84px; align-items: center; gap: 16px;
+  min-height: 72px; padding: 0 18px;
+  border-radius: 16px;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.mk-rank-row:hover { background: color-mix(in srgb, var(--tint) 7%, transparent); }
+.mk-rank-row:focus-visible { outline-offset: -2px !important; }
+.mk-rank-n { color: var(--text-3); font-size: var(--fs-label); }
+.mk-rank-name { display: grid; gap: 2px; min-width: 0; }
+.mk-rank-name b { overflow: hidden; font: 600 16px/1.2 var(--type-display); letter-spacing: -.015em; white-space: nowrap; text-overflow: ellipsis; }
+.mk-rank-name small { color: var(--text-3); font-size: var(--fs-label); }
+.mk-rank-line { height: 40px; }
+:root .mk-rank-price { justify-self: end; color: var(--text); font: 500 var(--fs-ui)/1 var(--type-data); }
+.mk-rank-row > .mk-move { justify-self: end; }
+
+/* A line's last point: a dot. */
+.mk-line-end { fill: var(--text-2); stroke: var(--bg-raised); stroke-width: 2; }
+.mk-line.is-up .mk-line-end { fill: var(--up); }
+.mk-line.is-down .mk-line-end { fill: var(--down); }
+.mk-line.is-hue .mk-line-path { stroke: var(--hue); stroke-width: 2; }
+.mk-line.is-hue .mk-line-stop { stop-color: var(--hue); }
+.mk-line.is-hue .mk-line-end { fill: var(--hue); }
+
+/* Ready-made baskets: one featured theme big in its hue, four beside it. */
+.mk-bks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: minmax(200px, auto); gap: var(--mk-gap); }
+.mk-bks > li { display: grid; min-width: 0; grid-column: span 3; }
+.mk-bks > li.is-featured { grid-column: span 6; grid-row: span 2; }
+.mk-bks.is-0 > li.is-featured { grid-column: 1 / -1; grid-row: auto; }
+.mk-bks.is-1 > li:not(.is-featured), .mk-bks.is-2 > li:not(.is-featured) { grid-column: span 6; }
+.mk-bks.is-3 > li:last-child { grid-column: span 6; }
+.mk-bk.ui-card {
+  position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  padding: 22px;
+  overflow: hidden;
+  color: inherit;
+  background: var(--card-bg);
+}
+.mk-bk.is-featured { gap: 20px; padding: clamp(24px, 2vw, 34px); background: var(--card-bg); }
+.mk-bk-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.mk-bk.is-featured .mk-bk-icon { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 32%, transparent); }
+.mk-bk-titles { display: grid; gap: 4px; min-width: 0; }
+.mk-bk-name { font: 600 clamp(18px, 1.2vw, 21px)/1.15 var(--type-display); letter-spacing: -.025em; }
+.mk-bk.is-featured .mk-bk-name { font-size: clamp(28px, 2.2vw, 40px); letter-spacing: -.04em; }
+.mk-bk-line { color: var(--text-3); font-size: var(--fs-meta); line-height: 1.4; }
+.mk-bk.is-featured .mk-bk-line { font-size: var(--fs-body); color: var(--text-2); }
+.mk-bk-stack { display: inline-flex; align-items: center; margin-top: auto; }
+.mk-bk-stack .coin-icon { box-shadow: 0 0 0 2px var(--bg-raised); }
+.mk-bk-stack .coin-icon + .coin-icon { margin-left: -8px; }
+.mk-bk-stack small { margin-left: 8px; color: var(--text-3); font-size: var(--fs-label); }
+.mk-bk-coins { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-top: auto; }
+/* Phones: three to a row, and a short last row stretches across (no hole after four or five coins; mobile review, 7 Dec 2026). */
+@media (max-width: 600px) {
+  .mk-bk-coins { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mk-bk-coins > * { grid-column: span 2; }
+  .mk-bk-coins:has(> :nth-child(4):last-child) > *, .mk-bk-coins:has(> :nth-child(5):last-child) > :nth-child(n+4) { grid-column: span 3; }
+}
+.mk-bk-coin { display: grid; justify-items: center; gap: 5px; padding: 14px 8px 12px; border-radius: 16px; background: color-mix(in srgb, var(--text) 3%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.mk-bk-coin b { font: 600 var(--fs-meta)/1.1 var(--type-ui); }
+.mk-bk-coin small { font: 500 var(--fs-label)/1 var(--type-data); }
+@media (hover: hover) and (pointer: fine) {
+  .mk-bk:hover .mk-bk-icon { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 45%, transparent); }
+}
+
+/* Loading: cards shaped like the real ones. */
+.mk-skeleton > .ui-skeleton { display: block; margin-bottom: clamp(18px, 1.5vw, 28px); }
+.mk-skeleton .mk-feature, .mk-skeleton .mk-rank { min-height: 420px; }
+
+/* Friends & creators: the kit's List in a card, people first; with nobody yet, two ways in. */
+.mk-friends-card.ui-card { padding: 6px 24px; }
+.mk-friends .ui-row-item { min-height: 64px; }
+.mk-invite { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mk-gap); }
+.mk-invite-card.ui-card {
+  display: flex; align-items: center; gap: 18px; min-width: 0;
+  padding: clamp(22px, 1.8vw, 30px);
+  color: inherit;
+  background: var(--card-bg);
+}
+.mk-invite-text { display: grid; gap: 4px; min-width: 0; }
+.mk-invite-text b { font: 600 20px/1.2 var(--type-display); letter-spacing: -.025em; }
+.mk-invite-text span { color: var(--text-2); font-size: var(--fs-ui); line-height: 1.45; }
+.mk-invite-card:hover .mk-place-go { color: var(--hue); transform: translate(2px, -2px); }
+
+/* For you: one card, three columns split by hairlines. */
+.mk-foryou-grid > .ui-card-body { display: contents; }
+.mk-foryou-grid.ui-card { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .85fr); }
+.mk-foryou-grid.ui-card.is-no-open { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.mk-foryou-col { min-width: 0; padding: var(--mk-pad); }
+.mk-foryou-col + .mk-foryou-col { box-shadow: inset 1px 0 0 var(--line); }
+.mk-foryou-col > .ui-kicker { margin-bottom: 8px; }
+/* One column alone: its items as tiles across the card (no wide card with a short list in its corner). */
+.mk-foryou-grid.ui-card.is-solo { grid-template-columns: minmax(0, 1fr); }
+.mk-foryou-grid.is-solo .mk-recent-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+/* Recent beside Try next: the suggestion lies on its side (mark left, words right), so both columns end together. */
+.mk-foryou-grid:not(.is-solo) .mk-next { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 4px; align-items: center; padding-top: 2px; }
+.mk-foryou-grid:not(.is-solo) .mk-next .mk-next-mark { grid-row: 1 / span 3; margin: 0; align-self: start; }
+.mk-foryou-grid:not(.is-solo) .mk-next-go { margin-top: 4px; }
+.mk-foryou-grid.is-solo .mk-recent-row {
+  grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px;
+  min-height: 72px; margin: 0; padding: 14px 16px; border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--bg-sunken) 55%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+}
+.mk-foryou-grid.is-solo .mk-recent-row > .ui-gicon { grid-row: 1 / span 2; }
+.mk-foryou-grid.is-solo .mk-recent-name { grid-column: 2; }
+.mk-foryou-grid.is-solo .mk-recent-tag { grid-column: 2; white-space: normal; }
+.mk-foryou-grid.is-solo .mk-recent-go { grid-column: 3; grid-row: 1 / span 2; opacity: .6; }
+.mk-foryou-grid.is-solo .mk-recent-row:hover { background: color-mix(in srgb, var(--text) 5%, var(--bg-sunken)); }
+
+.mk-open-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 96px 96px; align-items: center; gap: 16px;
+  min-height: 52px; border-bottom: 1px solid var(--line);
+}
+.mk-open-list li:last-child .mk-open-row { border-bottom: 0; }
+.mk-open-name { font-size: var(--fs-ui); font-weight: 600; transition: color var(--t-fast); }
+.mk-open-coins { display: inline-flex; align-items: center; }
+.mk-open-coins .coin-icon { box-shadow: 0 0 0 2px var(--bg-raised); }
+.mk-open-coins .coin-icon + .coin-icon { margin-left: -6px; }
+.mk-open-coins small { margin-left: 6px; color: var(--text-3); font-size: var(--fs-label); }
+.mk-open-value { color: var(--text-2); font-size: var(--fs-ui); text-align: right; }
+.mk-open-today { font-size: var(--fs-ui); font-weight: 500; text-align: right; }
+.mk-open-row:hover .mk-open-name { color: var(--accent); }
+
+.mk-recent-row {
+  display: grid; grid-template-columns: 28px auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  min-height: 52px; margin-inline: -10px; padding-inline: 10px; border-radius: 12px;
+  color: var(--text-3);
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.mk-recent-name { color: var(--text); font-size: var(--fs-ui); font-weight: 600; }
+.mk-recent-tag { overflow: hidden; color: var(--text-3); font-size: var(--fs-label); white-space: nowrap; text-overflow: ellipsis; }
+.mk-recent-go { opacity: 0; transition: opacity var(--t-fast), transform var(--t-base) var(--ease-out); }
+.mk-recent-row:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.mk-recent-row:hover .mk-recent-go { opacity: 1; transform: translateX(2px); }
+
+.mk-next { display: grid; justify-items: start; gap: 6px; padding-top: 6px; color: var(--text-3); }
+.mk-next .mk-next-mark { margin-bottom: 10px; }
+.mk-next-name { color: var(--text); font: 600 22px/1.15 var(--type-display); letter-spacing: -.03em; }
+.mk-next-why { color: var(--text-2); font-size: var(--fs-ui); }
+.mk-next-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--accent); font-size: var(--fs-ui); font-weight: 600; }
+.mk-next-go .ui-icon { transition: transform var(--t-base) var(--ease-out); }
+.mk-next:hover .mk-next-go .ui-icon { transform: translateX(3px); }
+
+/* Your Space today (signed in): open trades + recent activity in one card, a hairline between. */
+.mk-desk { margin-top: var(--mk-gap); }
+.mk-desk-card > .ui-card-body { display: contents; }
+.mk-desk-card.ui-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* The figures: one band across both columns. */
+.mk-desk-top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 32px; padding: var(--mk-pad) var(--mk-pad) clamp(18px, 1.6vw, 24px); box-shadow: inset 0 -1px 0 var(--line); }
+.mk-desk-top > .ui-kicker { flex-basis: 100%; margin: 0; }
+.mk-desk-col { display: grid; align-content: start; gap: 18px; min-width: 0; padding: var(--mk-pad); }
+.mk-desk-col + .mk-desk-col { box-shadow: inset 1px 0 0 var(--line); }
+.mk-desk-col { padding-top: clamp(16px, 1.4vw, 22px); gap: 10px; }
+.mk-desk-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 28px; }
+.mk-desk-head .ui-kicker { margin: 0; }
+.mk-desk-stats { display: flex; align-items: flex-end; gap: clamp(28px, 2.6vw, 56px); }
+.mk-desk-stats .ui-stat-value .num { font-family: var(--type-data); }
+.mk-desk-list .ui-row-item { min-height: 52px; }
+/* Rows without a result to share keep the values in one column. */
+.mk-desk-share-gap { display: inline-block; width: 28px; }
+/* Owner, 7 Dec 2026 ("looks like crap"): an empty column's message sat high with a void under it, beside a full
+   Recent activity list. The column's second row now takes the rest of the height and the message sits in its middle. */
+.mk-desk-col { grid-template-rows: auto minmax(0, 1fr); }
+.mk-desk-col > :not(.mk-desk-head) { align-self: start; }
+.mk-desk-col > .ui-empty { align-self: center; justify-self: center; justify-items: center; text-align: center; padding: 24px 12px; }
+
+/* ---------- 5. Mode shell: three cards on the sky ---------- */
+
+/* The head: one compact block. Crumbs, title, lead left; tabs and the stage's switch right, on the title's baseline. */
+.mk-shell-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px clamp(24px, 2.4vw, 48px);
+  padding-top: clamp(22px, 2.2vw, 44px); padding-bottom: clamp(18px, 1.6vw, 28px);
+}
+.mk-shell-head .ui-pagehead.mk-shell-title { flex: 1 1 360px; min-width: 0; margin: 0; }
+.mk-shell-head .ui-pagehead .ui-kicker { margin-bottom: 10px; }
+:root:root:root .mk-shell-head .ui-pagehead .ui-pagehead-title { font-size: clamp(34px, 2.5vw, 48px); }
+:root:root:root .mk-shell-head .ui-pagehead .ui-pagehead-lead { margin-top: 8px; font-size: var(--fs-body); }
+.mk-shell-name { display: inline-flex; align-items: center; gap: 14px; }
+.mk-shell-name .ui-gicon { flex: none; }
+.mk-shell-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.mk-shell-tools > .pl-tabs { max-width: 100%; }
+/* "Markets / Automate": the page's kicker; Markets a quiet link back. */
+.mk-crumbs { display: inline-flex; align-items: center; gap: 8px; }
+/* The place's own hue on its kicker dot (arcto.css [data-hue]: set on .mk-shell from the mode's place). */
+.mk-shell .mk-shell-title .ui-kicker.is-accent::before { background: var(--hue); box-shadow: 0 0 0 3px var(--hue-soft); }
+.mk-crumbs a { color: var(--text-3); transition: color var(--t-fast); }
+.mk-crumbs a:hover { color: var(--text); }
+.mk-crumbs > span[aria-hidden] { color: var(--text-3); opacity: .6; }
+.mk-stage-aside { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+
+.mk-shell-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 27vw, 448px);
+  grid-template-areas: 'stage ticket' 'details ticket';
+  grid-template-rows: auto 1fr;
+  gap: var(--mk-gap);
+  align-items: start;
+}
+.mk-stage { grid-area: stage; min-width: 0; transition: opacity var(--t-base); }
+/* The stage: a card (the chart, the pack, the leaders). */
+.mk-shell-body > .mk-stage {
+  padding: clamp(24px, 2vw, 36px);
+  border-radius: var(--r-card);
+  background: var(--card-bg);
+  box-shadow: var(--card-ring), var(--card-lift);
+}
+/* Region-blocked: the market stays visible, quiet. */
+.mk-stage.is-dimmed { opacity: .45; filter: saturate(.4); }
+/* The ticket: a card with a whisper of aurora along its top, sticky beside the stage. A kit Card inside it is a plain
+   section (ui.css). */
+.mk-ticket {
+  grid-area: ticket;
+  position: sticky;
+  /* --header-h is inflated on portrait desktop frames (deck-ring): cap it so the ticket stays level with the stage. */
+  top: calc(min(var(--header-h, 68px), 96px) + 20px);
+  padding: clamp(24px, 1.8vw, 32px);
+  border-radius: var(--r-card);
+  background: var(--card-bg);
+  box-shadow: var(--card-ring), var(--card-lift);
+}
+.mk-ticket .ui-card { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+/* Desktop: once it sticks, the ticket fits the window above the movers bar; its body scrolls, the main button stays.
+   (Baskets refines this for its own ticket in baskets.css.) */
+@media (min-width: 861px) {
+  .mk-shell-body > .mk-ticket {
+    max-height: calc(100dvh - min(var(--header-h, 68px), 96px) - 20px - 84px);
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  }
+  .mk-shell-body > .mk-ticket :is(.mt-go, .m2-go) { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 12px var(--bg-raised), inset 0 1px 0 rgb(255 255 255 / 35%); }
+  :root[data-theme='light'] .mk-shell-body > .mk-ticket :is(.mt-go, .m2-go) { box-shadow: 0 0 0 12px var(--bg-raised); }
+  /* That 12 px ring covered whatever came straight after the button (Cancel under "Save changes", a note under it:
+     owner, 7 Dec 2026). The next element starts outside the ring, on every product's ticket. */
+  .mk-shell-body > .mk-ticket :is(.mt-go, .m2-go) + * { margin-top: 18px; }
+}
+.mk-risk { display: flex; align-items: flex-start; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--text-3); font-size: var(--fs-label); line-height: 1.45; }
+.mk-risk .ui-icon { margin-top: 1px; }
+
+.mk-notice {
+  display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 10px 12px;
+  border-radius: var(--r-sm); background: color-mix(in srgb, var(--text) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-2); font-size: var(--fs-meta);
+}
+.mk-notice.is-in-use { background: var(--warn-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 18%, transparent); }
+.mk-notice b { color: var(--text); font-weight: 600; }
+.mk-notice > .ui-button { flex: none; margin-left: auto; white-space: nowrap; }
+/* The words take what's left and wrap; the button never shrinks ("Add mon…", owner, 7 Dec 2026). */
+.mk-notice > span { flex: 1 1 auto; min-width: 0; line-height: 1.4; }
+.mk-notice > .ui-button .ui-button-label { overflow: visible; text-overflow: clip; }
+/* Older callers still draw their own 20px stroke icon here (Steps, Rivals). */
+.mk-notice > svg:not(.ui-icon) { width: 18px; height: 18px; fill: none; stroke: var(--warn); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.mk-blocked { display: grid; justify-items: start; gap: 10px; padding: 4px 0 2px; }
+.mk-blocked p { color: var(--text); font-size: var(--fs-body); }
+.mk-blocked b { font-weight: 600; }
+
+/* Details: a card under the stage; the kit's pill-track Tabs. */
+.mk-details {
+  grid-area: details; min-width: 0;
+  padding: clamp(22px, 1.8vw, 32px);
+  border-radius: var(--r-card);
+  background: var(--card-bg);
+  box-shadow: var(--card-ring), var(--card-lift);
+}
+.mk .mk-details-h { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; color: var(--text); font: 600 var(--fs-h3)/1.2 var(--type-display); letter-spacing: -.025em; }
+.mk-details-count { padding: 3px 9px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-2); font: 500 var(--fs-label)/1 var(--type-data); }
+/* An empty tab: its state centred in the card, not stranded at the left. */
+.mk-details .mk-tab-panel:has(> .ui-empty:only-child), .mk-details .mk-tab-panel:has(> .mk-shell-empty:only-child) { display: grid; place-items: center; min-height: 180px; }
+.mk-tab-panel { padding-top: 14px; }
+.mk-shell-empty, .mk-shell-error { padding-inline: 0; }
+
+.mk-details-rows li button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 0;
+  border: 0; border-bottom: 1px solid var(--line); background: none;
+  color: var(--text); font-size: var(--fs-ui); font-weight: 500; text-align: left; cursor: pointer;
+}
+.mk-details-rows li:last-child button { border-bottom: 0; }
+.mk-details-rows li button .num { color: var(--text-3); font-size: var(--fs-label); font-weight: 400; }
+.mk-details-rows li button .ui-icon { margin-left: auto; }
+.mk.mk-sheet-body { padding: 0; }
+
+/* Skeletons shaped like the content. */
+.mk-sk-stage, .mk-sk-ticket, .mk-sk-rows { display: grid; gap: 14px; }
+.mk-sk-stage .ui-skeleton, .mk-sk-ticket .ui-skeleton, .mk-sk-rows .ui-skeleton { display: block; }
+.mk-sk-figure { width: 42%; height: 40px; }
+.mk-sk-line { width: 72%; height: 14px; }
+.mk-sk-line.is-short { width: 40%; }
+.mk-sk-chart { height: clamp(220px, 28vw, 340px); margin-top: 10px; border-radius: var(--r-lg); opacity: .5; }
+.mk-sk-amount { height: 56px; border-radius: var(--r-lg); }
+.mk-sk-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mk-sk-picks .ui-skeleton { height: 32px; border-radius: var(--r-pill); }
+.mk-sk-button { height: 50px; margin-top: 8px; border-radius: var(--r-pill); }
+.mk-sk-rows .ui-skeleton { height: 44px; opacity: .5; }
+
+/* ---------- 6. Ticket and stage parts (ModeTicket.tsx: Automate, Earn, Social) ---------- */
+
+.mt-sentence { display: grid; gap: 4px; margin: 0 0 20px; font: 600 clamp(22px, 1.5vw, 28px)/1.15 var(--type-display); letter-spacing: -.03em; }
+.mk .mt-sentence { margin: 0 0 20px; }
+.mt-sentence > span { color: var(--text); }
+.mt-sentence > b { color: var(--accent); font-weight: 600; }
+
+.mt-pick { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 50px; border-bottom: 1px solid var(--line); }
+.mt-pick:first-child, :not(.mt-pick) + .mt-pick { border-top: 1px solid var(--line); }
+.mt-pick-label { flex: none; color: var(--text-3); font-size: var(--fs-meta); font-weight: 500; }
+.mt-pick .ui-segmented { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
+.mt-pick-value { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; color: var(--text); font: 500 var(--fs-ui)/1.3 var(--type-data); }
+/*
+ * Phones (owner, 7 Dec 2026: the Duels "Length" choices wrapped onto two lines): a choice row stacks, its label above a
+ * full-width pill track that stays on one line, each choice an equal share. Every ticket's Pick (ModeTicket.tsx).
+ */
+@media (max-width: 560px) {
+  .mt-pick:has(> .ui-segmented) { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; padding-block: 10px; }
+  .mt-pick > .ui-segmented { display: flex; flex-wrap: nowrap; width: 100%; border-radius: var(--r-pill); }
+  .mt-pick > .ui-segmented .ui-segment { flex: 1 1 0; min-width: 0; padding-inline: 6px; }
+  .mt-pick > .ui-segmented .ui-segment-line { border-radius: var(--r-pill); }
+}
+.mt-pick-value .ui-numfield { width: min(180px, 100%); }
+.mt-pick-value .ui-numfield input.ui-numfield-input { height: 36px; }
+
+.mt-go { margin-top: 22px; }
+.mk .mt-note, .mt-note { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; color: var(--text-3); font-size: var(--fs-meta); line-height: 1.45; }
+.mt-note .ui-icon { margin-top: 2px; }
+.mt-note.is-down { color: var(--down); }
+.mt-note.is-warn { color: var(--text-2); }
+.mt-note.is-warn .ui-icon { color: var(--warn); }
+.mt-note.is-up { color: var(--up); }
+
+.mt-figures { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin: 0; }
+.mt-figures > div { padding: 2px 0 0 16px; }
+.mt-figures > div:first-child { padding-left: 0; }
+.mt-figures > div + div { box-shadow: inset 1px 0 0 var(--line); }
+.mt-figures dt { color: var(--text-3); font-size: var(--fs-label); }
+.mt-figures dd { margin: 4px 0 0; color: var(--text); font-size: 16px; font-weight: 500; white-space: nowrap; }
+.mt-figures dd.is-up { color: var(--up); }
+.mt-figures dd.is-down { color: var(--down); }
+
+.mt-stagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(18px, 1.6vw, 28px); }
+.mt-stagehead-text { display: grid; gap: 8px; min-width: 0; }
+.mt-stagehead-title { color: var(--text); font: 600 clamp(28px, 2.2vw, 44px)/1.05 var(--type-display); letter-spacing: -.04em; }
+.mt-stagehead-title .num { font-family: var(--type-display); font-weight: 600; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.mt-stagehead-sub { color: var(--text-2); font-size: var(--fs-body); line-height: 1.45; }
+.mt-stagehead-aside { display: flex; align-items: center; gap: 12px; flex: none; }
+
+/* A stage with nothing of the user's yet (StageIntro): one line, a still example in a soft well, the kit's Empty. */
+.mt-intro { display: grid; gap: clamp(18px, 1.6vw, 28px); min-width: 0; }
+.mt-intro-line { max-width: 52ch; margin: 0; color: var(--text); font: 600 clamp(22px, 1.6vw, 30px)/1.2 var(--type-display); letter-spacing: -.03em; }
+.mk .mt-intro-empty { padding: 0; }
+.mt-example {
+  display: grid; gap: 12px; margin: 0; padding: 22px 22px 16px;
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--text) 2.5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mt-example-plot { position: relative; height: clamp(150px, 15vw, 220px); margin-right: clamp(64px, 6vw, 96px); }
+.mt-example-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mt-example-line { fill: none; stroke: var(--text-2); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.mt-example-level { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 5; }
+.mt-example-level.is-up { stroke: var(--up); }
+.mt-example-level.is-down { stroke: var(--down); }
+.mt-example-level.is-accent { stroke: var(--accent); }
+/* A level's name: right of the plot, on its line. */
+.mt-example-tag { position: absolute; left: 100%; padding-left: 12px; transform: translateY(-50%); color: var(--text-3); font: 500 var(--fs-label)/1.2 var(--type-ui); white-space: nowrap; }
+.mt-example-tag.is-up { color: var(--up); }
+.mt-example-tag.is-down { color: var(--down); }
+.mt-example-tag.is-accent { color: var(--accent); }
+/* Something happens: a dot on the line and one short label above it. */
+.mt-example-mark { position: absolute; display: grid; justify-items: start; width: 0; height: 0; color: var(--accent); }
+.mt-example-mark i { position: absolute; top: -5px; left: -5px; width: 10px; height: 10px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px var(--bg-raised), 0 0 0 6px color-mix(in srgb, currentColor 18%, transparent); }
+.mt-example-mark b { position: absolute; bottom: 14px; left: 0; transform: translateX(-50%); color: currentColor; font: 600 var(--fs-meta)/1.2 var(--type-ui); white-space: nowrap; }
+.mt-example-mark.is-below b { top: 14px; bottom: auto; }
+.mt-example-mark.is-up { color: var(--up); }
+.mt-example-mark.is-down { color: var(--down); }
+.mt-example-cap { color: var(--text-3); font-size: var(--fs-label); }
+
+.mt-how { display: grid; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.mt-how li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--text-2); font-size: var(--fs-body); line-height: 1.45; }
+.mt-how li:last-child { border-bottom: 0; }
+.mt-how li > .num { color: var(--text-3); font-size: var(--fs-label); line-height: 22px; }
+
+/* Data rows inside the kit's List: the value side in the data face, signed colours. */
+.mk .ui-row .is-up { color: var(--up); }
+.mk .ui-row .is-down { color: var(--down); }
+.mk .ui-row-label b { font-weight: 600; }
+
+/* ---------- Widths ---------- */
+
+@media (max-width: 1280px) {
+  .mk-rank-row { grid-template-columns: 18px 30px minmax(0, 1fr) minmax(70px, 120px) minmax(88px, auto) 78px; gap: 12px; padding: 0 14px; }
+}
+@media (max-width: 1100px) {
+  .mk-hero { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .mk-day.ui-card, .mk-pulse.ui-card { max-width: 560px; }
+  .mk-pop { grid-template-columns: minmax(0, 1fr); }
+  .mk-bks.mk-bks.mk-bks > li { grid-column: span 6; grid-row: auto; }
+  .mk-bks.mk-bks.mk-bks > li.is-featured { grid-column: 1 / -1; }
+  .mk-foryou-grid.ui-card, .mk-foryou-grid.ui-card.is-no-open { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mk-foryou-col.is-open { grid-column: 1 / -1; }
+  .mk-foryou-col.is-open + .mk-foryou-col { box-shadow: inset 0 1px 0 var(--line); }
+}
+
+/* Phones: one column; the shell's ticket under the stage, details in bottom sheets. */
+@media (max-width: 860px) {
+  .mk { --mk-gap: 12px; --mk-pad: 20px; padding: 0 16px 32px; }
+  .mk-hero { padding-top: 24px; gap: 24px; }
+  .mk-search-field { height: 54px; }
+  .mk-search-kbd { display: none; }
+  .mk-search-pop { top: 62px; }
+
+  .mk-section { margin-top: 44px; }
+  .mk-section-head { flex-direction: column; align-items: flex-start; }
+  .mk-section-tools { justify-content: flex-start; }
+  .mk-rank-row { grid-template-columns: 30px minmax(0, 1fr) auto auto; gap: 10px; min-height: 64px; padding: 0 10px; }
+  .mk-rank-n, .mk-rank-line { display: none; }
+  .mk-bks { grid-template-columns: minmax(0, 1fr); }
+  .mk-bks.mk-bks.mk-bks > li, .mk-bks.mk-bks.mk-bks > li.is-featured { grid-column: 1 / -1; }
+  .mk-invite { grid-template-columns: minmax(0, 1fr); }
+
+  .mk-foryou-grid.ui-card, .mk-foryou-grid.ui-card.is-no-open { grid-template-columns: minmax(0, 1fr); }
+  .mk-foryou-col + .mk-foryou-col { box-shadow: inset 0 1px 0 var(--line); }
+  .mk-open-row { grid-template-columns: minmax(0, 1fr) auto 84px; }
+  .mk-open-value { display: none; }
+  .mk-desk-card.ui-card { grid-template-columns: minmax(0, 1fr); }
+  .mk-desk-col + .mk-desk-col { box-shadow: inset 0 1px 0 var(--line); }
+
+  .mk-shell-head { padding-top: 18px; padding-bottom: 18px; }
+  .mk-shell-title.ui-pagehead { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .mk-shell-tools { align-items: stretch; width: 100%; }
+  .mk-shell-tools > .pl-tabs { width: 100%; }
+  .mk-shell-tools > .mk-stage-aside { justify-content: flex-start; }
+  .mk-shell-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'stage' 'ticket' 'details'; grid-template-rows: none; }
+  .mk-shell-body > .mk-stage { padding: 18px; }
+  .mk-ticket { position: static; padding: 20px; }
+  .mk-details { padding: 6px 18px; }
+  .mk .mk-details-h { margin: 14px 0 4px; font-size: var(--fs-ui); }
+}
+
+/* Card art (CardArt.tsx): each card's own quiet picture behind its content, its coins' logos or glass tiles in
+   its hue. Faded toward the text with a mask; no glow, no blur, no shadow. Dark and light are tuned apart. */
+.mk-day.ui-card, .mk-pulse.ui-card, .mk-feature.ui-card, .mk-bk.ui-card, .mk-invite-card.ui-card { position: relative; isolation: isolate; overflow: hidden; }
+.mk-art {
+  position: absolute; z-index: -1; inset: 0;
+  overflow: hidden;
+  color: var(--hue, var(--tint, var(--accent)));
+  pointer-events: none;
+  /* Every card keeps its quiet corner top right (title left, content below): the art lives there and fades out. */
+  -webkit-mask-image: radial-gradient(120% 105% at 100% 0%, #000 28%, transparent 76%);
+  mask-image: radial-gradient(120% 105% at 100% 0%, #000 28%, transparent 76%);
+}
+.mk-art-logo { position: absolute; display: block; line-height: 0; opacity: .11; filter: grayscale(.25); }
+.mk-art-logo img, .mk-art-logo svg { display: block; }
+.mk-art-logos.is-feature .mk-art-logo { opacity: .1; }
+/* The day card: logos stay above the breadth bar, right of the big figure. */
+.mk-art-logos.is-day {
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 46%), linear-gradient(270deg, #000 25%, transparent 60%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, #000 30%, transparent 46%), linear-gradient(270deg, #000 25%, transparent 60%);
+  mask-composite: intersect;
+}
+/* Place and invite cards: a few glass tiles in the card's hue, in its quiet top right corner (right of the title,
+   above the content: --art-h tall), fading out toward the content. */
+.mk-art-tiles {
+  --art-h: 118px;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--art-h) - 48px), transparent var(--art-h)), linear-gradient(270deg, #000 0, #000 150px, transparent 330px);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, #000 calc(var(--art-h) - 48px), transparent var(--art-h)), linear-gradient(270deg, #000 0, #000 150px, transparent 330px);
+  mask-composite: intersect;
+}
+.mk-art-tile { position: absolute; display: block; line-height: 0; opacity: .27; transform-origin: 100% 0; }
+.mk-art-tile .ui-gicon { box-shadow: none; }
+.mk-art-tile.is-tall { display: none; }
+.mk-art-tiles[data-art='earn'] { --art-h: 232px; }
+.mk-art-tiles[data-art='earn'] .mk-art-tile.is-tall { display: block; }
+.mk-art-tiles[data-art='automate'] { --art-h: 104px; }
+/* Invite cards are one line tall and their text runs long: the tiles keep to the right end. */
+.mk-art-tiles[data-art^='invite'] {
+  -webkit-mask-image: linear-gradient(270deg, #000 0, #000 70px, transparent 190px);
+  mask-image: linear-gradient(270deg, #000 0, #000 70px, transparent 190px);
+}
+/* Positions: its example sits top right; the tiles gather in the left column's quiet middle. */
+@media (min-width: 1101px) {
+  .mk-art-tiles[data-art='positions'] {
+    -webkit-mask-image: linear-gradient(180deg, transparent 41%, #000 45%, #000 64%, transparent 69%), linear-gradient(90deg, #000 8%, transparent 40%);
+    mask-image: linear-gradient(180deg, transparent 41%, #000 45%, #000 64%, transparent 69%), linear-gradient(90deg, #000 8%, transparent 40%);
+  }
+  .mk-art-tiles[data-art='positions'] .mk-art-tile { right: auto !important; transform-origin: 0 0; opacity: .13; }
+  .mk-art-tiles[data-art='positions'] .mk-art-tile:nth-child(1) { left: 22px; top: 46% !important; transform: rotate(-10deg) scale(.64) !important; }
+  .mk-art-tiles[data-art='positions'] .mk-art-tile:nth-child(2) { left: 84px; top: 49% !important; transform: rotate(8deg) scale(.52) !important; }
+  .mk-art-tiles[data-art='positions'] .mk-art-tile:nth-child(3) { left: 136px; top: 45% !important; transform: rotate(-6deg) scale(.44) !important; }
+  .mk-art-tiles[data-art='positions'] .mk-art-tile:nth-child(n+4) { display: none; }
+}
+:root[data-theme='light'] .mk-art-tile { opacity: .2; }
+/* Phones: the cards are narrow, so only the corner's two tiles stay, clear of the subtitle. */
+@media (max-width: 640px) {
+  .mk-art-tiles, .mk-art-tiles[data-art^='invite'] {
+    -webkit-mask-image: linear-gradient(180deg, #000 60px, transparent 104px), linear-gradient(270deg, #000 0, #000 70px, transparent 140px);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(180deg, #000 60px, transparent 104px), linear-gradient(270deg, #000 0, #000 70px, transparent 140px);
+    mask-composite: intersect;
+  }
+  .mk-art-tile:nth-child(n+3), .mk-art-tiles[data-art='earn'] .mk-art-tile.is-tall { display: none; }
+}
+
+:root[data-theme='light'] .mk-art-logo { opacity: .085; filter: grayscale(.35); }
+:root[data-theme='light'] .mk-art-logos.is-feature .mk-art-logo { opacity: .075; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk *, .mk *::before, .mk *::after { animation: none !important; transition: none !important; }
+  .mk-feature.ui-card:hover, .mk-bk.ui-card:hover, .mk-invite-card.ui-card:hover, .mk-pulse.ui-card:hover { transform: none; }
+}
+
+/* Ready-made baskets: every card's "Open <basket>" bottom right, the small cards' coins on its left (owner, 9 Dec 2026). */
+.mk-bk-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; min-width: 0; }
+.mk-bk-foot .mk-bk-stack { margin-top: 0; }
+.mk-bk-foot .mk-feature-go { margin-left: auto; white-space: nowrap; }
+.mk-bk.is-featured .mk-bk-coins { margin-top: auto; }
+.mk-bk.is-featured .mk-bk-foot { margin-top: 0; }
+
+/* Each basket card's own background (owner, 9 Dec 2026): its 7-day line as a soft area in its tint along the bottom,
+   behind the words (components/markets/BasketLine.tsx); without a line, its icon, big and faint, in the corner. */
+.mk-bk-line-art { position: absolute; z-index: -1; right: 0; bottom: 0; left: 0; width: 100%; height: 42%; pointer-events: none; opacity: .85; }
+.mk-bk.is-featured .mk-bk-line-art { height: 40%; }
+.mk-bk-mark { position: absolute; z-index: -1; right: -24px; bottom: -28px; color: var(--tint); opacity: .12; pointer-events: none; }

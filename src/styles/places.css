@@ -1,0 +1,25 @@
+/* ==========================================================================
+   Automate (/automate), Earn (/earn) and Social (/social): the place's tabs under its title (PlaceTabs.tsx). v3
+   "Polar": the kit's Tabs as a glass pill track over the sky, each product's Lucide mark beside its name, the open tab
+   on a lit pill that slides. Tokens only, both themes. The stages and tickets are the products' own (markets.css .mt-*
+   parts, automate.css, markets-social.css, markets-mirror.css, ...).
+   ========================================================================== */
+
+.mk-shell-head .pl-tabs { margin: 0; }
+.pl-tabs .ui-tabs-list {
+  gap: 2px;
+  padding: 5px;
+  background: color-mix(in srgb, var(--bg-raised) 66%, transparent);
+  box-shadow: var(--glass-edge), var(--card-lift);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+.pl-tabs .ui-tab { min-height: 38px; padding: 0 18px; font-size: var(--fs-ui); }
+.pl-tabs .ui-tab .ui-icon { color: var(--text-3); transition: color var(--t-fast) var(--ease-out); }
+.pl-tabs .ui-tab:hover .ui-icon { color: var(--text-2); }
+.pl-tabs .ui-tab[data-state='active'] .ui-icon { color: var(--hue, var(--accent)); }
+
+@media (max-width: 860px) {
+  .pl-tabs .ui-tabs-list { max-width: 100%; }
+  .pl-tabs .ui-tab { padding: 0 14px; }
+}

@@ -1,0 +1,251 @@
+/* ==========================================================================
+   Trade screen (/trade, components/trade/TradePage.tsx). v3 Polar (6 Dec 2026): the product's core, rebuilt.
+
+     Trade  [ Coin | Theme | A vs B ]                                   Balance $1,240 · + Add money
+     ┌ chart card ──────────────────────────────────────┐  ┌ ticket card (sticky) ──────────┐
+     │ (₿) BTC ▾  Bitcoin · up to 40×     [~|▮] [1D 1W 1M]│  │ [ Now | At a price | … ]        │
+     │ $45,177.5  ↗ +5.80%  24h                          │  │ (₿) BTC ▾            45,177.5   │
+     │ High · Low · Volume · Open interest · Funding      │  │ [ ↗ Up | ↘ Down ]               │
+     │ live chart (liveline)                             │  │ ┌ You put in ────────────────┐  │
+     └───────────────────────────────────────────────────┘  │ │ $ 50                       │  │
+     ┌ dock card: [ Your BTC trade | Cards & results ] ──┐  │ └────────────────────────────┘  │
+     │ rows on hairlines / designed empty state           │  │ Leverage · Target · Stop        │
+     └───────────────────────────────────────────────────┘  │ [ ↗ Go Up · $50 ]               │
+                                                             └─────────────────────────────────┘
+   The market list lives in a popover on the market's name (and a window from the ticket's token pill). Theme and
+   A vs B draw their own stage in the same chart card. Desktop first (1280×800 → 2560×1440), both themes, tokens only.
+   ========================================================================== */
+
+.tr-page {
+  box-sizing: border-box; width: min(100%, calc(var(--app-max, 1200px) + 2 * var(--app-gutter, 32px))); margin: 0 auto;
+  padding: clamp(20px, 2vw, 40px) var(--app-gutter, 32px) clamp(32px, 3vw, 56px);
+  color: var(--text); font-family: var(--type-ui);
+}
+.tr-page .num { font-family: var(--type-data); font-variant-numeric: tabular-nums slashed-zero; }
+.tr-page .is-up { color: var(--up); }
+.tr-page .is-down { color: var(--down); }
+
+/* ---------- Head: the page name, what to trade, the balance ---------- */
+.tr-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 52px; margin: 0; }
+.tr-head-main { display: flex; align-items: center; gap: clamp(18px, 1.6vw, 32px); min-width: 0; }
+:root:root .tr-head .tr-title { margin: 0; color: var(--text); font: 600 clamp(30px, 2.1vw, 42px)/1 var(--type-display); letter-spacing: -.045em; }
+.tr-what .ui-tab { padding: 8px 18px; }
+
+/* ---------- Body: main column (stage card + dock card) and the ticket card ---------- */
+.tr-grid {
+  --tr-gap: clamp(16px, 1.4vw, 24px);
+  --tr-head-h: 52px;
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(372px, 26vw, 432px);
+  column-gap: var(--tr-gap); align-items: start;
+}
+.tr-main { display: grid; gap: var(--tr-gap); min-width: 0; }
+.tr-head { height: var(--tr-head-h); }
+
+/* The stage: a coin's chart, or a basket's own stage (Packs, Blend, A vs B). Region-blocked: quiet. */
+.tr-stage { min-width: 0; overflow: hidden; transition: opacity var(--t-base); }
+.tr-stage > .ui-card-body { min-width: 0; }
+.tr-stage.is-dimmed { opacity: .45; filter: saturate(.4); }
+.tr-stage-pad { padding: clamp(20px, 1.6vw, 28px); }
+.tr-chart { min-width: 0; padding: clamp(20px, 1.6vw, 28px) clamp(20px, 1.6vw, 28px) clamp(12px, 1vw, 18px); }
+.tr-basket-stage { --tr-pad: clamp(20px, 1.6vw, 28px); min-height: clamp(500px, 62vh, 760px); padding: var(--tr-pad); }
+/* Lists in the products' stages are lists of rows, never bullets. */
+.tr-basket-stage :where(ul, ol) { list-style: none; }
+
+/* The market picker (a popover on the chart's market name). */
+.pzc-picker.ui-popover { --ui-pop-w: 440px; }
+.pzc-picker .ui-popover-body { padding: 12px 10px 6px; }
+.tr-picker { display: flex; flex-direction: column; height: min(560px, 62vh); }
+.tr-picker .pz-markets { flex: 1; min-height: 0; }
+
+/* ---------- The dock: positions and results, a card with a pill track ---------- */
+.tr-dock { min-width: 0; }
+.tr-dock > .ui-card-body { padding: 14px clamp(16px, 1.4vw, 24px) clamp(14px, 1.2vw, 20px); }
+.tr-dock .ui-tabpanel { padding-top: 10px; }
+/* The tab already names them. */
+.tr-dock .pz-trades > .pz-col-title:first-child { display: none; }
+/* The Positions page's coin rows, at the dock's width. */
+.tr-dock .pos-row {
+  column-gap: 14px;
+  grid-template-columns: minmax(120px, 1.2fr) minmax(70px, .7fr) minmax(120px, 1.1fr) minmax(96px, .9fr) minmax(84px, .8fr) minmax(180px, auto);
+}
+.tr-dock .ui-empty { padding-block: clamp(28px, 2.4vw, 44px); }
+.tr-tab-short { display: none; }
+@media (max-width: 640px) { .tr-tab-long { display: none; } .tr-tab-short { display: inline; } }
+/* Cards & results: the open cards beside the Recent list, so one card doesn't leave the row empty (signed-in review, 7 Dec 2026). */
+@media (min-width: 1100px) {
+  .tr-dock .pz-trades:has(> .pz-open):has(> .pz-results) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0 clamp(20px, 2vw, 32px); }
+  .tr-dock .pz-trades:has(> .pz-results) .pz-cards { grid-template-columns: minmax(340px, 420px); }
+  .tr-dock .pz-trades:has(> .pz-open) > .pz-results { margin-top: 0; }
+}
+@media (min-width: 1600px) {
+  .tr-dock .pz-trades:has(> .pz-results) .pz-cards:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(320px, 380px)); }
+}
+
+/* ---------- The ticket: the page's sticky card ---------- */
+.tr-side { position: sticky; top: calc(min(var(--header-h, 68px), 96px) + 16px); min-width: 0; }
+/* The page's head sits in the main column; the ticket starts level with the chart card under it (owner, 6 Dec 2026). */
+@media (min-width: 1081px) {
+  .tr-grid > .tr-side { margin-top: calc(var(--tr-head-h) + var(--tr-gap)); }
+}
+/* The ticket always fits the window (1440×900, 1280×800): its body scrolls under a sticky footer that keeps the cost, the
+   risk and the one action in view. Room is kept at the bottom for the movers bar. */
+.tr-ticket { --tk-pad: clamp(18px, 1.4vw, 22px); overflow: hidden; }
+.tr-ticket > .ui-card-body {
+  display: flex; flex-direction: column;
+  max-height: calc(100dvh - min(var(--header-h, 68px), 96px) - 32px - 84px - 52px - clamp(16px, 1.4vw, 24px));
+  padding: var(--tk-pad) var(--tk-pad) 0;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.tr-ticket > .ui-card-body > :last-child:not(.tk) { padding-bottom: var(--tk-pad); }
+.tr-ticket .tk { flex: 1 0 auto; }
+/* The 20px above the footer is kept empty at rest, so its fade only ever covers content that is scrolling under it
+   (8 Dec 2026: the fade sat on Target profit / Stop loss even when the ticket fit). */
+.tr-ticket .tk-foot {
+  position: sticky; bottom: 0; z-index: 2; margin: 20px calc(-1 * var(--tk-pad)) 0; padding: 0 var(--tk-pad) var(--tk-pad);
+  background: var(--bg-raised);
+}
+.tr-ticket .tk-foot::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 20px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--bg-raised));
+}
+:root[data-theme='light'] .tr-ticket .tk-foot { background: var(--bg-raised); }
+:root[data-theme='light'] .tr-ticket .tk-foot::before { background: linear-gradient(180deg, transparent, var(--bg-raised)); }
+/* Short windows (under 960px tall: 1440×900 and 1280×800 laptops; phones): nothing may sit under the footer at rest, so
+   the ticket takes its natural height and the page scrolls instead of the ticket's body (8 Dec 2026: at 1440×900 Target
+   profit / Stop loss rested under the footer; e2e/app/layout.spec.ts checks every common screen). */
+@media (max-height: 959px), (max-width: 1080px) {
+  .tr-side { position: static; }
+  .tr-ticket > .ui-card-body { max-height: none; overflow: visible; }
+  .tr-ticket .tk-foot { position: static; margin: 0; padding: 0 0 var(--tk-pad); background: none; }
+  .tr-ticket .tk-foot::before { display: none; }
+}
+.tr-ticket .tk-foot .tk-summary { margin-top: 0; }
+/* The kit's Card wraps its children in .ui-card-body: rules for the ticket's own parts go through it. */
+.tr-ticket > .ui-card-body > .mx-setup { margin: 0 0 14px; }
+/* The ticket's head: the theme's kind, then when (four ways in), as pill tracks. */
+.tr-picks { display: grid; gap: 8px; margin: 0 0 12px; }
+.tr-when .ui-segment, .tr-theme .ui-segment { padding: 0 8px; white-space: nowrap; }
+/* A tail link: one quiet line on top ("Tailing @name", "This link expired"). */
+.tr-tail {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: var(--r-pill);
+  background: var(--accent-soft); color: var(--text); font-size: var(--fs-meta); line-height: 1.35;
+}
+.tr-tail.is-off { background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text-3); }
+
+/* Rows at the ticket's width (a row whose controls don't fit beside the label wraps them under it, never cut). */
+.tr-ticket .tk-row { flex-wrap: wrap; height: auto; min-height: 40px; row-gap: 6px; }
+.tr-ticket .tk-row-end { flex: 1 1 auto; }
+.tr-ticket .ui-switch-sm { --sw-w: 38px; --sw-h: 22px; --sw-thumb: 14px; }
+
+/* At a price: the price in a small well. */
+.tk-price { width: 148px; }
+:root:root:root .tk-price input.ui-numfield-input { height: 38px; font-size: 15px; text-align: right; }
+.tk-price .ui-numfield-box { padding: 0 12px; }
+
+/* Over time: running TWAPs on hairlines, a thin progress line each. */
+.tr-twaps { display: grid; margin: 0 0 8px; padding: 0; list-style: none; }
+.tr-twap {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 180px) auto; align-items: center; column-gap: 18px;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
+}
+.tr-twap-text { display: grid; gap: 3px; min-width: 0; }
+.tr-twap-text b { color: var(--text); font-weight: 600; font-size: var(--fs-body); }
+.tr-twap-text small { color: var(--text-3); font-size: var(--fs-meta); }
+.tr-twap-bar { position: relative; height: 4px; overflow: hidden; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.tr-twap-bar > span { position: absolute; inset: 0; border-radius: inherit; background: var(--accent-fill); transform-origin: left center; transition: transform var(--t-base) var(--ease-out); }
+.tr-risk { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; color: var(--text-3); font-size: var(--fs-label); line-height: 1.45; }
+.tr-risk .ui-icon { margin-top: 2px; }
+
+/* ---------- In steps (StepsTicket: the Steps parts, rivals/ticket-parts) in the v3 ticket ---------- */
+.tr-ticket .mx-sentence { margin: 0 0 16px; color: var(--text); font: 600 19px/1.3 var(--type-display); letter-spacing: -.02em; }
+.tr-ticket .mx-sentence b { color: var(--text); }
+.tr-ticket .mx-amount { gap: 12px; margin: 0 0 8px; padding: 16px; border-radius: var(--r-lg); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line); }
+:root:root .tr-ticket .mx-amount .ui-numfield-box { padding: 0; background: none; box-shadow: none; }
+.tr-ticket .mx-quick { gap: 6px; }
+.tr-ticket .mx-row { min-height: 48px; }
+.tr-ticket .mx-row-label { color: var(--text-2); font-size: var(--fs-meta); }
+.tr-ticket .mx-figures { margin: 8px 0 14px; padding: 14px 0 0; border-top: 1px solid var(--line); }
+.tr-ticket .mx-go {
+  height: 54px; border-radius: var(--r-pill); background: var(--btn); color: var(--btn-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 1px 2px rgb(0 0 0 / 22%);
+  font: 600 16px/1 var(--type-ui);
+}
+.tr-ticket .mx-go:not(:disabled):hover { background: var(--btn-hover); }
+.tr-ticket .mx-go:disabled { background: color-mix(in oklab, var(--text) 9%, transparent); box-shadow: none; color: var(--text-3); }
+/* The steps, one hairline each. */
+.tr-steps-list { display: grid; margin: 0 0 16px; padding: 4px 14px; list-style: none; border-radius: var(--r-md); background: color-mix(in srgb, var(--text) 3%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.tr-steps-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; color: var(--text-2); font-size: var(--fs-meta); }
+.tr-steps-list li + li { border-top: 1px solid var(--line); }
+.tr-steps-list li b { color: var(--text); font-weight: 500; }
+
+/* ---------- Windows (kit Sheets) ---------- */
+.tr-pick { height: min(62vh, 620px); padding-top: 4px; }
+.tr-pick .pz-markets { height: 100%; }
+.tr-sheet .is-up { color: var(--up); }
+.tr-sheet .is-down { color: var(--down); }
+.tr-sheet .num { font-family: var(--type-data); }
+.tr-fine { margin: 14px 0 0; color: var(--text-3); font-size: var(--fs-label); text-align: center; }
+.tr-warn { margin: 12px 0 0; color: var(--warn); font-size: var(--fs-label); }
+.tr-finish { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.tr-finish .is-up .ui-numfield-box:focus-within { box-shadow: inset 0 0 0 1px var(--up), 0 0 0 4px var(--up-soft); }
+.tr-finish .is-down .ui-numfield-box:focus-within { box-shadow: inset 0 0 0 1px var(--down), 0 0 0 4px var(--down-soft); }
+.tr-lock { margin-top: 16px; padding-top: 6px; border-top: 1px solid var(--line); }
+.tr-sheet-list { margin-top: 18px; }
+.tr-share-preview { overflow: hidden; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line); }
+.tr-share-preview img, .tr-share-preview .ui-skeleton { display: block; width: 100%; height: 100%; }
+.tr-share .ui-sheet-foot { justify-content: space-between; }
+
+/* Portrait desktops (1080 wide): the dock's coin rows give up width from the price column first. */
+@media (max-width: 1200px) {
+  .tr-dock .pos-row { grid-template-columns: minmax(104px, 1.2fr) minmax(64px, .7fr) minmax(0, 1fr) minmax(84px, .9fr) minmax(72px, .8fr) minmax(176px, auto); }
+}
+@media (max-width: 1080px) {
+  /* One column: the head, the chart, then the ticket, then your trades (the ticket right under what it trades). */
+  .tr-grid { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .tr-main { display: contents; }
+  .tr-head { order: 0; flex-wrap: wrap; row-gap: 12px; }
+  .tr-stage { order: 1; }
+  .tr-side { order: 2; position: static; }
+  .tr-dock { order: 3; }
+  .tr-head-main { flex-wrap: wrap; row-gap: 12px; }
+  .tr-what { flex: none; }
+  /* Phones lay a tab bar out as a grid: the two choices stay side by side. */
+  :root .tr-what .ui-tabs-list { grid-auto-flow: column; grid-auto-columns: auto; }
+  /* The head wraps (title and pick, then the balance): it can't keep the desktop's fixed height (mobile review, 7 Dec 2026). */
+  .tr-head { min-height: 0; height: auto; }
+}
+@media (max-width: 600px) {
+  .tr-chart { padding: 16px 16px 10px; }
+  .tr-basket-stage { --tr-pad: 16px; }
+  :root:root .tr-head .tr-title { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tr-stage, .tr-twap-bar > span { transition: none; }
+}
+
+/* Other products' tickets (In steps, A vs B) have no sticky footer of their own: the ticket takes its natural height and
+   the page scrolls, so nothing ever sits under a pinned button. */
+.tr-side:has(.mx-ticket) { position: static; }
+.tr-ticket:has(.mx-ticket) > .ui-card-body { max-height: none; overflow: visible; }
+
+/* Round 3: the place's glass icon beside its name. */
+.tr-title-wrap { display: inline-flex; align-items: center; gap: 14px; }
+
+/* The kit's segment label is a flex box, which drops the space in "Steady 5×" written as text + an element (Rivals'
+   leverage, Steps' choices): inside the ticket it lays out as inline text again. */
+:is(.tr-ticket, .bk-page .mk-ticket) .ui-segment-text { display: inline-block; white-space: nowrap; }
+:is(.tr-ticket, .bk-page .mk-ticket) .ui-segment-text:has(> .tk-pace-opt) { display: inline-flex; }
+
+/* Other products' tickets fit their card (never wider, never scrolling sideways): their grid takes the card's width and a
+   row whose choices don't fit beside the label puts them under it. */
+:is(.tr-ticket, .bk-page .mk-ticket) .mx-ticket { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+:is(.tr-ticket, .bk-page .mk-ticket) .mx-row { flex-wrap: wrap; row-gap: 8px; min-width: 0; }
+:is(.tr-ticket, .bk-page .mk-ticket) .mx-row .ui-segmented { max-width: 100%; margin-left: auto; }
+:is(.tr-ticket, .bk-page .mk-ticket) .mx-bl-legs { min-width: 0; }
+
+/* Loading by day: the kit's skeleton is a whisper on white; on the Trade cards it reads as a clear placeholder. */
+:root[data-theme='light'] .tr-page .ui-skeleton {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--text) 7%, transparent) 0%, color-mix(in srgb, var(--text) 12%, transparent) 50%, color-mix(in srgb, var(--text) 7%, transparent) 100%);
+  background-size: 200% 100%;
+}

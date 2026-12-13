@@ -1,0 +1,490 @@
+/* ==========================================================================
+   Automate (Autopilot, Moments, Protect, Alerts, Lifeline) and the shared builder parts, v3 "Polar" (owner, 6 Dec 2026).
+   components/automate/parts.tsx + chart-kit.tsx; tokens only (arcto.css), both themes. The shell (stage left, the
+   ticket as the page's raised card on the right) is markets.css; this file styles what sits inside them:
+     - the rule sentence, its variables as pill chips; the builder's pill tracks and sunken wells;
+     - stage cards (the rule's chart, the replay) in the card material; running rules as status cards with a live dot;
+     - the recharts look (.au-rc): token grid, tabular Inter ticks, glass tooltip.
+   ========================================================================== */
+
+/* ---------- Stage ---------- */
+.au-stage { display: grid; gap: clamp(16px, 1.3vw, 24px); min-width: 0; }
+.au-stage > .mt-note { margin: 0; }
+.au-dim { color: var(--text-3); font-size: var(--fs-meta); }
+.mk .ui-row-label .au-dim { margin-left: 6px; }
+.au-note { font-family: var(--type-ui); font-weight: 500; }
+/* Tone words inside our own parts only (never the kit's Up / Down segments, which colour themselves when chosen). */
+:is(.au-stage, .au-ticket, .au-rules-grid, .hv-stage, .hv-ticket, .mr-stage, .mr-ticket) :is(b, span, dd, small).is-up { color: var(--up); }
+:is(.au-stage, .au-ticket, .au-rules-grid, .hv-stage, .hv-ticket, .mr-stage, .mr-ticket) :is(b, span, dd, small).is-down { color: var(--down); }
+:is(.au-stage, .au-ticket, .au-rules-grid, .hv-stage, .hv-ticket, .mr-stage, .mr-ticket) :is(b, span, dd, small).is-warn { color: var(--warn); }
+
+/* A section of the stage (the stage itself is the shell's card): a hairline above, no surface of its own. */
+.au-card { position: relative; min-width: 0; padding-top: clamp(20px, 1.6vw, 28px); border-top: 1px solid var(--line); }
+.au-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.au-card-head > div { display: grid; gap: 4px; min-width: 0; }
+:root .mk .au-card-title { margin: 0; color: var(--text); font: 600 var(--fs-h3)/1.2 var(--type-display); letter-spacing: -.025em; }
+.au-card-sub { margin: 0; color: var(--text-3); font-size: var(--fs-meta); line-height: 1.45; }
+.au-card .ui-empty { justify-items: start; padding: 4px 0 2px; text-align: left; }
+.au-card .ui-empty-title { max-width: 44ch; }
+.au-section-h { margin: 0 0 4px; }
+
+/* ---------- The rule's chart (RuleChart) ---------- */
+.au-chart { display: grid; gap: 0; margin: 0; min-width: 0; }
+.au-chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.au-chart-titles { display: grid; gap: 8px; min-width: 0; }
+.au-chart-title { margin: 0; color: var(--text); font: 600 clamp(19px, 1.3vw, 24px)/1.25 var(--type-display); letter-spacing: -.025em; text-wrap: balance; }
+.au-chart-title .num { font-family: var(--type-data); font-weight: 500; letter-spacing: -.02em; }
+.au-chart-aside { display: flex; align-items: center; gap: 10px; flex: none; }
+/* The plot sits in a sunken inner panel with a faint aurora at its top. */
+.au-chart-well {
+  position: relative; overflow: hidden; isolation: isolate;
+  padding: 34px clamp(104px, 8.4vw, 136px) 22px 22px;
+  border-radius: var(--r-lg);
+  background: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.au-chart-plot { position: relative; height: clamp(190px, 16vw, 260px); }
+.au-chart-plot svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.au-chart-grid { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(4, 1fr); pointer-events: none; }
+.au-chart-grid i { border-top: 1px solid var(--chart-grid); }
+.au-chart-grid i:last-child { border-bottom: 1px solid var(--chart-grid); }
+.au-chart-stop { stop-color: var(--hue, var(--accent)); }
+.au-chart-area { stroke: none; }
+.au-chart-line { fill: none; stroke: var(--text-3); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.au-chart-line.is-accent { stroke: var(--hue, var(--accent)); stroke-width: 2.25; }
+:root[data-theme='light'] .au-chart-line.is-accent { filter: none; }
+
+/* Levels: a dashed line across, its tag a small pill at the right edge (outside the plot). */
+.au-chart-level {
+  position: absolute; left: 0; right: calc(-1 * clamp(104px, 8.4vw, 136px) + 14px); height: 0;
+  border-top: 1px dashed var(--line-strong);
+  transition: top var(--t-slow) var(--ease-enter);
+}
+.au-chart-level b {
+  position: absolute; right: 0; top: 0; transform: translateY(-50%);
+  padding: 3px 9px; border-radius: var(--r-pill);
+  background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text-2); font: 500 var(--fs-label)/1.2 var(--type-data); white-space: nowrap; letter-spacing: -.01em;
+}
+.au-chart-level.is-up { border-top-color: color-mix(in srgb, var(--up) 55%, transparent); }
+.au-chart-level.is-up b { color: var(--up); background: color-mix(in srgb, var(--up) 10%, var(--bg-sunken)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--up) 28%, transparent); }
+.au-chart-level.is-down { border-top-color: color-mix(in srgb, var(--down) 55%, transparent); }
+.au-chart-level.is-down b { color: var(--down); background: color-mix(in srgb, var(--down) 10%, var(--bg-sunken)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--down) 28%, transparent); }
+.au-chart-level.is-accent { border-top-color: color-mix(in srgb, var(--hue, var(--accent)) 60%, transparent); }
+.au-chart-level.is-accent b { color: var(--hue, var(--accent)); background: color-mix(in srgb, var(--hue, var(--accent)) 10%, var(--bg-sunken)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue, var(--accent)) 28%, transparent); }
+.au-chart-level.is-muted b { color: var(--text-3); }
+
+/* Marks: the rule's moment; a soft pulse on the live one. */
+.au-chart-mark { position: absolute; width: 0; height: 0; color: var(--hue, var(--accent)); transition: top var(--t-slow) var(--ease-enter), left var(--t-slow) var(--ease-enter); }
+.au-chart-mark i { position: absolute; top: -6px; left: -6px; width: 12px; height: 12px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px var(--bg-sunken), 0 0 0 4px color-mix(in srgb, currentColor 40%, transparent); }
+.au-chart-mark.is-live i::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid currentColor; animation: au-pulse 2.4s var(--ease-out) infinite; }
+.au-chart-mark b {
+  position: absolute; bottom: 16px; left: 0; transform: translateX(-50%);
+  padding: 5px 10px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bg-raised) 88%, transparent); box-shadow: var(--glass-edge), 0 8px 20px -10px rgb(0 0 0 / 50%);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: var(--text); font: 600 var(--fs-label)/1.2 var(--type-ui); white-space: nowrap;
+}
+.au-chart-mark.is-below b { top: 16px; bottom: auto; }
+.au-chart-mark.is-up { color: var(--up); }
+.au-chart-mark.is-down { color: var(--down); }
+@keyframes au-pulse { 0% { opacity: .9; transform: scale(.7); } 70%, 100% { opacity: 0; transform: scale(2.2); } }
+
+/* Time windows (Moments) and price zones (Lifeline). */
+.au-chart-window { position: absolute; top: -8px; bottom: 0; border-radius: 10px; background: color-mix(in srgb, var(--hue, var(--accent)) 7%, transparent); box-shadow: inset 1px 0 0 color-mix(in srgb, var(--hue, var(--accent)) 30%, transparent), inset -1px 0 0 color-mix(in srgb, var(--hue, var(--accent)) 30%, transparent); transition: left var(--t-slow) var(--ease-enter), width var(--t-slow) var(--ease-enter); }
+.au-chart-window b { position: absolute; top: 8px; left: 10px; color: var(--hue, var(--accent)); font: 600 var(--fs-label)/1.2 var(--type-ui); white-space: nowrap; }
+.au-chart-zone { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--down) 8%, transparent); box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--down) 30%, transparent); transition: top var(--t-slow) var(--ease-enter), height var(--t-slow) var(--ease-enter); }
+.au-chart-zone.is-accent { background: var(--hue-soft, var(--accent-soft)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--hue, var(--accent)) 30%, transparent); }
+.au-chart-zone.is-accent b { color: var(--hue, var(--accent)); }
+.au-chart-zone.is-warn { background: var(--warn-soft); }
+.au-chart-zone b { position: absolute; bottom: 6px; left: 10px; color: var(--down); font: 600 var(--fs-label)/1.2 var(--type-ui); white-space: nowrap; }
+.au-chart-vline { position: absolute; top: -8px; bottom: 0; width: 0; border-left: 1px solid var(--line-strong); }
+.au-chart-vline b { position: absolute; bottom: calc(100% + 4px); left: 0; transform: translateX(-50%); color: var(--text-2); font: 600 var(--fs-label)/1.2 var(--type-ui); white-space: nowrap; }
+.au-chart-cap { margin: 12px 2px 0; color: var(--text-3); font-size: var(--fs-label); }
+.au-chart-body { margin-top: 20px; }
+
+/* ---------- Replay (Autopilot) ---------- */
+.au-replay-stats { display: flex; flex-wrap: wrap; align-items: flex-end; gap: clamp(24px, 3vw, 56px); padding-bottom: 18px; }
+.au-replay-stats .ui-stat-value .num { font-family: var(--type-data); letter-spacing: -.03em; }
+.au-replay-stats .ui-stat-lg .ui-stat-value { font-family: var(--type-display); }
+.au-replay-chart { margin: 0 -6px 6px -6px; }
+.au-replay-trades { margin-top: 6px; }
+.au-replay-trades .ui-row { min-height: 52px; }
+.au-replay-sk { display: grid; gap: 14px; }
+.au-replay-sk .ui-skeleton { display: block; }
+
+/* ---------- The sentence and its chips ---------- */
+.au-sentence-wrap { display: grid; gap: 10px; margin: 0 0 22px; }
+:root .mk .au-sentence {
+  margin: 0; color: var(--text-3);
+  font: 600 clamp(21px, 1.45vw, 26px)/1.62 var(--type-display); letter-spacing: -.025em; text-wrap: pretty;
+}
+.au-chip {
+  display: inline-flex; align-items: center; gap: .2em; vertical-align: baseline;
+  height: 1.38em; min-height: 0; margin: 0 .06em; padding: 0 .36em 0 .46em;
+  border: 0; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 1px 0 rgb(255 255 255 / 4%);
+  color: var(--text); font: inherit; letter-spacing: inherit; line-height: 1; white-space: nowrap;
+  cursor: pointer; transform: translateY(-.04em);
+  transition: background-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out), color var(--t-fast);
+}
+.au-chip-text { font-variant-numeric: tabular-nums; }
+.au-chip-caret { width: .62em; height: .62em; color: var(--text-3); transition: transform var(--t-base) var(--ease-out), color var(--t-fast); }
+.au-chip:not(:disabled):hover { background: color-mix(in srgb, var(--text) 11%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 24%, transparent); }
+.au-chip:not(:disabled):hover .au-chip-caret { color: var(--text); }
+.au-chip[data-state='open'] { box-shadow: inset 0 0 0 1px var(--hue, var(--accent)), 0 0 0 4px var(--hue-soft, var(--accent-soft)); }
+.au-chip[data-state='open'] .au-chip-caret { transform: rotate(180deg); color: var(--hue, var(--accent)); }
+.au-chip:not(:disabled):active { transform: translateY(-.04em) scale(.97); }
+.au-chip.is-up { color: var(--up); background: var(--up-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--up) 28%, transparent); }
+.au-chip.is-down { color: var(--down); background: var(--down-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--down) 28%, transparent); }
+.au-chip.is-accent { color: var(--hue, var(--accent)); background: var(--hue-soft, var(--accent-soft)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue, var(--accent)) 28%, transparent); }
+.au-chip:disabled { cursor: default; padding-right: .46em; }
+:root[data-theme='light'] .au-chip:not(.is-up, .is-down, .is-accent) { background: var(--bg-raised); box-shadow: inset 0 0 0 1px var(--line-strong), 0 1px 2px rgb(40 32 20 / 6%); }
+
+/* ---------- The builder: pill tracks and wells ---------- */
+.au-ticket { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.au-builder { display: grid; gap: 16px; }
+.au-field { display: grid; gap: 8px; min-width: 0; }
+.au-field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.au-field-label { color: var(--text-2); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.au-field-hint { color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.au-field-hint .is-up { color: var(--up); }
+.au-field-hint .is-down { color: var(--down); }
+.au-track.ui-segmented { width: 100%; }
+.au-field .ui-numfield-box { min-height: 48px; }
+
+/* What it can make and lose: a sunken well. */
+.au-well {
+  display: grid; gap: 10px; margin-top: 20px; padding: 14px 16px;
+  border-radius: var(--r-lg); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line);
+}
+.au-well-figures { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin: 0; }
+.au-well-figures > div { display: grid; gap: 4px; padding-left: 14px; }
+.au-well-figures > div:first-child { padding-left: 0; }
+.au-well-figures > div + div { box-shadow: inset 1px 0 0 var(--line); }
+.au-well-figures dt { color: var(--text-3); font-size: var(--fs-label); }
+.au-well-figures dd { margin: 0; color: var(--text); font-size: 17px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+.au-well-figures dd.is-up { color: var(--up); }
+.au-well-figures dd.is-down { color: var(--down); }
+.au-well-foot { margin: 0; color: var(--text-3); font-size: var(--fs-label); line-height: 1.4; }
+.au-ticket > .mt-note + .mt-go { margin-top: 16px; }
+
+/* ---------- Running rules: status cards ---------- */
+.au-rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.au-rule {
+  display: grid; align-content: start; gap: 14px; min-width: 0;
+  padding: 18px 18px 14px;
+  border-radius: var(--r-lg); background: color-mix(in srgb, var(--text) 3%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow var(--t-base) var(--ease-out), background-color var(--t-base) var(--ease-out);
+}
+.au-rule:hover { background: color-mix(in srgb, var(--text) 4.5%, transparent); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.au-rule.is-on { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue, var(--accent)) 22%, var(--line)); }
+:root[data-theme='light'] .au-rule { background: var(--bg-raised); box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(40 32 20 / 5%); }
+.au-rule-top { display: flex; align-items: center; gap: 10px; }
+.au-rule-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 11px; background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); }
+.au-rule-mark:has(.ui-gicon) { width: auto; height: auto; background: none; box-shadow: none; }
+.au-rule.is-on .au-rule-mark:not(:has(.ui-gicon)) { color: var(--hue, var(--accent)); background: var(--hue-soft, var(--accent-soft)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue, var(--accent)) 22%, transparent); }
+.au-rule-switch { margin-left: auto; }
+.au-rule-title { margin: 0; color: var(--text); font: 500 var(--fs-body)/1.45 var(--type-ui); overflow-wrap: anywhere; }
+.au-rule.is-off .au-rule-title { color: var(--text-2); }
+.au-rule-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; padding-top: 12px; border-top: 1px solid var(--line); }
+.au-rule-meta { color: var(--text-3); font-size: var(--fs-label); }
+/* The rule's facts (owner, 7 Dec 2026: "the cards should be more detailed"): two columns of label over value. */
+.au-rule-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
+.au-rule-detail { display: grid; gap: 2px; min-width: 0; }
+.au-rule-detail dt { color: var(--text-3); font-size: var(--fs-label); }
+.au-rule-detail dd { margin: 0; overflow: hidden; color: var(--text); font-size: var(--fs-ui); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.au-rule-detail dd.is-up { color: var(--up); }
+.au-rule-detail dd.is-down { color: var(--down); }
+.au-rule-detail dd.is-muted { color: var(--text-3); }
+.au-rule-actions { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+
+/* The live dot: on = accent with a slow halo; waiting = amber; off = quiet. Always with its word. */
+.au-live { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font: 500 var(--fs-label)/1.2 var(--type-ui); }
+.au-live > i { position: relative; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--text-3); }
+.au-live.is-on { color: var(--text); }
+.au-live.is-on > i { background: var(--hue, var(--accent)); box-shadow: none; }
+.au-live.is-on > i::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 1px solid var(--hue, var(--accent)); animation: au-pulse 2.4s var(--ease-out) infinite; }
+.au-live.is-waiting > i, .au-live.is-warn > i { background: var(--warn); }
+.au-live.is-warn { color: var(--warn); }
+
+/* Room before a trade ends (Lifeline). */
+.au-meter { position: relative; display: block; width: 100%; height: 6px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 9%, transparent); }
+.au-meter > i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--up); transition: width var(--t-slow) var(--ease-enter); }
+.au-meter.is-near > i { background: var(--down); }
+.au-meter > em { position: absolute; top: -3px; bottom: -3px; width: 1.5px; border-radius: 1px; background: var(--text-3); }
+
+/* Spark (small running result). */
+.au-spark { display: block; width: 100%; height: 44px; overflow: visible; }
+.au-spark path { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.au-spark.is-up path { stroke: var(--up); }
+.au-spark.is-down path { stroke: var(--down); }
+.au-spark-zero { stroke: var(--line-strong); stroke-dasharray: 3 4; }
+
+/* ---------- Recharts in the tokens (chart-kit.tsx) ---------- */
+.au-rc { position: relative; width: 100%; min-width: 0; }
+.au-rc .au-rc-sk { display: block; width: 100%; height: 100%; opacity: .45; }
+.au-rc .recharts-wrapper, .au-rc .recharts-surface { outline: none; overflow: visible; }
+.au-rc .recharts-cartesian-grid line { stroke: var(--chart-grid); }
+.au-rc .recharts-cartesian-axis-tick-value, .au-rc .au-rc-tick { fill: var(--text-3); font: 500 13px var(--type-data); letter-spacing: -.01em; }
+.au-rc .au-rc-zero line, .au-rc .au-rc-zero { stroke: var(--line-strong); }
+.au-rc .au-rc-cursor { stroke: var(--chart-crosshair); stroke-width: 1; }
+.au-rc .au-rc-stop.is-up { stop-color: var(--up); }
+.au-rc .au-rc-stop.is-down { stop-color: var(--down); }
+.au-rc .au-rc-stop.is-none, .au-rc .au-rc-stop.is-accent { stop-color: var(--hue, var(--accent)); }
+.au-rc .au-rc-area .recharts-area-curve { stroke: var(--hue, var(--accent)); }
+.au-rc .au-rc-area.is-up .recharts-area-curve { stroke: var(--up); }
+.au-rc .au-rc-area.is-down .recharts-area-curve { stroke: var(--down); }
+.au-rc .au-rc-dot { stroke: var(--bg-raised); stroke-width: 2; fill: var(--text-3); }
+.au-rc .au-rc-dot.is-take { fill: var(--up); }
+.au-rc .au-rc-dot.is-stop { fill: var(--down); }
+.au-rc .au-rc-active { fill: var(--text); stroke: var(--bg-raised); stroke-width: 2; }
+.au-rc .recharts-rectangle.is-up { fill: var(--up); fill-opacity: .72; }
+.au-rc .recharts-rectangle.is-down { fill: var(--down); fill-opacity: .85; }
+.au-rc .recharts-rectangle.is-none { fill: var(--text-3); fill-opacity: .4; }
+.au-rc .recharts-bar-cursor, .au-rc .recharts-tooltip-cursor.recharts-rectangle { fill: color-mix(in srgb, var(--text) 6%, transparent); fill-opacity: 1; }
+.au-rc-tip {
+  display: grid; gap: 3px; padding: 9px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--glass-edge), var(--shadow-popover);
+  color: var(--text); font-size: var(--fs-label); pointer-events: none;
+}
+.au-rc-tip b { font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
+.au-rc-tip.is-up b { color: var(--up); }
+.au-rc-tip.is-down b { color: var(--down); }
+.au-rc-tip span { color: var(--text-3); white-space: nowrap; }
+
+/* ---------- Protect ---------- */
+.au-coin-pick { gap: 8px; color: var(--text); }
+.au-coin-pick:hover { color: var(--hue, var(--accent)); }
+.au-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; }
+.au-hero .ui-stat-lg .ui-stat-value { font-size: clamp(40px, 3.2vw, 64px); }
+.au-coins .ui-row { min-height: 64px; }
+.au-cover { display: grid; gap: 6px; width: 120px; justify-items: end; }
+.au-cover .au-meter { height: 4px; }
+.au-cover > span { color: var(--text-3); font: 500 var(--fs-label)/1.2 var(--type-data); }
+.au-cover.is-on > span { color: var(--up); }
+
+/* ---------- Narrow ---------- */
+@media (max-width: 860px) {
+  .au-chart-well { padding-right: 96px; }
+  .au-rules-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-chart-mark.is-live i::after, .au-live.is-on > i::after { animation: none; display: none; }
+  .au-chart-level, .au-chart-mark, .au-chart-window, .au-chart-zone, .au-meter > i, .au-chip, .au-chip-caret { transition: none; }
+}
+
+/* The replay before its first run: one row (mark, line, action). */
+.ui-menu.au-chip-menu { min-width: 168px; }
+
+/* ---------- Moments: what's next, with a countdown ---------- */
+.au-next { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; }
+.au-next-text { display: grid; gap: 8px; min-width: 0; }
+:root .mk .au-next-name { margin: 0; color: var(--text); font: 600 clamp(28px, 2.3vw, 44px)/1.05 var(--type-display); letter-spacing: -.04em; text-wrap: balance; }
+:root .mk .au-next-when { margin: 0; color: var(--text-2); font-size: var(--fs-meta); }
+.au-sentence-gap { color: var(--text-3); }
+
+/* ---------- Lifeline: room before each trade would end ---------- */
+.au-calls .ui-row { min-height: 64px; }
+.au-room { display: block; width: clamp(80px, 8vw, 140px); margin-left: 18px; }
+.au-well-figures dd .au-live { font-size: 15px; }
+.au-cover .au-meter > em { display: none; }
+.au-cover .au-meter > i { background: var(--hue, var(--accent)); }
+.au-coins .ui-row-trailing { margin-left: 16px; }
+.au-chip-coin { display: inline-flex; align-items: center; gap: .3em; }
+.au-chip-coin img, .au-chip-coin svg { flex: none; }
+:root .mk .au-sentence-figure { color: var(--text); font-family: var(--type-data); font-weight: 500; letter-spacing: -.03em; }
+.au-readout {
+  display: flex; align-items: center; min-height: 48px; padding: 0 14px;
+  border-radius: var(--r-sm); background: color-mix(in srgb, var(--text) 3%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text); font-size: 16px; font-weight: 500;
+}
+.au-chip.is-static { cursor: default; padding-right: .46em; }
+.au-rc .au-rc-band { fill: color-mix(in srgb, var(--text) 6%, transparent); }
+.au-rc-fill { width: 100%; height: 100%; }
+:root .mk .au-sentence-word { color: var(--text); font-weight: 600; }
+.au-hero .ui-stat-value .ui-figure, .au-replay-stats .ui-stat-lg .ui-figure { font-family: var(--type-display); font-feature-settings: 'tnum'; letter-spacing: -.05em; }
+
+/* ==========================================================================
+   Identity (v3 round 2): every product wears its own hue; the page wears its place hue.
+   Automate = --hue-automate; per tab: Autopilot cold blue, Moments apricot, Protect aurora green, Alerts cyan,
+   Lifeline rose. The hue reaches the product's mark, its live dots, its chart line and windows, chips when open.
+   ========================================================================== */
+.am-page {
+  --p-autopilot: var(--hue-automate);
+  --p-moments: color-mix(in oklab, var(--warn) 72%, var(--hue-social));
+  --p-shield: color-mix(in oklab, var(--hue-positions) 70%, var(--hue-trade));
+  --p-alerts: var(--hue-trade);
+  --p-lifeline: var(--hue-social);
+}
+.am-page[data-product] .mk-shell-body { --hue-soft: color-mix(in srgb, var(--hue) 12%, transparent); --hue-glow: transparent; }
+.am-page[data-product='autopilot'] .mk-shell-body { --hue: var(--p-autopilot); }
+.am-page[data-product='moments'] .mk-shell-body { --hue: var(--p-moments); }
+.am-page[data-product='shield'] .mk-shell-body { --hue: var(--p-shield); }
+.am-page[data-product='alerts'] .mk-shell-body { --hue: var(--p-alerts); }
+.am-page[data-product='lifeline'] .mk-shell-body { --hue: var(--p-lifeline); }
+/* The place's tabs: each product's mark in its own hue; the chosen one's pill tinted with it. */
+.am-page .pl-tabs .ui-tab:nth-of-type(1) { --tab-hue: var(--p-autopilot); }
+.am-page .pl-tabs .ui-tab:nth-of-type(2) { --tab-hue: var(--p-moments); }
+.am-page .pl-tabs .ui-tab:nth-of-type(3) { --tab-hue: var(--p-shield); }
+.am-page .pl-tabs .ui-tab:nth-of-type(4) { --tab-hue: var(--p-alerts); }
+.am-page .pl-tabs .ui-tab:nth-of-type(5) { --tab-hue: var(--p-lifeline); }
+:is(.am-page, .ea-page) .pl-tabs .ui-tab .ui-icon { color: color-mix(in srgb, var(--tab-hue, var(--hue)) 70%, var(--text-3)); transition: color var(--t-fast); }
+:is(.am-page, .ea-page) .pl-tabs .ui-tab[data-state='active'] .ui-icon { color: var(--tab-hue, var(--hue)); }
+:root :is(.am-page, .ea-page) .pl-tabs .ui-tab[data-state='active'] .ui-tab-line {
+  background: color-mix(in srgb, var(--tab-hue, var(--hue)) 15%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), inset 0 0 0 1px color-mix(in srgb, var(--tab-hue, var(--hue)) 30%, transparent);
+}
+
+/* ---------- The product's head on its stage ---------- */
+.au-prod { position: relative; display: flex; align-items: center; gap: 16px; min-width: 0; padding-bottom: clamp(16px, 1.4vw, 22px); border-bottom: 1px solid var(--line); }
+.au-prod-text { display: grid; gap: 3px; min-width: 0; }
+:root .mk .au-prod-name { margin: 0; color: var(--text); font: 600 clamp(20px, 1.35vw, 26px)/1.15 var(--type-display); letter-spacing: -.03em; }
+:root .mk .au-prod-line { margin: 0; color: var(--text-2); font-size: var(--fs-meta); line-height: 1.4; }
+.au-prod-aside { display: flex; align-items: center; gap: 12px; margin-left: auto; flex: none; }
+
+/* ---------- Countdown tiles (Moments) ---------- */
+
+/* ---------- Signed out: a ghost of the screen behind one centred card ---------- */
+.au-ghost { position: relative; display: grid; place-items: center; min-height: 280px; padding: 18px 0; isolation: isolate; }
+.au-ghost-rows {
+  position: absolute; inset: 0; z-index: -1; display: grid; align-content: center; gap: 0; margin: 0; padding: 0; list-style: none;
+  opacity: .5; filter: blur(1.2px) saturate(.6);
+  -webkit-mask-image: linear-gradient(180deg, transparent, black 22%, black 72%, transparent);
+  mask-image: linear-gradient(180deg, transparent, black 22%, black 72%, transparent);
+  pointer-events: none; user-select: none;
+}
+.au-ghost-rows li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; min-height: 60px; border-top: 1px solid var(--line); }
+.au-ghost-rows li:last-child { border-bottom: 1px solid var(--line); }
+.au-ghost-lead { display: inline-grid; place-items: center; }
+.au-ghost-text { display: grid; gap: 2px; min-width: 0; }
+.au-ghost-text b { color: var(--text); font-weight: 600; font-size: var(--fs-ui); }
+.au-ghost-text small { color: var(--text-3); font-size: var(--fs-label); }
+.au-ghost-meter { display: block; width: 110px; height: 5px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; }
+.au-ghost-meter i { display: block; height: 100%; border-radius: inherit; background: var(--hue, var(--accent)); }
+.au-ghost-value { color: var(--text); font-size: var(--fs-ui); font-weight: 500; min-width: 72px; text-align: right; }
+.au-ghost-value.is-up { color: var(--up); }
+.au-ghost-value.is-down { color: var(--down); }
+.au-ghost-coin {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: color-mix(in srgb, var(--hue, var(--accent)) 18%, var(--bg-sunken)); color: var(--text); font: 600 13px/1 var(--type-display);
+}
+.au-ghost-card {
+  display: grid; justify-items: center; gap: 10px; width: min(380px, 100%); padding: 24px 26px 26px; text-align: center;
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--bg-raised) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: var(--glass-edge), var(--shadow-popover);
+}
+:root .mk .au-ghost-title { margin: 0; color: var(--text); font: 600 19px/1.25 var(--type-display); letter-spacing: -.025em; text-wrap: balance; }
+:root .mk .au-ghost-line { margin: 0 0 6px; color: var(--text-2); font-size: var(--fs-meta); line-height: 1.45; text-wrap: balance; }
+
+/* ---------- Avatars (Mirror leaders) ---------- */
+.au-rc .recharts-bar-rectangle .recharts-rectangle { stroke: none; }
+.au-sentence-wrap + .au-well { margin-top: 0; }
+
+/* ==========================================================================
+   Round 3: glass tiles (kit GlassIcon), the countdown capsule, empties, the picked vault.
+   ========================================================================== */
+.au-prod .ui-gicon { flex: none; }
+
+/* The countdown: one glass capsule; a ring that fills as the moment nears; rolling digits split by hairlines. */
+.au-count {
+  display: inline-flex; align-items: center; gap: 14px; padding: 10px 18px 10px 12px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bg-raised) 70%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), inset 0 0 0 1px color-mix(in srgb, var(--hue, var(--accent)) 24%, var(--line));
+}
+.au-count-ring { width: 44px; height: 44px; flex: none; }
+.au-count-track { fill: none; stroke: color-mix(in srgb, var(--text) 10%, transparent); stroke-width: 2.5; }
+.au-count-arc { fill: none; stroke: var(--hue, var(--accent)); stroke-width: 2.5; stroke-linecap: round; transition: stroke-dasharray var(--t-slow) var(--ease-out); }
+.au-count-body { display: grid; gap: 4px; }
+.au-count-label { color: var(--hue, var(--accent)); font: 500 var(--fs-label)/1.1 var(--type-ui); }
+.au-count-units { display: flex; align-items: flex-end; }
+.au-count-unit { display: inline-flex; align-items: baseline; gap: 4px; padding: 0 12px; }
+.au-count-unit:first-child { padding-left: 0; }
+.au-count-unit + .au-count-unit { box-shadow: inset 1px 0 0 var(--line-strong); }
+.au-count-unit .au-count-num { color: var(--text); font: 600 28px/1 var(--type-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.au-count-unit small { color: var(--text-3); font: 500 var(--fs-label)/1 var(--type-ui); }
+.au-count-unit.is-quiet .au-count-num { color: var(--text-2); }
+:root[data-theme='light'] .au-count { background: var(--bg-raised); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* Empty, in the product's own look: centred, compact. */
+.au-empty { display: grid; justify-items: center; gap: 12px; padding: clamp(24px, 2.4vw, 40px) 16px; text-align: center; }
+.au-empty.is-sm { gap: 10px; padding: 18px 12px; }
+:root .mk .au-empty-title { max-width: 42ch; margin: 0; color: var(--text-2); font-size: var(--fs-body); line-height: 1.5; text-wrap: balance; }
+.au-empty-action { margin-top: 2px; }
+/* The replay before its first run: one row (tile, line, action). */
+.au-card .au-empty.au-replay-empty { grid-template-columns: auto minmax(0, 1fr) auto; justify-items: start; align-items: center; gap: 16px; padding: 2px 0 0; text-align: left; }
+.au-replay-empty .au-empty-action { margin: 0; }
+@media (max-width: 1100px) { .au-card .au-empty.au-replay-empty { grid-template-columns: auto minmax(0, 1fr); } .au-replay-empty .au-empty-action { grid-column: 1 / -1; } }
+.mk .hv-chart-empty.au-empty { min-height: clamp(180px, 17vw, 260px); align-content: center; }
+
+/* Running rules arrive one after another. */
+@keyframes au-rise { from { opacity: 0; transform: translateY(6px); } }
+.au-rules-grid > .au-rule { animation: au-rise var(--t-slow) var(--ease-enter) both; }
+.au-rules-grid > .au-rule:nth-child(2) { animation-delay: 40ms; }
+.au-rules-grid > .au-rule:nth-child(3) { animation-delay: 80ms; }
+.au-rules-grid > .au-rule:nth-child(n + 4) { animation-delay: 120ms; }
+@media (prefers-reduced-motion: reduce) { .au-rules-grid > .au-rule { animation: none; } .au-count-arc { transition: none; } }
+
+/* perps-app.css draws every svg under .pz as an outline (fill: none; stroke: currentColor), which hollows the kit's
+   Phosphor glyphs. Inside Automate and Earn the glass tiles keep their solid glyphs. (Shared fix wanted: scope that rule.) */
+:is(.am-page, .ea-page) .ui-gicon svg { fill: currentColor; stroke: none; }
+
+/* ==========================================================================
+   Phones (≤ 640px): everything stacks or wraps; nothing runs off the screen.
+   ========================================================================== */
+@media (max-width: 640px) {
+  .au-prod { flex-wrap: wrap; gap: 12px 14px; }
+  .au-prod-text { flex: 1 1 180px; }
+  .au-prod-aside { flex-basis: 100%; margin-left: 0; }
+  .au-next { flex-direction: column; align-items: stretch; gap: 16px; }
+  .au-count { display: flex; width: 100%; gap: 10px; padding: 10px 12px; border-radius: 20px; }
+  .au-count-ring { width: 34px; height: 34px; }
+  .au-count-body { flex: 1; min-width: 0; }
+  .au-count-units { justify-content: space-between; }
+  .au-count-unit { flex: 1; padding: 0 6px; gap: 3px; }
+  .au-count-unit .au-count-num { font-size: 21px; }
+  .au-chart-well { padding: 30px 92px 16px 14px; }
+  .au-chart-level { right: calc(-92px + 10px); }
+  .au-chart-head { flex-wrap: wrap; }
+  .au-ghost { min-height: 300px; }
+  .au-ghost-rows li { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .au-ghost-meter { display: none; }
+  .au-ghost-card { padding: 20px 18px 22px; }
+  .au-replay-stats { gap: 18px 28px; }
+  .au-well-figures dd { font-size: 15px; }
+  .au-well { padding: 12px 12px; }
+  .au-well-figures > div { padding-left: 10px; }
+  .au-room { width: 64px; margin-left: 10px; }
+  .au-cover { width: 76px; }
+}
+
+/* ==========================================================================
+   Arctic Day, on its own terms: fills read clean on white (no muddy tints), the capsule is a crisp white chip.
+   ========================================================================== */
+:root[data-theme='light'] .au-chart-stop:first-child { stop-opacity: .08; }
+:root[data-theme='light'] .au-chart-window { background: color-mix(in srgb, var(--hue, var(--accent)) 4%, transparent); box-shadow: inset 1px 0 0 color-mix(in srgb, var(--hue, var(--accent)) 35%, transparent), inset -1px 0 0 color-mix(in srgb, var(--hue, var(--accent)) 35%, transparent); }
+:root[data-theme='light'] .au-chart-zone.is-accent { background: color-mix(in srgb, var(--hue, var(--accent)) 6%, transparent); }
+:root[data-theme='light'] .au-chart-zone:not(.is-accent, .is-warn) { background: color-mix(in srgb, var(--down) 6%, transparent); }
+:root[data-theme='light'] .au-chart-well { background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line); }
+:root[data-theme='light'] .au-count {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--hue, var(--accent)) 6%, var(--bg-raised)), var(--bg-raised) 60%);
+  box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(40 32 20 / 6%);
+}
+:root[data-theme='light'] .au-count-track { stroke: color-mix(in srgb, var(--text) 8%, transparent); }
+:root[data-theme='light'] .au-chip.is-up { background: color-mix(in srgb, var(--up) 8%, var(--bg-raised)); }
+:root[data-theme='light'] .au-chip.is-down { background: color-mix(in srgb, var(--down) 8%, var(--bg-raised)); }
+:root[data-theme='light'] .au-ghost-card { background: var(--bg-raised); box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -24px rgb(40 32 20 / 30%); }
+
+/* A quiet inline action inside a hint (Protect › Held elsewhere › Remove). */
+.au-link { padding: 0; border: 0; background: none; color: var(--accent); font-family: var(--type-ui); font-size: inherit; font-weight: 600; line-height: inherit; cursor: pointer; }
+.au-link:hover { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
+.au-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.au-elsewhere-hint { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }

@@ -1,0 +1,22 @@
+/* ---------- 2. The window without a sidebar (both sites: the nav is in the header now) ---------- */
+@media (min-width: 861px) {
+  :root[data-site][data-desk='deck'] { --spine-w: 0px; }
+  :root[data-site][data-desk='deck'] .site-header .header-inner { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0; }
+  :root[data-site][data-desk='deck'] .site-header .brand { padding-right: 34px; }
+  /* Not enough room for logo + nav + actions on one row (AppHeader useNavStack; portrait monitors, owner 1 Dec): the
+     nav gets its own row under them, lined up with the logo, split off by a hairline. --header-h grows with it. */
+  :root[data-site][data-desk='deck'][data-nav-stack] { --header-h: calc(68px + 46px + var(--ring-top, 20px)); }
+  :root[data-site][data-desk='deck'][data-nav-stack] .site-header .header-inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: 68px 46px;
+    grid-template-areas: 'brand . actions' 'nav nav nav';
+  }
+  :root[data-site][data-desk='deck'][data-nav-stack] .site-header .brand { grid-area: brand; }
+  :root[data-site][data-desk='deck'][data-nav-stack] .site-header .header-actions { grid-area: actions; }
+}
+
+/* ---------- 4. Narrow desktop columns (portrait monitors; owner, 1 Dec) ---------- */
+@media (min-width: 861px) and (max-width: 1040px) {
+  /* Footer: Products (two lists) gets its own row; Resources and Privacy share the next one. */
+  :root[data-desk='deck'] .site-footer-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

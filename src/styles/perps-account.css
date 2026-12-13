@@ -1,0 +1,289 @@
+/* ==========================================================================
+   The Account page, sign-up, the username field and backup, in the UI kit's v3 "Polar" look
+   (ui.css: Card, List/Row, Sheet, Button, Switch, Stat, PageHeader). This file only lays the pieces out and styles what
+   is particular to them. Desktop only (1280×800 → 2560×1440, portrait 1080×1920 / 1440×2560), both themes (tokens only).
+   Rules: one surface per section (a Card), rows split by hairlines inside it, no pills behind active items, one solid
+   accent button per card, numbers in the data face, motion off with prefers-reduced-motion.
+   ========================================================================== */
+
+/* ---------- Page: the identity card on top, the section track on the left, one column of cards ---------- */
+.acct {
+  box-sizing: border-box; width: 100%; max-width: 1080px; margin: 0 auto;
+  padding: clamp(24px, 2.4vw, 48px) 0 clamp(32px, 3vw, 56px);
+  color: var(--text); font-family: var(--type-ui);
+}
+.acct-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 1.4vw, 24px); align-items: start; }
+.acct-cards { display: grid; gap: clamp(16px, 1.3vw, 24px); min-width: 0; }
+.acct-card { scroll-margin-top: calc(var(--header-h, 72px) + 76px); }
+.acct-loading { display: grid; gap: 20px; }
+.acct.is-signed-out .ui-empty { padding-block: clamp(32px, 7vh, 80px); }
+.acct[data-hue] .ui-kicker.is-accent::before { background: var(--hue); box-shadow: none; }
+/* Signed out: the title centred, one card with the sign-in on top and the page's shape as ghosted rows under it. */
+.acct.is-signed-out .ui-pagehead { justify-content: center; text-align: center; }
+.acct.is-signed-out .ui-pagehead-text { justify-items: center; }
+.acct-title { display: inline-flex; align-items: center; gap: 14px; }
+.acct-gate {
+  position: relative; display: grid; gap: clamp(24px, 2.4vw, 40px); max-width: 980px; margin: 0 auto; padding: clamp(32px, 3.4vw, 56px) clamp(32px, 3.4vw, 56px) 8px; overflow: hidden;
+  border-radius: var(--r-xl); box-shadow: var(--card-edge), var(--card-lift);
+  background: var(--card-fill);
+}
+.acct-gate-top { display: grid; justify-items: center; gap: 16px; text-align: center; }
+:root:root .acct-gate-title { margin: 0; color: var(--text); font: 600 clamp(24px, 1.8vw, 32px)/1.15 var(--type-display); letter-spacing: -.035em; }
+.acct-gate-preview {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; user-select: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 105%); mask-image: linear-gradient(180deg, #000 30%, transparent 105%);
+}
+.acct-ghost { display: grid; gap: 4px; padding: 14px 14px 10px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--text) 2.5%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.acct-ghost-title { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--text-2); font: 600 var(--fs-meta)/1.2 var(--type-ui); }
+.acct-ghost-row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--line); }
+.acct-ghost-text { display: grid; flex: 1; gap: 6px; min-width: 0; }
+.acct-ghost-text b { color: var(--text-2); font: 500 var(--fs-meta)/1.1 var(--type-ui); }
+.acct-ghost-text i, .acct-ghost-pill { display: block; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.acct-ghost-pill { width: 34px; height: 18px; flex: none; }
+.acct-ghost-value { color: var(--text-3); font: 600 var(--fs-meta)/1 var(--type-data); letter-spacing: .1em; }
+@media (max-width: 900px) { .acct-gate-preview { grid-template-columns: minmax(0, 1fr); } }
+.acct-hero.is-loading { grid-template-columns: auto minmax(0, 1fr); }
+.acct-loading-lines { display: grid; gap: 12px; }
+
+/* Identity: avatar, @name, how you sign in and two chips; the balance (rolling) and two quiet actions on the right. */
+.acct-hero {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(18px, 1.8vw, 32px);
+  margin-bottom: clamp(24px, 2vw, 40px); padding: clamp(24px, 2vw, 36px) clamp(24px, 2.2vw, 40px); overflow: hidden;
+  border-radius: var(--r-card); background: var(--card-fill); box-shadow: var(--card-edge), var(--card-lift);
+}
+.acct-hero-face { position: relative; display: inline-flex; border-radius: 50%; box-shadow: 0 0 0 4px var(--bg-raised), 0 0 0 5px var(--line-strong), 0 18px 40px -18px rgb(0 0 0 / 60%); }
+.acct-hero-text { position: relative; display: grid; justify-items: start; gap: 8px; min-width: 0; }
+:root:root .acct-hero-name {
+  max-width: 100%; margin: 0; overflow: hidden; color: var(--text);
+  font: 600 clamp(32px, 2.4vw, 48px)/1.02 var(--type-display); letter-spacing: -.045em; text-overflow: ellipsis; white-space: nowrap;
+}
+.acct-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 4px; }
+.acct-hero-sign { margin-right: 4px; color: var(--text-2); font-size: var(--fs-ui); }
+.acct-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px 0 9px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-2); font: 500 var(--fs-label)/1 var(--type-ui); white-space: nowrap;
+}
+.acct-chip.is-on { color: var(--up); background: var(--up-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--up) 22%, transparent); }
+.acct-chip.is-warn { color: var(--warn); background: var(--warn-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 24%, transparent); }
+.acct-hero-side { position: relative; display: grid; justify-items: end; gap: 6px; text-align: right; }
+.acct-hero-label { color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.acct-hero-balance { color: var(--text); font: 600 clamp(30px, 2.2vw, 42px)/1 var(--type-display); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+/* Big balances read as display type (tabular), as the kit's Stat does. */
+.acct :is(.acct-hero-balance, .acct-money-head .ui-stat-value) .num { font-family: var(--type-display); letter-spacing: -.045em; }
+.acct-hero-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+/* Sections: the kit's Tabs (pill track + Liquid Glass lens), sticky under the header, centred over the cards. */
+.acct-nav { position: sticky; top: calc(var(--header-h, 72px) + 12px); z-index: 6; justify-self: center; max-width: 100%; }
+.acct-nav .ui-tabs-list { box-shadow: var(--card-edge), var(--shadow-popover); }
+@media (max-width: 760px) { .acct-nav .ui-tabs-list { flex-wrap: wrap; justify-content: center; } }
+
+/* ---------- Inside a card ---------- */
+.acct-card-title { display: inline-flex; align-items: center; gap: 12px; }
+.acct-card .ui-card-head { margin-bottom: 6px; }
+.acct-card .ui-card-titles { gap: 4px; }
+.acct-note { margin: 0 0 4px; color: var(--text-3); font-size: var(--fs-meta); line-height: 1.45; }
+.acct-muted { display: flex; align-items: center; gap: 8px; margin: 8px 0; color: var(--text-3); font-size: var(--fs-meta); }
+.acct-error { color: var(--down); }
+.acct-here { color: var(--accent); font-weight: 500; }
+.acct-link { color: var(--accent); text-decoration: none; }
+.acct-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.acct-actions { display: inline-flex; align-items: center; gap: 14px; }
+/* Every row's leading piece takes the same 36px (glass tiles, avatars, Space marks), so labels line up across the cards. */
+.acct-card .ui-row > .ui-row-icon { margin-inline: 10px; }
+.acct-card .ui-row > .acct-row-tile { margin-inline: 4px; }
+.acct-card .ui-row-trailing { gap: 10px; }
+.acct-card .ui-row-trailing .ui-button-quiet { min-width: 0; }
+.acct-address { color: var(--text); font: 500 var(--fs-ui)/1.3 var(--type-data); font-variant-numeric: tabular-nums slashed-zero; }
+
+/* A sub-heading inside a card (Withdrawal addresses, Devices, Recent activity): a quiet title on a hairline. */
+.acct-subhead {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px;
+  margin: clamp(18px, 1.4vw, 24px) 0 2px; padding-top: clamp(16px, 1.2vw, 20px); border-top: 1px solid var(--line);
+}
+.acct-subhead .ui-kicker { margin: 0; color: var(--text); font: 600 var(--fs-ui)/1.3 var(--type-ui); letter-spacing: -.01em; }
+
+/* On / Off: an icon and a word, never colour alone. */
+.acct-state { display: inline-flex; align-items: center; gap: 6px; font: 500 var(--fs-meta)/1.3 var(--type-ui); white-space: nowrap; }
+.acct-state.is-on { color: var(--up); }
+.acct-state.is-warn { color: var(--warn); }
+.acct-state.is-muted { color: var(--text-3); }
+
+/* Recent activity: warnings in --warn, alerts in --down (icon + text). */
+.acct-events .ui-row { min-height: 48px; padding-block: 10px; }
+.acct-events .ui-row-main { color: var(--text-3); font-size: var(--fs-label); }
+.acct-events .ui-row.is-warn .ui-row-icon { color: var(--warn); }
+.acct-events .ui-row.is-alert :is(.ui-row-icon, .ui-row-label) { color: var(--down); }
+
+/* Username editing: the field and its two actions on one row. */
+.acct-edit { align-items: flex-end; gap: 24px; padding: 14px 0 10px; }
+.acct-edit .pacct-name { flex: 1; max-width: 420px; }
+.acct-edit-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; padding-bottom: 30px; }
+
+/* Avatar picker: a grid of rings under the Avatar row; the chosen one with an accent ring. */
+.acct-avatar-blank { width: 36px; height: 36px; }
+.acct-avatars { padding: 4px 0 16px; }
+.acct-avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; width: 100%; }
+:root .acct-avatar-grid button {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0;
+  border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer;
+  transition: box-shadow var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+:root .acct-avatar-grid button:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+:root .acct-avatar-grid button.is-on { box-shadow: inset 0 0 0 1.5px var(--accent); }
+:root .acct-avatar-grid button:active { transform: scale(.96); }
+
+/* Money: the balance and its three actions, then the breakdown and the address rows. */
+.acct-money-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 6px 0 20px; }
+.acct-money-head .ui-stat-value { font-size: clamp(40px, 3vw, 60px); }
+.acct-money-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.acct-card .ui-list + .ui-list { margin-top: 0; }
+
+/* Footer line of a card: a label and its figure. */
+.acct-total { color: var(--text-3); font-size: var(--fs-meta); }
+.acct-total b { margin-left: 8px; color: var(--text); font: 600 var(--fs-ui)/1.3 var(--type-data); }
+
+/* Danger zone: the same card with a --down hairline; its actions in --down text. */
+.acct-card.is-danger { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--down) 28%, var(--line)), inset 0 1px 0 rgb(255 255 255 / 4%), var(--card-lift); }
+.acct-card.is-danger .ui-card-title { color: var(--down); }
+.acct-confirm { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+@media (max-width: 860px) {
+  .acct-hero { grid-template-columns: auto minmax(0, 1fr); }
+  .acct-hero-side { grid-column: 1 / -1; justify-items: start; text-align: left; }
+}
+
+/* ---------- Windows: sign-up and backup (the kit's Sheet) ---------- */
+.pacct-form { display: block; margin: 0; }
+.pacct-checks { display: grid; gap: 14px; margin-top: 22px; }
+.pacct-checks a { color: var(--accent); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.pacct-checks a:hover { text-decoration-color: currentColor; }
+.pacct-foot-stack { display: grid; flex: 1; justify-items: center; gap: 10px; }
+.pacct-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 0; color: var(--text-3); font: 500 var(--fs-label)/1.4 var(--type-ui); text-align: center; }
+.pacct-foot-stack .pacct-foot { margin: 0; }
+.pacct-foot.is-error { color: var(--down); }
+.ui-button.pacct-notnow { color: var(--text-3); }
+.ui-button.pacct-notnow:not(:disabled):hover { color: var(--text); }
+
+/* Backup: three warning lines in a warm well (icon tiles, hairlines between), then "I understand". */
+.pacct-warn-lines {
+  display: grid; margin: 0; padding: 4px 16px; list-style: none;
+  border-radius: var(--r-md); background: color-mix(in srgb, var(--warn) 6%, var(--bg-sunken)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 18%, transparent);
+}
+.pacct-warn-lines li { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; color: var(--text); font: 400 var(--fs-ui)/1.45 var(--type-ui); }
+.pacct-warn-lines li + li { border-top: 1px solid color-mix(in srgb, var(--warn) 14%, var(--line)); }
+.pacct-warn-lines li:first-child span { font-weight: 600; }
+.pacct-warn-lines .ui-icon { margin-top: 2px; }
+.pacct-understood { margin-top: 18px; color: var(--text); font-weight: 500; }
+
+/* ---------- Username field: "@" and the name in the kit's well, one status line under it ---------- */
+.pacct-name { display: grid; gap: 8px; min-width: 0; }
+.pacct-name-label { color: var(--text-2); font: 500 var(--fs-label)/1.4 var(--type-ui); }
+.pacct-name-field { position: relative; display: block; }
+.pacct-name-at { position: absolute; top: 50%; left: 16px; z-index: 1; transform: translateY(-52%); color: var(--text-3); font: 500 17px var(--type-data); pointer-events: none; }
+:root:root:root .pacct-name-field input {
+  box-sizing: border-box; display: block; width: 100%; min-height: 50px; margin: 0; padding: 0 16px 0 34px;
+  border: 0; border-radius: var(--r-sm); outline: 0; background: var(--bg-sunken) !important;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text); font: 500 17px var(--type-data); letter-spacing: -.01em; font-variant-numeric: tabular-nums slashed-zero;
+  transition: box-shadow var(--t-fast) var(--ease-out);
+}
+:root:root:root .pacct-name-field input:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 24%, transparent); }
+:root:root:root .pacct-name-field input:focus { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
+:root:root:root .pacct-name.is-bad .pacct-name-field input { box-shadow: inset 0 0 0 1px var(--down), 0 0 0 4px var(--down-soft); }
+:root:root:root .pacct-name-field input:disabled { color: var(--text-2); }
+.pacct-name-status { display: flex; align-items: center; gap: 6px; min-height: 18px; margin: 2px 0 0; color: var(--text-3); font: 500 var(--fs-label)/1.4 var(--type-ui); }
+.pacct-name-status.is-available { color: var(--up); }
+.pacct-name-status.is-taken { color: var(--down); }
+.pacct-name-status.is-invalid { color: var(--warn); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root .acct-avatar-grid button { transition: none; }
+}
+
+/* ---------- QA: the Space in use is picked as a whole row (its actions too) ---------- */
+.space-row-picked.ui-picked { background: none !important; box-shadow: none !important; }
+.space-row-picked.ui-picked::before { display: none; }
+.acct-card .ui-row-item:has(> .space-row-picked) {
+  position: relative; margin-inline: -12px; padding-inline: 0 8px; border-radius: 16px;
+  background: color-mix(in srgb, var(--hue, var(--accent)) 8%, color-mix(in srgb, var(--text) 3%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue, var(--accent)) 18%, transparent);
+}
+.acct-card .ui-row-item:has(> .space-row-picked)::before {
+  content: ''; position: absolute; top: 22%; bottom: 22%; left: 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent-fill);
+}
+.acct-card .ui-row-item:has(> .space-row-picked) > .space-row-picked { margin-inline: 0; padding-inline: 12px; width: auto; }
+.acct-card .ui-row-item:has(> .space-row-picked) + .ui-row-item { border-top-color: transparent; }
+:root[data-theme='light'] .acct-card .ui-row-item:has(> .space-row-picked) { background: color-mix(in srgb, var(--accent) 6%, var(--bg-raised)); }
+
+/* ---------- QA: phones (390): the tabs wrap (not sticky); a row's buttons go under its text ---------- */
+@media (max-width: 640px) {
+  /* The tabs are the only way between sections now: kept on phones, wrapping onto lines. */
+  .acct-nav { position: static; }
+  .acct-card .ui-row-item:has(> .ui-row-trailing .ui-button, > .ui-row-trailing a) { flex-wrap: wrap; row-gap: 0; }
+  /* The indent comes out of the basis, so the buttons stay inside the card (mobile review, 7 Dec 2026). */
+  .acct-card .ui-row-item > .ui-row-trailing:has(.ui-button, a) { flex-basis: calc(100% - 50px); justify-content: flex-start; margin: -8px 0 12px 50px; }
+  .acct-card .ui-row-item:has(> .space-row-picked) > .ui-row-trailing { flex-basis: calc(100% - 62px); margin-left: 62px; }
+  /* The section tabs wrap as pills in two centred rows, not the kit's one-column grid (the nav shrink-wraps). */
+  .acct-nav .ui-tabs-list.has-line { display: flex; flex-wrap: wrap; justify-content: center; width: auto; }
+  .acct-hero { padding: 22px 20px; }
+  .acct-money-head { gap: 16px; }
+  .acct-money-actions { width: 100%; }
+  .acct-money-actions .ui-button { flex: 1 1 auto; }
+}
+
+/* ---------- Remove a Space (RemoveSpace.tsx): the Space, what removing does, two steps, one red button ---------- */
+.rm-space { display: grid; gap: 14px; }
+.rm-space-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--bg-sunken) 60%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+}
+.rm-space-id, .rm-space-held { display: grid; gap: 2px; min-width: 0; }
+.rm-space-id b { overflow: hidden; color: var(--text); font: 600 var(--fs-ui)/1.2 var(--type-ui); text-overflow: ellipsis; white-space: nowrap; }
+.rm-space-id small, .rm-space-held small { color: var(--text-3); font-size: var(--fs-label); }
+.rm-space-held { justify-items: end; }
+.rm-space-held b { color: var(--text); font: 600 var(--fs-lead, 17px)/1.2 var(--type-data); }
+.rm-space-warn {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--warn) 11%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 26%, transparent);
+  color: var(--text); font-size: var(--fs-meta); line-height: 1.45;
+}
+.rm-space-warn .ui-icon { margin-top: 2px; color: var(--warn); }
+:root[data-theme='light'] .rm-space-warn .ui-icon { color: color-mix(in srgb, var(--warn) 70%, var(--text)); }
+.rm-space-facts { display: grid; gap: 8px; margin: 2px 0 0; padding: 0; list-style: none; }
+.rm-space-facts li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; color: var(--text-2); font-size: var(--fs-meta); line-height: 1.4; }
+.rm-space-facts .ui-icon { margin-top: 1px; color: var(--text-3); }
+.rm-space-steps { display: grid; gap: 0; margin: 4px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.rm-space-steps > li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); transition: opacity var(--t-fast); }
+.rm-space-steps > li.is-later { opacity: .5; }
+.rm-space-n {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text-2); font: 600 13px/1 var(--type-data);
+}
+.rm-space-steps > li.is-now .rm-space-n { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); }
+.rm-space-steps > li.is-done .rm-space-n { box-shadow: none; background: color-mix(in srgb, var(--up) 16%, transparent); color: var(--up); }
+.rm-space-step { display: grid; gap: 6px; min-width: 0; }
+.rm-space-step b { color: var(--text); font: 600 var(--fs-ui)/1.3 var(--type-ui); }
+.rm-space-step b q { quotes: '“' '”'; }
+.rm-space-step > span:not(.space-form) { color: var(--text-3); font-size: var(--fs-label); line-height: 1.45; }
+.rm-space-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.rm-space-check { display: flex; align-items: center; gap: 10px; margin-top: 4px; color: var(--text); font-size: var(--fs-meta); cursor: pointer; }
+.rm-space-check.is-off { color: var(--text-3); cursor: not-allowed; }
+.rm-space-step > .rm-space-name { display: flex; justify-self: stretch; width: 100%; margin-top: 4px; }
+:root:root:root .rm-space-name input { width: 100%; }
+/* The one red button: solid when it's allowed, a quiet outline until then. */
+.rm-space-foot { display: grid; gap: 10px; width: 100%; }
+.rm-space-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; padding: 0 20px;
+  border: 0; border-radius: var(--r-pill); background: var(--down); color: #1b0a0e; font: 600 var(--fs-ui)/1 var(--type-ui); cursor: pointer;
+  transition: background-color var(--t-fast), opacity var(--t-fast), transform var(--t-press);
+}
+/* Night: dark ink on the bright red (as Up / Down buttons). Day: the deeper red takes white. */
+:root[data-theme='light'] .rm-space-go:not(:disabled) { color: #fff; }
+.rm-space-go:not(:disabled):hover { background: color-mix(in srgb, var(--down) 88%, #000); }
+.rm-space-go:not(:disabled):active { transform: scale(.985); }
+.rm-space-go:disabled { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text-3); cursor: not-allowed; }
+.rm-space-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rm-space-fine, .rm-space-error { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--text-3); font-size: var(--fs-label); text-align: center; }
+.rm-space-error { color: var(--down); }
+@media (prefers-reduced-motion: reduce) { .rm-space-go, .rm-space-steps > li { transition: none; } }

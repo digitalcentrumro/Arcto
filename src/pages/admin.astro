@@ -1,0 +1,35 @@
+---
+import AppShell from '../components/AppShell';
+import AppLayout from '../layouts/AppLayout.astro';
+import { Logo, LogoMark } from '../components/brand/ArctoLogo';
+import { BRAND } from '../lib/brand';
+import { arctoOrigins, arctoPageSite, isLocalHostname, siteUrlFor } from '../lib/site';
+import { requireAdmin } from '../server/admin';
+
+export const prerender = false;
+
+/**
+ * Admin (docs/ASSISTANT-PLAN.md, Phase 3). Only the admin (server/admin.ts: ADMIN_PRIVY_DID + ADMIN_EMAIL + two-factor)
+ * ever gets this page. Anyone else is sent home on the site they asked on: the website's home on arcto.markets, the app's
+ * Markets on app.arcto.markets. The check runs here, on the server, before anything renders; the page and its API never
+ * say that the area exists. Not in any nav, sitemap or link map; never indexed or cached.
+ */
+const site = arctoPageSite(Astro.url, Astro.request);
+const origins = arctoOrigins(Astro.url);
+const local = isLocalHostname(Astro.url.hostname);
+const home = local ? siteUrlFor(site, '/', origins, true) : '/';
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+if (site !== 'app') return Astro.redirect(home, 302);
+const found = await requireAdmin(Astro.request, Astro.url).catch(() => null);
+if (!found || 'response' in found) return Astro.redirect(home, 302);
+---
+
+<AppLayout title="Admin" description={`${BRAND.name} admin.`} canonicalPath="/admin">
+  <AppShell client:only="react">
+    <div slot="fallback" class="boot-shell" aria-busy="true">
+      <div class="boot-shell-bar"><a class="brand arcto-home" href="/" aria-label={`${BRAND.fullName} home`}><Logo product={BRAND.product} decorative /></a></div>
+      <div class="boot-shell-main"><div class="page-lazy-fallback" role="status" aria-label={`Loading ${BRAND.name}`}><LogoMark size={40} className="arcto-lazy-mark" /></div></div>
+    </div>
+  </AppShell>
+</AppLayout>

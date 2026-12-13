@@ -1,0 +1,1352 @@
+{
+ "source": "https://api.relay.link/chains",
+ "chains": [
+  {
+   "id": 1,
+   "name": "ethereum",
+   "displayName": "Ethereum",
+   "vmType": "evm",
+   "rpc": "https://ethereum.publicnode.com",
+   "explorer": "https://etherscan.io",
+   "explorerName": "Etherscan",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/6319/large/usdc.png?1696506694"
+   },
+   "eth": null,
+   "dexScreenerSlug": "ethereum"
+  },
+  {
+   "id": 10,
+   "name": "optimism",
+   "displayName": "Optimism",
+   "vmType": "evm",
+   "rpc": "https://optimism.publicnode.com",
+   "explorer": "https://optimistic.etherscan.io",
+   "explorerName": "Optimism Etherscan",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "optimism"
+  },
+  {
+   "id": 25,
+   "name": "cronos",
+   "displayName": "Cronos",
+   "vmType": "evm",
+   "rpc": "https://cronos.drpc.org",
+   "explorer": "https://cronoscan.com",
+   "explorerName": "Cronos Explorer",
+   "currency": {
+    "symbol": "CRO",
+    "name": "Cronos",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x3d7f2c478aafdb65542bcb44bceec05849999d2d",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/6319/large/usdc.png?1696506694"
+   },
+   "eth": null,
+   "dexScreenerSlug": "cronos"
+  },
+  {
+   "id": 56,
+   "name": "bsc",
+   "displayName": "BNB",
+   "vmType": "evm",
+   "rpc": "https://bsc-rpc.publicnode.com",
+   "explorer": "https://bscscan.com",
+   "explorerName": "BscScan",
+   "currency": {
+    "symbol": "BNB",
+    "name": "Binance Coin",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+    "symbol": "USDC",
+    "name": "USDCoin",
+    "decimals": 18,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "bsc"
+  },
+  {
+   "id": 100,
+   "name": "gnosis",
+   "displayName": "Gnosis",
+   "vmType": "evm",
+   "rpc": "https://rpc.gnosischain.com/",
+   "explorer": "https://gnosisscan.io",
+   "explorerName": "GnosisScan",
+   "currency": {
+    "symbol": "xDAI",
+    "name": "xDai",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": {
+    "address": "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
+    "symbol": "WETH",
+    "name": "Wrapped Ether on xDai",
+    "decimals": 18,
+    "logo": "https://coin-images.coingecko.com/coins/images/39731/large/weth.png?1723759168"
+   },
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 130,
+   "name": "unichain",
+   "displayName": "Unichain",
+   "vmType": "evm",
+   "rpc": "https://mainnet.unichain.org",
+   "explorer": "https://uniscan.xyz",
+   "explorerName": "Unichain Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x078d782b760474a361dda0af3839290b0ef57ad6",
+    "symbol": "USDC",
+    "name": "USDCoin",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "unichain"
+  },
+  {
+   "id": 137,
+   "name": "polygon",
+   "displayName": "Polygon",
+   "vmType": "evm",
+   "rpc": "https://polygon-bor-rpc.publicnode.com",
+   "explorer": "https://polygonscan.com",
+   "explorerName": "PolygonScan",
+   "currency": {
+    "symbol": "POL",
+    "name": "POL",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "polygon"
+  },
+  {
+   "id": 143,
+   "name": "monad",
+   "displayName": "Monad",
+   "vmType": "evm",
+   "rpc": "https://rpc3.monad.xyz",
+   "explorer": "https://monadvision.com",
+   "explorerName": "Monad Explorer",
+   "currency": {
+    "symbol": "MON",
+    "name": "Monad",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x754704bc059f8c67012fed69bc8a327a5aafb603",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/6319/large/usdc.png?1696506694"
+   },
+   "eth": null,
+   "dexScreenerSlug": "monad"
+  },
+  {
+   "id": 146,
+   "name": "sonic",
+   "displayName": "Sonic",
+   "vmType": "evm",
+   "rpc": "https://rpc.soniclabs.com",
+   "explorer": "https://sonicscan.org",
+   "explorerName": "Sonic Scan",
+   "currency": {
+    "symbol": "S",
+    "name": "S",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x29219dd400f2bf60e5a23d13be72b486d4038894",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "sonic"
+  },
+  {
+   "id": 169,
+   "name": "manta-pacific",
+   "displayName": "Manta Pacific",
+   "vmType": "evm",
+   "rpc": "https://pacific-rpc.manta.network/http",
+   "explorer": "https://pacific-explorer.manta.network",
+   "explorerName": "Manta Pacific explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xb73603c5d87fa094b7314c74ace2e64d165016fb",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/32215/large/usdc.png?1696832099"
+   },
+   "eth": null,
+   "dexScreenerSlug": "manta"
+  },
+  {
+   "id": 196,
+   "name": "xlayer",
+   "displayName": "X Layer",
+   "vmType": "evm",
+   "rpc": "https://rpc.xlayer.tech",
+   "explorer": "https://xlayerscan.com",
+   "explorerName": "OKLink",
+   "currency": {
+    "symbol": "OKB",
+    "name": "OKB",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://assets.relay.link/icons/currencies/usdc.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 288,
+   "name": "boba",
+   "displayName": "Boba Network",
+   "vmType": "evm",
+   "rpc": "https://mainnet.boba.network",
+   "explorer": "https://bobascan.com",
+   "explorerName": "Boba Ecosystem Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x66a2a913e447d6b4bf33efbec43aaef87890fbbc",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/35218/large/USDC_Icon.png?1707908537"
+   },
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 324,
+   "name": "zksync",
+   "displayName": "zkSync Era",
+   "vmType": "evm",
+   "rpc": "https://mainnet.era.zksync.io",
+   "explorer": "https://explorer.zksync.io",
+   "explorerName": "zkSync Era Block Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xf9cda624fbc7e059355ce98a31693d299facd963",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x1d17cbcf0d6d143135ae902365d2e5e2a16538d4",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://static.optimism.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "zksync"
+  },
+  {
+   "id": 360,
+   "name": "shape",
+   "displayName": "Shape",
+   "vmType": "evm",
+   "rpc": "https://mainnet.shape.network",
+   "explorer": "https://shapescan.xyz",
+   "explorerName": "Shape Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 480,
+   "name": "world-chain",
+   "displayName": "World Chain",
+   "vmType": "evm",
+   "rpc": "https://worldchain-mainnet.gateway.tenderly.co",
+   "explorer": "https://worldscan.org",
+   "explorerName": "World Chain Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": null,
+   "depositAddress": true,
+   "stable": {
+    "address": "0x79a02482a880bce3f13e09da970dc34db4cd24d1",
+    "symbol": "USDC",
+    "name": "USDC",
+    "decimals": 6,
+    "logo": "https://assets.relay.link/icons/currencies/usdc.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "worldchain"
+  },
+  {
+   "id": 747,
+   "name": "flow-evm",
+   "displayName": "Flow EVM",
+   "vmType": "evm",
+   "rpc": "https://mainnet.evm.nodes.onflow.org",
+   "explorer": "https://evm.flowscan.io",
+   "explorerName": "EVM on Flow Explorer",
+   "currency": {
+    "symbol": "FLOW",
+    "name": "FLOW Token",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xf1815bd50389c46847f0bda824ec8da914045d14",
+    "symbol": "USDC",
+    "name": "Bridged USDC (Stargate)",
+    "decimals": 6,
+    "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/18852.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "flowevm"
+  },
+  {
+   "id": 988,
+   "name": "stable",
+   "displayName": "Stable",
+   "vmType": "evm",
+   "rpc": "https://rpc.stable.xyz",
+   "explorer": "https://stablescan.xyz",
+   "explorerName": "Stable Explorer",
+   "currency": {
+    "symbol": "gUSDT",
+    "name": "gUSDT",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x779ded0c9e1022225f8e0630b35a9b54be713736",
+    "symbol": "USDT0",
+    "name": "USDT0",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/39963/large/usdt.png?1724952731"
+   },
+   "eth": null,
+   "dexScreenerSlug": "stable"
+  },
+  {
+   "id": 999,
+   "name": "hyperevm",
+   "displayName": "HyperEVM",
+   "vmType": "evm",
+   "rpc": "https://rpc.hyperliquid.xyz/evm",
+   "explorer": "https://hyperevmscan.io",
+   "explorerName": "HyperEVM Explorer",
+   "currency": {
+    "symbol": "HYPE",
+    "name": "HYPE",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+    "symbol": "USDC",
+    "name": "USDC",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/6319/large/usdc.png?1696506694"
+   },
+   "eth": null,
+   "dexScreenerSlug": "hyperevm"
+  },
+  {
+   "id": 1088,
+   "name": "metis",
+   "displayName": "Metis",
+   "vmType": "evm",
+   "rpc": "https://metis-rpc.publicnode.com",
+   "explorer": "https://explorer.metis.io",
+   "explorerName": "Metis Explorer",
+   "currency": {
+    "symbol": "METIS",
+    "name": "METIS",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xea32a96608495e54156ae48931a7c20f0dcc1a21",
+    "symbol": "m.USDC",
+    "name": "USDC Token",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/35218/large/USDC_Icon.png?1707908537"
+   },
+   "eth": null,
+   "dexScreenerSlug": "metis"
+  },
+  {
+   "id": 1337,
+   "name": "hyperliquid",
+   "displayName": "Hyperliquid",
+   "vmType": "hypevm",
+   "rpc": "https://api.hyperliquid.xyz",
+   "explorer": "https://app.hyperliquid.xyz/explorer",
+   "explorerName": "Hyperliquid Explorer",
+   "currency": {
+    "symbol": "USDC",
+    "name": "USDC (Perps)",
+    "decimals": 8
+   },
+   "multicall3": null,
+   "depositAddress": true,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 1868,
+   "name": "soneium",
+   "displayName": "Soneium",
+   "vmType": "evm",
+   "rpc": "https://rpc.soneium.org/",
+   "explorer": "https://soneium.blockscout.com",
+   "explorerName": "Soneium Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369",
+    "symbol": "USDC.e",
+    "name": "Bridged USDC (Soneium)",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "soneium"
+  },
+  {
+   "id": 2020,
+   "name": "ronin",
+   "displayName": "Ronin",
+   "vmType": "evm",
+   "rpc": "https://api.roninchain.com/rpc",
+   "explorer": "https://explorer.roninchain.com",
+   "explorerName": "Ronin Explorer",
+   "currency": {
+    "symbol": "RON",
+    "name": "RON",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x0b7007c13325c48911f73a2dad5fa5dcbf808adc",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 2741,
+   "name": "abstract",
+   "displayName": "Abstract",
+   "vmType": "evm",
+   "rpc": "https://api.mainnet.abs.xyz",
+   "explorer": "https://abscan.org",
+   "explorerName": "Abstract Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xf9cda624fbc7e059355ce98a31693d299facd963",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x84a71ccd554cc1b02749b35d22f684cc8ec987e1",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "abstract"
+  },
+  {
+   "id": 2818,
+   "name": "morph",
+   "displayName": "Morph",
+   "vmType": "evm",
+   "rpc": "https://rpc-quicknode.morphl2.io",
+   "explorer": "https://explorer.morphl2.io",
+   "explorerName": "Morph Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 4217,
+   "name": "tempo",
+   "displayName": "Tempo",
+   "vmType": "evm",
+   "rpc": "https://rpc.mainnet.tempo.xyz",
+   "explorer": "https://explore.tempo.xyz",
+   "explorerName": "Tempo Explorer",
+   "currency": {
+    "symbol": "USD",
+    "name": "USD",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x20c000000000000000000000b9537d11c60e8b50",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://assets.relay.link/icons/currencies/usdc.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 4326,
+   "name": "megaeth",
+   "displayName": "MegaETH",
+   "vmType": "evm",
+   "rpc": "https://mainnet.megaeth.com/rpc",
+   "explorer": "https://megaeth.blockscout.com",
+   "explorerName": "MegaETH Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+    "symbol": "USDT",
+    "name": "USDT",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/39963/large/usdt.png?1724952731"
+   },
+   "eth": null,
+   "dexScreenerSlug": "megaeth"
+  },
+  {
+   "id": 4663,
+   "name": "robinhood",
+   "displayName": "Robinhood Chain",
+   "vmType": "evm",
+   "rpc": "https://rpc.mainnet.chain.robinhood.com",
+   "explorer": "https://robin.etherscan.io",
+   "explorerName": "Robinhood Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+    "symbol": "USDG",
+    "name": "Global Dollar",
+    "decimals": 6,
+    "logo": "https://assets.coingecko.com/coins/images/51281/standard/GDN_USDG_Token_200x200.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "robinhood"
+  },
+  {
+   "id": 5000,
+   "name": "mantle",
+   "displayName": "Mantle",
+   "vmType": "evm",
+   "rpc": "https://rpc.mantle.xyz",
+   "explorer": "https://mantlescan.xyz",
+   "explorerName": "Mantle Scan",
+   "currency": {
+    "symbol": "MNT",
+    "name": "MNT",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "mantle"
+  },
+  {
+   "id": 5031,
+   "name": "somnia",
+   "displayName": "Somnia",
+   "vmType": "evm",
+   "rpc": "https://api.infra.mainnet.somnia.network",
+   "explorer": "https://explorer.somnia.network",
+   "explorerName": "Somnia Explorer",
+   "currency": {
+    "symbol": "SOMI",
+    "name": "Somnia",
+    "decimals": 18
+   },
+   "multicall3": null,
+   "depositAddress": true,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 5042,
+   "name": "arc",
+   "displayName": "Arc",
+   "vmType": "evm",
+   "rpc": "https://rpc.mainnet.arc.io",
+   "explorer": "https://explorer.arc.io",
+   "explorerName": "Arc Explorer",
+   "currency": {
+    "symbol": "USDC",
+    "name": "USD Coin (Gas Currency)",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x3600000000000000000000000000000000000000",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://assets.relay.link/icons/currencies/usdc.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "arc"
+  },
+  {
+   "id": 8453,
+   "name": "base",
+   "displayName": "Base",
+   "vmType": "evm",
+   "rpc": "https://base.drpc.org",
+   "explorer": "https://basescan.org",
+   "explorerName": "BaseScan",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/6319/large/usdc.png?1696506694"
+   },
+   "eth": null,
+   "dexScreenerSlug": "base"
+  },
+  {
+   "id": 9745,
+   "name": "plasma",
+   "displayName": "Plasma",
+   "vmType": "evm",
+   "rpc": "https://rpc.plasma.to",
+   "explorer": "https://plasmascan.to",
+   "explorerName": "Plasma Explorer",
+   "currency": {
+    "symbol": "XPL",
+    "name": "XPL",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+    "symbol": "USD₮0",
+    "name": "USD₮0",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/53705/large/usdt0.jpg?1737086183"
+   },
+   "eth": null,
+   "dexScreenerSlug": "plasma"
+  },
+  {
+   "id": 34443,
+   "name": "mode",
+   "displayName": "Mode",
+   "vmType": "evm",
+   "rpc": "https://mainnet.mode.network/",
+   "explorer": "https://explorer.mode.network",
+   "explorerName": "Mode Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xd988097fb8612cc24eec14542bc03424c656005f",
+    "symbol": "USDC",
+    "name": "Bridged USDC",
+    "decimals": 6,
+    "logo": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 42018,
+   "name": "mythos",
+   "displayName": "Mythos",
+   "vmType": "evm",
+   "rpc": "https://mythos-mainnet.g.alchemy.com/public/",
+   "explorer": "https://mythos-mainnet.explorer.alchemy.com",
+   "explorerName": "Mythos Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x0685b38c8228f595688dec1d7c69d036b3ee52d7",
+    "symbol": "USDC.e",
+    "name": "Bridged USDC (Mythos)",
+    "decimals": 6,
+    "logo": "https://assets.relay.link/icons/currencies/usdc.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 42161,
+   "name": "arbitrum",
+   "displayName": "Arbitrum",
+   "vmType": "evm",
+   "rpc": "https://arbitrum-one.publicnode.com",
+   "explorer": "https://arbiscan.io",
+   "explorerName": "Arbiscan",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "arbitrum"
+  },
+  {
+   "id": 42220,
+   "name": "celo",
+   "displayName": "Celo",
+   "vmType": "evm",
+   "rpc": "https://forno.celo.org",
+   "explorer": "https://celoscan.io",
+   "explorerName": "Celo Scan",
+   "currency": {
+    "symbol": "CELO",
+    "name": "CELO",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xceba9300f2b948710d2653dd7b07f33a8b32118c",
+    "symbol": "USDC",
+    "name": "USDCoin",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/6319/large/usdc.png?1696506694"
+   },
+   "eth": null,
+   "dexScreenerSlug": "celo"
+  },
+  {
+   "id": 43114,
+   "name": "avalanche",
+   "displayName": "Avalanche",
+   "vmType": "evm",
+   "rpc": "https://api.avax.network/ext/bc/C/rpc",
+   "explorer": "https://snowtrace.io",
+   "explorerName": "Snowtrace",
+   "currency": {
+    "symbol": "AVAX",
+    "name": "Avax",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "avalanche"
+  },
+  {
+   "id": 48900,
+   "name": "zircuit",
+   "displayName": "Zircuit",
+   "vmType": "evm",
+   "rpc": "https://mainnet.zircuit.com",
+   "explorer": "https://explorer.zircuit.com",
+   "explorerName": "Zircuit Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 57073,
+   "name": "ink",
+   "displayName": "Ink",
+   "vmType": "evm",
+   "rpc": "https://ink.drpc.org",
+   "explorer": "https://explorer.inkonchain.com",
+   "explorerName": "Ink Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x2d270e6886d130d724215a266106e6832161eaed",
+    "symbol": "USDC",
+    "name": "USDC",
+    "decimals": 6,
+    "logo": "https://assets.relay.link/icons/currencies/usdc.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "ink"
+  },
+  {
+   "id": 59144,
+   "name": "linea",
+   "displayName": "Linea",
+   "vmType": "evm",
+   "rpc": "https://rpc.linea.build",
+   "explorer": "https://lineascan.build",
+   "explorerName": "Lineascan",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x176211869ca2b568f2a7d4ee941e073a821ee1ff",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/31270/large/USDC-icon.png?1696530094"
+   },
+   "eth": null,
+   "dexScreenerSlug": "linea"
+  },
+  {
+   "id": 60808,
+   "name": "bob",
+   "displayName": "BOB",
+   "vmType": "evm",
+   "rpc": "https://rpc.gobob.xyz/",
+   "explorer": "https://explorer.gobob.xyz",
+   "explorerName": "BOB Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 80094,
+   "name": "berachain",
+   "displayName": "Berachain",
+   "vmType": "evm",
+   "rpc": "https://rpc.berachain.com/",
+   "explorer": "https://beratrail.io",
+   "explorerName": "Berachain Explorer",
+   "currency": {
+    "symbol": "BERA",
+    "name": "BERA Token",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x549943e04f40284185054145c6e4e9568c1d3241",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://ethereum-optimism.github.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "berachain"
+  },
+  {
+   "id": 97477,
+   "name": "doma",
+   "displayName": "Doma",
+   "vmType": "evm",
+   "rpc": "https://doma.drpc.org",
+   "explorer": "https://explorer.doma.xyz",
+   "explorerName": "Doma Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x31eef89d5215c305304a2fa5376a1f1b6c5dc477",
+    "symbol": "USDC.e",
+    "name": "Bridged USDC (Stargate)",
+    "decimals": 6,
+    "logo": "https://assets.relay.link/icons/currencies/usdc.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 98866,
+   "name": "plume",
+   "displayName": "Plume",
+   "vmType": "evm",
+   "rpc": "https://rpc.plume.org",
+   "explorer": "https://explorer.plume.org",
+   "explorerName": "Plume Explorer",
+   "currency": {
+    "symbol": "PLUME",
+    "name": "PLUME",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x78add880a697070c1e765ac44d65323a0dcce913",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": null
+   },
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 99901,
+   "name": "elysium",
+   "displayName": "Elysium",
+   "vmType": "evm",
+   "rpc": "https://rpc.elysium.kinetiq.xyz",
+   "explorer": "https://elysium.kinetiq.xyz/explorer",
+   "explorerName": null,
+   "currency": {
+    "symbol": "HYPE",
+    "name": "HYPE",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+    "symbol": "USDC",
+    "name": "USDC",
+    "decimals": 6,
+    "logo": "https://assets.relay.link/icons/currencies/usdc.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": "elysium"
+  },
+  {
+   "id": 534352,
+   "name": "scroll",
+   "displayName": "Scroll",
+   "vmType": "evm",
+   "rpc": "https://rpc.scroll.io/",
+   "explorer": "https://scrollscan.com",
+   "explorerName": "Scroll Scan",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x06efdbff2a14a7c8e15944d1f4a48f9f95f663a4",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/32611/large/USDC.png?1698733754"
+   },
+   "eth": null,
+   "dexScreenerSlug": "scroll"
+  },
+  {
+   "id": 537724,
+   "name": "xrp",
+   "displayName": "XRP",
+   "vmType": "xrpvm",
+   "rpc": "https://xrplcluster.com/",
+   "explorer": "https://xrpscan.com",
+   "explorerName": "XRPSCAN",
+   "currency": {
+    "symbol": "XRP",
+    "name": "XRP",
+    "decimals": 6
+   },
+   "multicall3": null,
+   "depositAddress": true,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 685689,
+   "name": "gensyn",
+   "displayName": "Gensyn",
+   "vmType": "evm",
+   "rpc": "https://gensyn-mainnet.g.alchemy.com/public",
+   "explorer": "https://gensyn-mainnet.explorer.alchemy.com",
+   "explorerName": "Gensyn Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x5b32c997211621d55a89cc5abaf1cc21f3a6ddf5",
+    "symbol": "USDC",
+    "name": "USDC",
+    "decimals": 6,
+    "logo": "https://static.optimism.io/data/USDC/logo.png"
+   },
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 747474,
+   "name": "katana",
+   "displayName": "Katana",
+   "vmType": "evm",
+   "rpc": "https://rpc.katana.network",
+   "explorer": "https://explorer.katanarpc.com",
+   "explorerName": "Katana Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0x203a662b0bd271a6ed5a60edfbd04bfce608fd36",
+    "symbol": "USDC",
+    "name": "Vault Bridge USDC",
+    "decimals": 6,
+    "logo": "https://assets.katana.network/icons/usdc.svg"
+   },
+   "eth": null,
+   "dexScreenerSlug": "katana"
+  },
+  {
+   "id": 3586256,
+   "name": "lighter",
+   "displayName": "Lighter",
+   "vmType": "lvm",
+   "rpc": "https://mainnet.zklighter.elliot.ai",
+   "explorer": "https://lighter.exchange/explorer",
+   "explorerName": "Lighter Explorer",
+   "currency": {
+    "symbol": "USDC (Perp)",
+    "name": "USD Coin (Perp)",
+    "decimals": 6
+   },
+   "multicall3": null,
+   "depositAddress": false,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 7777777,
+   "name": "zora",
+   "displayName": "Zora",
+   "vmType": "evm",
+   "rpc": "https://rpc.zora.energy",
+   "explorer": "https://explorer.zora.energy",
+   "explorerName": "Zora Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 18
+   },
+   "multicall3": "0xca11bde05977b3631167028862be2a173976ca11",
+   "depositAddress": true,
+   "stable": {
+    "address": "0xcccccccc7021b32ebb4e8c08314bd62f7c653ec4",
+    "symbol": "USDzC",
+    "name": "USD Coin (Bridged from Ethereum)",
+    "decimals": 6,
+    "logo": "https://coin-images.coingecko.com/coins/images/68896/large/images.png?1756907677"
+   },
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 8253038,
+   "name": "bitcoin",
+   "displayName": "Bitcoin",
+   "vmType": "bvm",
+   "rpc": "https://mempool.space",
+   "explorer": "https://mempool.space",
+   "explorerName": "MempoolSpace",
+   "currency": {
+    "symbol": "BTC",
+    "name": "Bitcoin",
+    "decimals": 8
+   },
+   "multicall3": null,
+   "depositAddress": true,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 9286185,
+   "name": "eclipse",
+   "displayName": "Eclipse",
+   "vmType": "svm",
+   "rpc": "https://mainnetbeta-rpc.eclipse.xyz",
+   "explorer": "https://eclipsescan.xyz",
+   "explorerName": "Eclipse Explorer",
+   "currency": {
+    "symbol": "ETH",
+    "name": "Ether",
+    "decimals": 9
+   },
+   "multicall3": null,
+   "depositAddress": false,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 224235520,
+   "name": "ton",
+   "displayName": "TON",
+   "vmType": "tonvm",
+   "rpc": "https://toncenter.com/api/v2/jsonRPC",
+   "explorer": "https://tonviewer.com",
+   "explorerName": "Tonviewer",
+   "currency": {
+    "symbol": "GRAM",
+    "name": "Gram",
+    "decimals": 9
+   },
+   "multicall3": null,
+   "depositAddress": true,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 548123634,
+   "name": "robinhood-lighter",
+   "displayName": "Robinhood Lighter",
+   "vmType": "lvm",
+   "rpc": "https://api.rh.lighter.xyz",
+   "explorer": "https://api.rh.lighter.xyz",
+   "explorerName": "Robinhood Lighter Explorer",
+   "currency": {
+    "symbol": "USDG",
+    "name": "USDG",
+    "decimals": 6
+   },
+   "multicall3": null,
+   "depositAddress": false,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 728126428,
+   "name": "tron",
+   "displayName": "Tron",
+   "vmType": "tvm",
+   "rpc": "https://api.trongrid.io/jsonrpc",
+   "explorer": "https://tronscan.org/#",
+   "explorerName": "tronscan",
+   "currency": {
+    "symbol": "TRX",
+    "name": "TRX",
+    "decimals": 6
+   },
+   "multicall3": null,
+   "depositAddress": true,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  },
+  {
+   "id": 792703809,
+   "name": "solana",
+   "displayName": "Solana",
+   "vmType": "svm",
+   "rpc": "https://api.mainnet-beta.solana.com",
+   "explorer": "https://solscan.io",
+   "explorerName": "SolScan",
+   "currency": {
+    "symbol": "SOL",
+    "name": "Solana",
+    "decimals": 9
+   },
+   "multicall3": null,
+   "depositAddress": true,
+   "stable": null,
+   "eth": null,
+   "dexScreenerSlug": null
+  }
+ ]
+}

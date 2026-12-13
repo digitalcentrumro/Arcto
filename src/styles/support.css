@@ -1,0 +1,82 @@
+/* Account › Support (components/perps-account/SupportTickets.tsx): one full-width table, edge to edge in the card. */
+.sp-card > .ui-card-head { padding: clamp(20px, 1.5vw, 28px) clamp(20px, 1.5vw, 28px) 0; }
+.sp-loading { display: grid; gap: 10px; padding: 0 clamp(20px, 1.5vw, 28px) clamp(20px, 1.5vw, 28px); }
+.sp-empty { display: grid; justify-items: center; gap: 6px; padding: 8px clamp(20px, 1.5vw, 28px) clamp(24px, 2vw, 32px); text-align: center; }
+.sp-hint { margin: 0; color: var(--text-2); font-size: var(--fs-meta); line-height: 1.5; }
+.sp-hint a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.sp-limit { padding: 0 clamp(20px, 1.5vw, 28px) clamp(16px, 1.2vw, 22px); }
+.sp-pages { padding: 12px clamp(20px, 1.5vw, 28px); }
+
+.sp-table-wrap { overflow-x: auto; }
+.sp-table { width: 100%; border-collapse: collapse; font-size: var(--fs-ui); }
+.sp-table th, .sp-table td { padding: 0 12px; text-align: left; white-space: nowrap; }
+.sp-table :is(th, td):first-child { padding-left: clamp(20px, 1.5vw, 28px); width: 100%; white-space: normal; }
+.sp-table :is(th, td):last-child { padding-right: clamp(20px, 1.5vw, 28px); }
+.sp-table td + td, .sp-table th + th { padding-left: clamp(16px, 2vw, 36px); }
+.sp-table .is-end { text-align: right; }
+:root .sp-table th { text-transform: none; letter-spacing: 0; }
+.sp-table thead th { height: 44px; border-bottom: 1px solid var(--line); color: var(--text-3); font: 500 var(--fs-label)/1.2 var(--type-ui); }
+.sp-tr { cursor: pointer; transition: background-color var(--t-fast) var(--ease-out); }
+.sp-tr td { height: 58px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.sp-tr:last-child td { border-bottom: 0; }
+:root .sp-table tbody tr.sp-tr:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+.sp-open {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 0; max-width: 100%; margin: 0; padding: 0;
+  border: 0; background: none; box-shadow: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.sp-ref { color: var(--text-2); font-family: var(--type-data); font-size: var(--fs-meta); }
+.sp-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-tr.is-unread .sp-subject { font-weight: 600; }
+.sp-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.sp-dim { color: var(--text-2); font-size: var(--fs-meta); }
+.sp-via { color: var(--text-3); }
+
+.sp-status { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-pill); font: 500 var(--fs-label)/1 var(--type-ui); white-space: nowrap; }
+.sp-status.is-attention { background: var(--warn-soft); color: var(--warn); }
+.sp-status.is-active { background: var(--accent-soft); color: var(--accent); }
+.sp-status.is-done { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text-2); }
+
+/* New ticket and reply forms */
+.sp-form { display: grid; gap: 14px; }
+.sp-field { display: grid; gap: 6px; }
+.sp-field small { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.sp-count { color: var(--text-3); }
+:root:root .sp-field :is(input, select, textarea) { width: 100%; min-width: 0; }
+:root:root .sp-field select { padding-right: 36px; cursor: pointer; }
+.sp-error { margin: 0; color: var(--down); font-size: var(--fs-meta); line-height: 1.45; }
+
+/* One ticket */
+.sp-thread-title { display: inline-flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.sp-thread-title .num { color: var(--text-2); font-size: .8em; }
+.sp-thread-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sp-thread { display: grid; gap: 16px; }
+.sp-messages { display: grid; gap: 10px; max-height: min(52vh, 520px); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.sp-message { padding: 12px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--text) 4%, transparent); }
+.sp-message.is-user { margin-left: clamp(24px, 8%, 72px); }
+.sp-message.is-support, .sp-message.is-assistant { margin-right: clamp(24px, 8%, 72px); box-shadow: inset 3px 0 0 var(--accent); }
+.sp-message.is-assistant { box-shadow: inset 3px 0 0 var(--text-3); }
+.sp-message-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: var(--fs-meta); }
+.sp-message-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.sp-diag { color: var(--text-2); font-size: var(--fs-meta); }
+.sp-diag summary { cursor: pointer; width: max-content; }
+.sp-diag dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 10px 0 0; }
+.sp-diag dt { color: var(--text-3); }
+.sp-diag dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  .sp-table th:nth-child(2), .sp-table td:nth-child(2) { display: none; }
+  .sp-table td + td, .sp-table th + th { padding-left: 12px; }
+}
+
+/* Account › Danger zone › Delete account (DeleteAccount.tsx) */
+.del-status { margin: 0; line-height: 1.55; }
+.del-list { display: grid; gap: 8px; margin: 0; padding-left: 18px; color: var(--text-2); font-size: var(--fs-meta); line-height: 1.5; }
+.del-list strong { color: var(--text); }
+.del-check { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--r-md); font-size: var(--fs-meta); }
+.del-check ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.del-check.is-clear { background: var(--up-soft); color: var(--up); }
+.del-check.is-left { background: var(--warn-soft); color: var(--text); }
+.del-check.is-left > strong { color: var(--warn); }
+.del-confirm { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-meta); line-height: 1.5; cursor: pointer; }
+.del-confirm input { margin-top: 3px; accent-color: var(--down); }
+.del-link { min-height: 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }

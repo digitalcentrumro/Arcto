@@ -1,0 +1,57 @@
+/* ---------- Small buttons: the quiet secondary, smaller (a hairline, never a filled capsule) ---------- */
+.app-shell :is(.tk-channel-btn, .st-refresh, .lt-buy) {
+  min-height: 30px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  filter: none;
+  transition: color var(--t-base), box-shadow var(--t-base), transform var(--t-fast) var(--ease-out);
+}
+.app-shell :is(.tk-channel-btn, .st-refresh, .lt-buy):not(:disabled):hover {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, var(--line-strong));
+  filter: none;
+  transform: none;
+}
+.app-shell :is(.tk-channel-btn, .st-refresh, .lt-buy):not(:disabled):active { transform: scale(.98); transition-duration: 60ms; }
+
+.app-shell .tk-channel-btn.is-quiet { background: transparent; color: var(--text-2); box-shadow: none; }
+.app-shell .tk-channel-btn.is-quiet:not(:disabled):hover { background: transparent; color: var(--text); box-shadow: none; }
+
+/* ---------- Toggles ---------- */
+:is(.app-shell, .mobile-sheet-layer) input[type='checkbox'][role='switch'] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-switch);
+  background: var(--bg-raised-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  cursor: pointer;
+  transition: background-color var(--t-base), box-shadow var(--t-base);
+}
+:is(.app-shell, .mobile-sheet-layer) input[type='checkbox'][role='switch']::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-switch);
+  background: var(--text-2);
+  transition: transform var(--t-base) var(--ease-spring), background-color var(--t-base), width var(--t-base);
+}
+:is(.app-shell, .mobile-sheet-layer) input[type='checkbox'][role='switch']:hover { box-shadow: inset 0 0 0 1px var(--mint-glow); }
+:is(.app-shell, .mobile-sheet-layer) input[type='checkbox'][role='switch']:checked { background: var(--accent-fill); box-shadow: none; }
+:is(.app-shell, .mobile-sheet-layer) input[type='checkbox'][role='switch']:checked::after { background: var(--mint-ink); transform: translateX(16px); }
+:is(.app-shell, .mobile-sheet-layer) input[type='checkbox'][role='switch']:disabled { opacity: .45; cursor: not-allowed; }

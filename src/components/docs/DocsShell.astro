@@ -1,0 +1,284 @@
+---
+/**
+ * Docs frame: the shared header (logo, glass pill nav, search, theme, Open app), a sidebar with every page grouped by
+ * section (the open page on a lit pill), the page in a 68ch reading column, and on article pages an "On this page" rail
+ * that follows your scroll. v3 "Polar" (6 Dec 2026): styles in docs.css (frame, sidebar, prose) and docs-v2.css (search
+ * window). Server-rendered so every doc page is a real, indexable URL; the small inline script handles search, the
+ * mobile drawer, theme and TOC. There is no docs home (owner, 8 Dec 2026): /docs opens Getting started › Introduction.
+ */
+import { getCollection } from 'astro:content';
+import { DOC_SECTIONS } from '../../content.config';
+import Icon from './Icon.astro';
+import { BRAND } from '../../lib/brand';
+import { Logo } from '../brand/ArctoLogo';
+import { GlassIcon } from '../ui/GlassIcon';
+import { SECTION_META, docHeadings } from './docs-meta';
+import { arctoOrigins, isLocalHostname, siteUrlFor, type ArctoSite } from '../../lib/site';
+import '../../styles/docs.css';
+import '../../styles/docs-v2.css';
+
+type NavEntry = { id: string; title: string; description: string; section: string; order: number };
+interface Props {
+  nav: NavEntry[];
+  currentId?: string;
+  headings?: Array<{ depth: number; slug: string; text: string }>;
+}
+const { nav, currentId, headings = [] } = Astro.props;
+const groups = DOC_SECTIONS.map((section) => ({
+  section,
+  entries: nav.filter((entry) => entry.section === section).sort((a, b) => a.order - b.order),
+})).filter((group) => group.entries.length);
+// The docs live on the main site; links to the app site are absolute (no redirect hop). Locally both sites are
+// this dev server, so those links carry ?site= (lib/site.ts siteUrlFor).
+const origins = arctoOrigins(Astro.url);
+const local = isLocalHostname(Astro.url.hostname);
+const on = (site: ArctoSite, path: string) => siteUrlFor(site, path, origins, local);
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+// Search across every page and its sections (design v2: the Ctrl K window, GitBook-style). Built from the Markdown itself.
+const searchIndex = JSON.stringify((await getCollection('docs')).map((entry) => ({
+  id: entry.id, title: entry.data.title, description: entry.data.description, section: entry.data.section,
+  headings: docHeadings(entry.body ?? ''),
+})));
+---
+<div class="docs" data-docs>
+  <!-- v3 "Polar": the same header as both sites (polar.css): the logo, the nav in one glass pill (the page you're on on a
+       lit pill), then search, the theme and "Open app" as the one solid pill. -->
+  <header class="docs-top" aria-label={BRAND.fullName}>
+    <a class="docs-brand docs-brand-app" href="/" aria-label={`${BRAND.fullName} home`}><Logo product={BRAND.product} decorative /></a>
+    <nav class="docs-top-nav" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href={on('app', '/')}>Markets</a>
+      <a href="/docs" class="is-active" aria-current="page">Docs</a>
+    </nav>
+    <div class="docs-top-actions">
+      <button type="button" class="docs-k-open" data-k-open aria-label="Search the docs" aria-keyshortcuts="Control+K /"><Icon name="search" /><span>Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+      <button type="button" class="docs-theme" data-theme-toggle aria-label="Switch between light and dark"><Icon name="moon" class="is-dark" /><Icon name="sun" class="is-light" /></button>
+      <a class="docs-top-app" href={on('app', '/')}>Open app</a>
+    </div>
+  </header>
+  <header class="docs-mobilebar">
+    <a class="docs-brand" href="/docs" aria-label={`${BRAND.name} Docs home`}><Logo product="Docs" decorative /></a>
+    <button class="docs-icon-button" type="button" data-menu aria-controls="docs-side" aria-expanded="false" aria-label="Open the docs menu"><Icon name="menu" /></button>
+  </header>
+
+  <aside class="docs-side" id="docs-side" aria-label="Documentation">
+    <div class="docs-side-head">
+      <a class="docs-brand" href="/docs" aria-label={`${BRAND.name} Docs home`}><Logo product="Docs" decorative /></a>
+      <button class="docs-icon-button docs-close" type="button" data-menu-close aria-label="Close the docs menu"><Icon name="close" /></button>
+    </div>
+
+    <label class="docs-search">
+      <span class="visually-hidden">Search the docs</span>
+      <Icon name="search" />
+      <input id="docs-search" type="search" placeholder="Search" autocomplete="off" spellcheck="false" />
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+
+    <nav class="docs-nav">
+      {groups.map((group) => (
+        <div class="docs-group" data-group>
+          <p data-hue={SECTION_META[group.section].hue}><GlassIcon icon={SECTION_META[group.section].glyph} size="xs" />{group.section}</p>
+          <ul>
+            {group.entries.map((entry) => (
+              <li data-search={`${entry.title} ${entry.description} ${group.section}`.toLowerCase()}>
+                <a href={`/docs/${entry.id}`} aria-current={entry.id === currentId ? 'page' : undefined}>{entry.title}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="docs-nav-empty" hidden>Nothing matches.</p>
+    </nav>
+
+    <div class="docs-side-foot">
+      <a href={on('app', '/')}>App <Icon name="external" /></a>
+      <a href="/uptime">Status</a>
+      <button type="button" class="docs-theme" data-theme-toggle aria-label="Switch between light and dark"><Icon name="moon" class="is-dark" /><Icon name="sun" class="is-light" /></button>
+    </div>
+  </aside>
+  <div class="docs-scrim" data-menu-close hidden></div>
+
+  <main class="docs-main">
+    <div class="docs-page">
+      <div class="docs-page-body"><slot /></div>
+      {toc.length > 1 && (
+        <aside class="docs-toc" aria-label="On this page">
+          <p>On this page</p>
+          <ul>
+            {toc.map((heading) => <li class={heading.depth === 3 ? 'is-sub' : undefined}><a href={`#${heading.slug}`} data-toc={heading.slug}>{heading.text}</a></li>)}
+          </ul>
+        </aside>
+      )}
+    </div>
+  </main>
+
+  <div class="docs-k" data-k hidden>
+    <div class="docs-k-scrim" data-k-close></div>
+    <div class="docs-k-win" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <label class="docs-k-field">
+        <Icon name="search" />
+        <span class="visually-hidden">Search the docs</span>
+        <input id="docs-k-input" type="search" placeholder="Search guides, fees, Spaces…" autocomplete="off" spellcheck="false" aria-controls="docs-k-list" />
+        <kbd aria-hidden="true">Esc</kbd>
+      </label>
+      <ul class="docs-k-list" id="docs-k-list" role="listbox"></ul>
+      <p class="docs-k-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span></p>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="docs-index" set:html={searchIndex} />
+<!-- No Arcto Assistant on the docs (owner, 8 Dec 2026): it is on the app and the website's front page. -->
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-docs]');
+    if (!root) return;
+
+    // Sidebar search: filters the list as you type; Enter opens the first match, Escape clears.
+    const input = document.getElementById('docs-search');
+    const items = [...root.querySelectorAll('.docs-nav li[data-search]')];
+    const groups = [...root.querySelectorAll('[data-group]')];
+    const empty = root.querySelector('.docs-nav-empty');
+    const run = () => {
+      const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const item of items) {
+        const hit = terms.every((term) => item.dataset.search.includes(term));
+        item.hidden = !hit;
+        if (hit) shown += 1;
+      }
+      for (const group of groups) group.hidden = ![...group.querySelectorAll('li')].some((li) => !li.hidden);
+      if (empty) empty.hidden = shown > 0;
+    };
+    input?.addEventListener('input', run);
+    input?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        const first = items.find((item) => !item.hidden)?.querySelector('a');
+        if (first) window.location.href = first.href;
+      }
+      if (event.key === 'Escape') { input.value = ''; run(); input.blur(); }
+    });
+
+    // Mobile drawer.
+    const menu = root.querySelector('[data-menu]');
+    const scrim = root.querySelector('.docs-scrim');
+    const setMenu = (open, focus = false) => {
+      root.toggleAttribute('data-menu-open', open);
+      menu?.setAttribute('aria-expanded', String(open));
+      if (scrim) scrim.hidden = !open;
+      if (open && focus) input?.focus();
+    };
+    menu?.addEventListener('click', () => setMenu(true));
+    root.querySelectorAll('[data-menu-close]').forEach((el) => el.addEventListener('click', () => setMenu(false)));
+
+    // "/" or Ctrl/Cmd+K focuses whichever search box the page has.
+    document.addEventListener('keydown', (event) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+      if ((event.key === '/' && !typing) || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) {
+        if (window.matchMedia('(min-width: 961px)').matches) { event.preventDefault(); openK(); return; }
+        const target = input;
+        if (!target) return;
+        event.preventDefault();
+        if (target === input && window.matchMedia('(max-width: 960px)').matches) setMenu(true, true); else target.focus();
+      }
+      if (event.key === 'Escape' && root.hasAttribute('data-menu-open')) setMenu(false);
+    });
+
+    // Ctrl K search window (desktop): pages and their sections, keyboard first.
+    const k = root.querySelector('[data-k]');
+    const kInput = document.getElementById('docs-k-input');
+    const kList = document.getElementById('docs-k-list');
+    const docs = JSON.parse(document.getElementById('docs-index')?.textContent || '[]');
+    const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const reEsc = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const mark = (text, terms) => terms.reduce((out, term) => out.replace(new RegExp('(' + reEsc(esc(term)) + ')', 'ig'), '<mark>$1</mark>'), esc(text));
+    const pageIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5Z"/><path d="M14 3.5V8h4"/></svg>';
+    let kHits = [];
+    let kActive = 0;
+    const kRender = () => {
+      const terms = kInput.value.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!terms.length) {
+        kHits = docs.slice(0, 7).map((doc) => ({ href: '/docs/' + doc.id, title: doc.title, sub: doc.section, page: true }));
+      } else {
+        const hits = [];
+        for (const doc of docs) {
+          const pageText = (doc.title + ' ' + doc.description + ' ' + doc.section).toLowerCase();
+          if (terms.every((term) => pageText.includes(term))) {
+            hits.push({ href: '/docs/' + doc.id, title: doc.title, sub: doc.description, page: true, score: terms.reduce((sum, term) => sum + (doc.title.toLowerCase().includes(term) ? 3 : 1), 0) });
+          }
+          for (const heading of doc.headings) {
+            const text = (heading.text + ' ' + doc.title).toLowerCase();
+            if (terms.every((term) => text.includes(term))) hits.push({ href: '/docs/' + doc.id + '#' + heading.slug, title: heading.text, sub: doc.title, page: false, score: terms.reduce((sum, term) => sum + (heading.text.toLowerCase().includes(term) ? 2 : 0), 0) });
+          }
+        }
+        kHits = hits.sort((a, b) => b.score - a.score).slice(0, 9);
+      }
+      kActive = 0;
+      kList.innerHTML = kHits.length
+        ? kHits.map((hit, i) => '<li role="option" aria-selected="' + (i === 0) + '"><a href="' + hit.href + '"><span class="docs-k-kind">' + (hit.page ? pageIcon : '#') + '</span><span class="docs-k-text"><strong>' + mark(hit.title, terms) + '</strong><small>' + esc(hit.sub) + '</small></span></a></li>').join('')
+        : '<li class="docs-k-empty">Nothing matches. Try another word.</li>';
+    };
+    const kMove = (step) => {
+      const rows = [...kList.querySelectorAll('[role="option"]')];
+      if (!rows.length) return;
+      kActive = (kActive + step + rows.length) % rows.length;
+      rows.forEach((row, i) => row.setAttribute('aria-selected', String(i === kActive)));
+      rows[kActive].scrollIntoView({ block: 'nearest' });
+    };
+    const openK = () => { if (!k) return; k.hidden = false; document.documentElement.style.overflow = 'hidden'; kInput.value = ''; kRender(); requestAnimationFrame(() => kInput.focus()); };
+    const closeK = () => { if (!k) return; k.hidden = true; document.documentElement.style.overflow = ''; };
+    root.querySelectorAll('[data-k-open]').forEach((button) => button.addEventListener('click', openK));
+    root.querySelectorAll('[data-k-close]').forEach((el) => el.addEventListener('click', closeK));
+    kInput?.addEventListener('input', kRender);
+    kInput?.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') { event.preventDefault(); kMove(1); }
+      if (event.key === 'ArrowUp') { event.preventDefault(); kMove(-1); }
+      if (event.key === 'Enter' && kHits[kActive]) { event.preventDefault(); window.location.href = kHits[kActive].href; }
+      if (event.key === 'Escape') { event.preventDefault(); closeK(); }
+    });
+    kList?.addEventListener('mousemove', (event) => {
+      const row = event.target.closest?.('[role="option"]');
+      if (!row) return;
+      const rows = [...kList.querySelectorAll('[role="option"]')];
+      kActive = rows.indexOf(row);
+      rows.forEach((item, i) => item.setAttribute('aria-selected', String(i === kActive)));
+    });
+
+    // Headings link to themselves (#), GitBook-style; a click also copies the link.
+    root.querySelectorAll('.docs-prose :is(h2, h3)[id]').forEach((heading) => {
+      const anchor = document.createElement('a');
+      anchor.className = 'docs-anchor';
+      anchor.href = '#' + heading.id;
+      anchor.setAttribute('aria-label', 'Link to ' + heading.textContent);
+      anchor.textContent = '#';
+      anchor.addEventListener('click', () => { try { navigator.clipboard?.writeText(location.origin + location.pathname + '#' + heading.id); } catch {} });
+      heading.append(anchor);
+    });
+
+    // Theme: same switch and storage key as the app.
+    root.querySelectorAll('[data-theme-toggle]').forEach((button) => button.addEventListener('click', () => {
+      const html = document.documentElement;
+      const current = html.dataset.theme === 'light' ? 'light' : 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.dataset.theme = next;
+      html.classList.remove(current); html.classList.add(next);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#F3EEE3' : '#1E1E1C');
+      // Shared with both sites (AppLayout's __psSavePref, src/lib/shared-prefs.ts).
+      if (window.__psSavePref) window.__psSavePref('arcto:theme', next); else try { localStorage.setItem('arcto:theme', next); } catch {}
+    }));
+
+    // On this page: highlight the section you are reading.
+    const links = [...root.querySelectorAll('[data-toc]')];
+    if (links.length && 'IntersectionObserver' in window) {
+      const targets = links.map((link) => document.getElementById(link.dataset.toc)).filter(Boolean);
+      const setActive = (id) => links.forEach((link) => link.classList.toggle('is-active', link.dataset.toc === id));
+      const observer = new IntersectionObserver(() => {
+        let active = targets[0]?.id;
+        for (const target of targets) if (target.getBoundingClientRect().top < 140) active = target.id;
+        setActive(active);
+      }, { rootMargin: '0px 0px -60% 0px', threshold: [0, 1] });
+      targets.forEach((target) => observer.observe(target));
+      setActive(targets[0]?.id);
+    }
+  })();
+</script>

@@ -1,0 +1,66 @@
+/* ==========================================================================
+   Desktop pop-ups (bug report, partner, notifications, token alerts): no floating rounded card.
+   They open as a full-height sheet on the right edge, the same place as the frame's dock,
+   on the app background with the Perps glow; a hairline on the left, rows and lines inside.
+   Phones keep their bottom sheet (mobile-sheets.css).
+   ========================================================================== */
+/* The Swap panel's look, shared by every right-edge sheet (owner, 25 Nov: "the design does not match"): on desktop the
+   Swap panel is the page colour itself (--bg, both themes) set apart by one hairline, with no raised surface or glow,
+   so the sheets are the same: the page colour, a hairline on the left edge and only a soft shadow onto the page. */
+:root {
+  --panel-surface: var(--bg);
+  --panel-surface-edge: inset 1px 0 0 var(--line), -30px 0 60px -40px rgb(0 0 0 / .7);
+}
+:root[data-theme='light'] { --panel-surface-edge: inset 1px 0 0 var(--line), -30px 0 60px -40px rgb(20 40 58 / 22%); }
+@keyframes dlg-side { from { opacity: .4; transform: translateX(100%); } to { opacity: 1; transform: none; } }
+@media (min-width: 761px) {
+  dialog.bug-dialog[open] {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(480px, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--panel-surface);
+    -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    backdrop-filter: blur(20px) saturate(1.3);
+    box-shadow: var(--panel-surface-edge);
+    animation: dlg-side 340ms var(--ease-out) both;
+  }
+  dialog.bug-dialog::backdrop { background: rgb(0 0 0 / 45%); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+
+  /* Title row: the icon as a plain mint glyph, no tile; a line under it. */
+  dialog.bug-dialog .bug-dialog-heading { gap: 12px; padding: 22px 56px 18px 24px; background: none; border-bottom: 1px solid var(--line); }
+  dialog.bug-dialog .bug-dialog-icon { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; }
+  dialog.bug-dialog .bug-dialog-icon svg { width: 22px; height: 22px; }
+  dialog.bug-dialog .bug-dialog-fields { padding: 20px 24px; }
+  dialog.bug-dialog .bug-dialog-actions { padding: 16px 24px 22px; background: none; }
+  dialog.bug-dialog .bug-dialog-actions .primary-button { border-radius: var(--r-sm); }
+  
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) { dialog.bug-dialog[open] { animation: none; } }
+
+/* Wallet menu (signed in, click the wallet button): the same right-edge sheet as the alerts, not a floating card. */
+@media (min-width: 761px) {
+  @keyframes wallet-scrim-in { from { opacity: 0; } }
+}
+
+
+/* ==========================================================================
+   Sound settings (desktop, from the header's sound icon): the same right-edge sheet as Notifications and the wallet
+   (.wallet-pop). All sounds on/off, volume, then each sound by group: ▶ preview · what it is · its switch.
+   ========================================================================== */
+
+/* Bug report / partner application sheets: the note gets its own line and the two actions sit under it, so the
+   buttons never squeeze (Cancel as text, Send as the solid main action). */
+@media (min-width: 761px) {
+  dialog.bug-dialog .bug-dialog-actions { flex-wrap: wrap; justify-content: flex-end; gap: 14px 22px; }
+  dialog.bug-dialog .bug-dialog-actions .bug-context-note { flex: 1 0 100%; max-width: none; margin: 0; }
+  dialog.bug-dialog .bug-dialog-actions :is(.ghost-button, .primary-button) { flex: none; white-space: nowrap; }
+  dialog.bug-dialog .bug-dialog-actions .ghost-button { min-height: 46px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text-2); }
+  dialog.bug-dialog .bug-dialog-actions .ghost-button:hover { background: none; color: var(--text); }
+  dialog.bug-dialog .bug-dialog-actions .primary-button { min-height: 46px; padding: 0 26px; }
+}

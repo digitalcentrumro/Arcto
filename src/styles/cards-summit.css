@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Cards, "Summit editorial" (owner's pick, 8 Dec 2026: the cards "look unprofessional and have no personality").
+   One look for every item card in the app: a raised charcoal (or cream) card with 16 px corners, a 2 px top edge in its
+   colour (the product's hue; up/down for trades and positions; quiet grey when paused), a hue-tinted icon tile in its
+   head, and a quiet hairline footer. Loaded last, and one step more specific (:root), so it wins over each product's
+   older card rules without touching their layout.
+   ========================================================================== */
+
+:root {
+  --sc-bg: color-mix(in srgb, var(--text) 3.5%, var(--bg-raised));
+  --sc-bg-hover: color-mix(in srgb, var(--text) 5.5%, var(--bg-raised));
+  --sc-radius: 16px;
+}
+:root[data-theme='light'] { --sc-bg: var(--bg-raised); --sc-bg-hover: color-mix(in srgb, var(--text) 2.5%, var(--bg-raised)); }
+
+/* The shared surface: a hairline ring, the coloured top edge drawn as an inset line (it follows the rounded corners). */
+:root:root :is(.au-rule, .pz-card, .pos-card),
+:root:root .mk .mr-row {
+  --sc-edge: var(--hue, var(--accent));
+  border-radius: var(--sc-radius);
+  background: var(--sc-bg);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--sc-edge) 85%, transparent), inset 0 0 0 1px var(--line);
+}
+:root:root[data-theme='light'] :is(.au-rule, .pz-card, .pos-card),
+:root:root[data-theme='light'] .mk .mr-row {
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--sc-edge) 85%, transparent), inset 0 0 0 1px var(--line), 0 1px 2px rgb(40 32 20 / 5%);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:root :is(.au-rule, .pz-card):hover,
+  :root:root .mk .mr-row:hover {
+    background: var(--sc-bg-hover);
+    box-shadow: inset 0 2px 0 var(--sc-edge), inset 0 0 0 1px var(--line-strong);
+  }
+}
+
+/* Each family's colour. */
+:root:root .au-rule.is-off, :root:root .au-rule.is-warn { --sc-edge: var(--line-strong); }
+:root:root .au-rule.is-warn { --sc-edge: var(--warn); }
+:root:root .pz-card.is-up, :root:root .pos-card.is-long { --sc-edge: var(--up); }
+:root:root .pz-card.is-down, :root:root .pos-card.is-short { --sc-edge: var(--down); }
+:root:root .pz-card.is-flat { --sc-edge: var(--line-strong); }
+:root:root .mk .mr-row { --sc-edge: var(--hue-earn, var(--hue, var(--accent))); }
+:root:root .mk .mr-row.ui-picked { --sc-edge: var(--accent); box-shadow: inset 0 2px 0 var(--accent), inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* Rule cards (Automate, Moments, Alerts): the head's tile always carries the hue; a firmer title; air before the footer. */
+:root:root .au-rule { gap: 14px; padding: 18px 18px 14px; }
+:root:root .au-rule-mark:not(:has(.ui-gicon)) {
+  width: 32px; height: 32px; border-radius: 10px;
+  color: var(--sc-edge); background: color-mix(in srgb, var(--sc-edge) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc-edge) 22%, transparent);
+}
+:root:root .au-rule-title { color: var(--text); font-size: 16px; font-weight: 600; letter-spacing: -.01em; line-height: 1.4; }
+:root:root .au-rule.is-off .au-rule-title { color: var(--text-2); font-weight: 500; }
+:root:root .au-rule-foot { padding-top: 10px; border-top-color: var(--line); }
+:root:root .au-rule-detail dd { font-size: 15px; letter-spacing: -.01em; }
+
+/* Trade cards (Trade → Cards & results): the result is the big figure. */
+:root:root .pz-card { padding: 18px 18px 12px; }
+:root:root .pz-card-pnl b { letter-spacing: -.03em; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root :is(.au-rule, .pz-card, .pos-card), :root:root .mk .mr-row { transition: none; }
+}

@@ -1,0 +1,547 @@
+/* ==========================================================================
+   Positions (/positions, components/positions/PositionsCenter.tsx + PortfolioHero.tsx) and the coin rows it shares
+   with the Trade screen's dock (components/positions/coin-trade.tsx). v3 "Polar": the portfolio card on top (value and
+   the window's result as big rolling figures, the value's line, the money in one line, exposure as one bar), then each
+   group of positions in one card: a quiet column line, a hairline between coins, two-line cells (the figure, its
+   detail), side pills, a slim liquidation meter, target / stop chips, quiet pill actions. Tokens only; both themes.
+   Colour only with a sign, an arrow or a word.
+   ========================================================================== */
+
+@keyframes pos-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+.pos-page {
+  /* The app column (arcto.css), under the fixed header: the same left edge as the logo and every other page. */
+  box-sizing: border-box; width: min(100%, calc(var(--app-max, 1120px) + 2 * var(--app-gutter, 32px))); margin: 0 auto;
+  padding: clamp(28px, 3vw, 64px) var(--app-gutter, 32px) clamp(32px, 3vw, 56px);
+  color: var(--text); font-family: var(--type-ui);
+  display: grid; gap: clamp(28px, 2.4vw, 48px); align-content: start;
+  /* One column that never grows past the screen (an auto track took its widest row's width on phones). */
+  grid-template-columns: minmax(0, 1fr);
+}
+.pos-page > .ui-pagehead { margin: 0; }
+.pos-page .num, .pos-block .num { font-family: var(--type-data); font-variant-numeric: tabular-nums slashed-zero; }
+.pos-page .is-up, .pos-block .is-up { color: var(--up); }
+.pos-page .is-down, .pos-block .is-down { color: var(--down); }
+
+/* ---------- Head: live state + History + Close all ---------- */
+.pos-live {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 11px;
+  border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-2); font: 500 var(--fs-meta)/1 var(--type-ui);
+}
+.pos-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
+.pos-live.is-live i { background: var(--up); box-shadow: 0 0 0 3px var(--up-soft); animation: pos-pulse 2.4s ease-in-out infinite; }
+.pos-live.is-fallback i { background: var(--warn); }
+
+/* A one-line notice (set up trading): a soft accent wash, the icon in a disc, one action. */
+.pos-note {
+  display: flex; align-items: center; gap: 14px; margin: 0; padding: 12px 14px 12px 12px;
+  border-radius: var(--r-lg); background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text); font-size: var(--fs-ui);
+}
+/* Only the words take the room: the icon is a span too and must keep its disc size (it stretched into a bar). */
+.pos-note-text { flex: 1; min-width: 0; }
+/* ---------- The portfolio card ---------- */
+.pos-hero { position: relative; isolation: isolate; overflow: hidden; container: pos-hero / inline-size; }
+.pos-hero-top {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 1.15fr); grid-template-rows: auto 1fr;
+  grid-template-areas: 'figures span' 'figures chart'; gap: 12px clamp(24px, 3vw, 64px);
+  padding: clamp(24px, 2vw, 36px) clamp(24px, 2vw, 36px) clamp(18px, 1.4vw, 26px);
+}
+.pos-hero-figures { grid-area: figures; display: grid; align-content: start; justify-items: start; gap: 10px; min-width: 0; }
+.pos-hero-label { color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.pos-hero-value { display: block; min-height: 1em; color: var(--text); font: 600 clamp(44px, 3.6vw, 72px)/1 var(--type-display); letter-spacing: -.05em; }
+.pos-hero-value .ui-figure { font-family: var(--type-display); letter-spacing: -.05em; font-feature-settings: 'tnum'; }
+.pos-hero-result { display: inline-flex; align-items: center; gap: 10px; margin-top: 4px; color: var(--text-3); font-size: var(--fs-meta); }
+.pos-hero-result.is-flat { color: var(--text-3); }
+.pos-hero-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 9px; border-radius: var(--r-pill);
+  font: 500 var(--fs-ui)/1 var(--type-data); background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text-2);
+}
+.pos-hero-result.is-up .pos-hero-chip { background: var(--up-soft); color: var(--up); }
+.pos-hero-result.is-down .pos-hero-chip { background: var(--down-soft); color: var(--down); }
+.pos-hero-chip > span[aria-hidden] { opacity: .6; }
+.pos-hero-word { color: var(--text-3); }
+
+.pos-hero-chart { display: contents; }
+.pos-hero-span { grid-area: span; justify-self: end; align-self: start; }
+.pos-hero-chart > .ui-skeleton, .pos-spark { grid-area: chart; }
+.pos-spark { position: relative; width: 100%; min-width: 0; min-height: 132px; align-self: end; color: var(--hue, var(--accent)); }
+.pos-spark.is-empty { display: grid; place-items: center; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-3); font-size: var(--fs-meta); }
+.pos-spark.is-empty:has(.ui-skeleton) { box-shadow: none; }
+.pos-equity { width: 100%; color: var(--hue, var(--accent)); }
+.pos-equity .recharts-surface { overflow: visible; }
+.pos-equity .recharts-wrapper:focus, .pos-equity svg:focus { outline: none; }
+.pos-equity-dot { fill: var(--bg-raised); stroke: currentColor; }
+/* Chart tooltip: the glass material, figures in the data face. */
+.pos-tip {
+  display: grid; gap: 3px; padding: 9px 12px; border-radius: var(--r-sm);
+  background: var(--glass); box-shadow: var(--glass-edge), var(--shadow-popover);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.pos-tip b { color: var(--text); font-size: var(--fs-ui); font-weight: 600; }
+.pos-tip span { color: var(--text-3); font-size: var(--fs-label); }
+
+/* The money in one line, between hairlines. */
+.pos-hero-stats {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0;
+  border-top: 1px solid var(--line);
+}
+.pos-hero-stats > div { display: grid; gap: 6px; min-width: 0; padding: 18px clamp(24px, 2vw, 36px); }
+.pos-hero-stats > div + div { box-shadow: inset 1px 0 0 var(--line); }
+.pos-hero-stats dt { color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.pos-hero-stats dd { display: flex; align-items: center; gap: 4px; margin: 0; color: var(--text); font: 500 clamp(17px, 1.2vw, 21px)/1.2 var(--type-data); letter-spacing: -.02em; white-space: nowrap; }
+.pos-hero-stats dd small { color: var(--text-3); font: 500 var(--fs-label)/1 var(--type-ui); letter-spacing: 0; }
+
+/* Exposure: one bar of position value by coin (a ladder of the text colour: no rainbow), its key under it. */
+.pos-exposure { display: grid; gap: 12px; padding: 18px clamp(24px, 2vw, 36px) 22px; border-top: 1px solid var(--line); }
+.pos-exposure-head { display: flex; align-items: baseline; gap: 12px; }
+.pos-exposure-head > .num { color: var(--text-2); font-size: var(--fs-meta); }
+.pos-exposure-split { display: inline-flex; gap: 14px; margin-left: auto; font-size: var(--fs-label); }
+.pos-exposure-split > span { display: inline-flex; align-items: center; gap: 3px; }
+.pos-exposure-bar { display: flex; gap: 3px; height: 8px; }
+.pos-exposure-bar i, .pos-exposure-key i, .pos-exposure-segs i {
+  display: block; min-width: 4px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--hue, var(--accent)) clamp(0%, calc(100% - var(--rank) * 28%), 100%), color-mix(in srgb, var(--text) 22%, transparent));
+}
+.pos-exposure-bar i { flex-basis: 0; }
+.pos-exposure-key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; color: var(--text-2); font-size: var(--fs-meta); }
+.pos-exposure-key li { display: inline-flex; align-items: center; gap: 6px; }
+.pos-exposure-key i { width: 8px; height: 8px; }
+.pos-exposure-key .num { color: var(--text-3); }
+
+/* ---------- Sections: a title line, then one card ---------- */
+.pos-section { display: grid; gap: 14px; min-width: 0; }
+.pos-section-head { display: flex; align-items: center; gap: 12px; min-height: 36px; }
+.pos-section-head h2 { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--text); font: 600 var(--fs-h3)/1.25 var(--type-display); letter-spacing: -.025em; }
+.pos-count { color: var(--text-3); font-size: var(--fs-meta); }
+.pos-sort, .pos-section-link { margin-left: auto; }
+.pos-section-head h2.is-glass { gap: 12px; }
+
+/* ---------- The table: column labels, one block per coin ---------- */
+.pos-table { overflow: visible; }
+.pos-table > .ui-card-body { display: grid; }
+
+.pos-row {
+  position: relative; display: grid; align-items: center; column-gap: 20px;
+  grid-template-columns: minmax(180px, 1.35fr) minmax(100px, .8fr) minmax(110px, .85fr) minmax(110px, .9fr) minmax(120px, .9fr) minmax(220px, auto);
+  min-height: 52px; padding: 8px 0; font-size: var(--fs-ui);
+}
+.pos-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pos-row small { color: var(--text-3); font-size: var(--fs-label); }
+.pos-row.is-head {
+  min-height: 0; padding: 0 0 10px; border-bottom: 1px solid var(--line);
+  color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui);
+}
+.pos-head-end { text-align: right; }
+.pos-block { border-bottom: 1px solid var(--line); padding: 6px 0 8px; transition: background-color var(--t-fast) var(--ease-out); }
+.pos-block:last-child { border-bottom: 0; }
+/* The coin's trade: the strong line of the block. */
+.pos-row.is-trade { min-height: 68px; font-size: var(--fs-body); }
+/* Shares and waiting orders sit under the trade, quieter. Only the first cell is indented (under the coin's name), so
+   every column lines up with the trade row above; a short hairline from the indent separates them. */
+.pos-row.is-share { min-height: 48px; padding: 6px 0; color: var(--text-2); font-size: var(--fs-meta); }
+.pos-row.is-share > :first-child { padding-left: 44px; }
+.pos-row.is-share::before { content: ''; position: absolute; top: 0; right: 0; left: 44px; height: 1px; background: var(--line); opacity: .7; }
+.pos-row.is-vault { grid-template-columns: minmax(180px, 1.35fr) minmax(100px, .8fr) minmax(150px, 2.2fr) minmax(190px, auto); min-height: 64px; }
+.pos-row.is-vault + .pos-row.is-vault { border-top: 1px solid var(--line); }
+/* Phones: name and value on the first line, the lock state and Leave under them. */
+@media (max-width: 720px) {
+  .pos-row.is-vault { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; padding-block: 12px; }
+  .pos-row.is-vault > .pos-cell { text-align: right; }
+  .pos-row.is-vault > .pos-dim { padding-left: 52px; color: var(--text-3); font-size: var(--fs-label); }
+  .pos-row.is-vault > .pos-actions { justify-content: flex-end; }
+}
+
+/* Inside a card on Positions, the rows get the card's side padding (the Trade dock has none). */
+.pos-table .pos-row { padding-inline: clamp(18px, 1.6vw, 28px); }
+.pos-table .pos-row.is-head { padding-top: 16px; }
+.pos-table .pos-row.is-share::before { left: calc(clamp(18px, 1.6vw, 28px) + 44px); right: clamp(18px, 1.6vw, 28px); }
+.pos-table .pos-row.is-trade { border-radius: 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .pos-table .pos-block:hover { background: color-mix(in srgb, var(--text) 1.6%, transparent); }
+}
+
+/* Two-line cells: the figure, then its detail. */
+.pos-cell { display: grid; gap: 3px; align-content: center; }
+.pos-main { display: inline-flex; align-items: center; gap: 4px; color: var(--text); font-weight: 500; }
+.pos-row.is-share .pos-main { color: var(--text-2); }
+.pos-result .pos-main, .pos-result small { color: inherit; }
+.pos-result.is-up .pos-main, .pos-result.is-down .pos-main { color: inherit; }
+.pos-trend { flex: none; }
+
+.pos-coin { display: flex; align-items: center; gap: 12px; }
+.pos-coin .coin-icon { flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.pos-coin-text { display: grid; gap: 4px; min-width: 0; }
+.pos-coin b { overflow: hidden; color: var(--text); font: 600 17px/1.15 var(--type-display); letter-spacing: -.02em; text-overflow: ellipsis; }
+.pos-coin-sub { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pos-coin .pos-wallet { overflow: hidden; color: var(--text-3); font-size: var(--fs-label); font-weight: 500; text-overflow: ellipsis; }
+.pos-coin em { font-style: normal; }
+.pos-putin { color: var(--text-3); font: 500 var(--fs-label)/1.2 var(--type-data); }
+/* Side: a soft pill with an arrow and the word. */
+.pos-side {
+  display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px 0 6px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text-2);
+  font: 600 var(--fs-label)/1 var(--type-ui); white-space: nowrap;
+}
+.pos-side .num { margin-left: 3px; font-weight: 500; opacity: .85; }
+.pos-side.is-up { background: var(--up-soft); color: var(--up); }
+.pos-side.is-down { background: var(--down-soft); color: var(--down); }
+.pos-side.is-wait { color: var(--text-2); font-weight: 500; }
+
+.pos-dim { color: var(--text-2); }
+.pos-row.is-vault .pos-dim { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Liquidation: a slim meter (room left) and the distance in words. */
+.pos-liq { gap: 6px; }
+.pos-meter { position: relative; display: block; width: min(100%, 112px); height: 4px; overflow: hidden; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 9%, transparent); }
+.pos-meter i { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--text) 42%, transparent); transform-origin: left; transition: transform var(--t-slow) var(--ease-out); }
+.pos-liq.is-watch .pos-meter i { background: var(--warn); }
+.pos-liq.is-danger .pos-meter i { background: var(--down); }
+.pos-liq small { color: var(--text-2); }
+.pos-liq.is-watch small { color: var(--warn); }
+.pos-liq.is-danger small { color: var(--down); font-weight: 600; }
+.pos-liq-px { color: var(--text-3); font-weight: 400; }
+
+/* Target / stop chips. */
+.pos-row > .pos-tpsl { display: flex; flex-wrap: wrap; gap: 6px; white-space: normal; }
+.pos-chip {
+  display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 9px 0 7px; border-radius: var(--r-pill);
+  font: 500 var(--fs-label)/1 var(--type-data); white-space: nowrap;
+}
+.pos-chip.is-up { background: var(--up-soft); color: var(--up); }
+.pos-chip.is-down { background: var(--down-soft); color: var(--down); }
+
+.pos-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; overflow: visible !important; }
+
+.pos-product { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font: 500 var(--fs-meta)/20px var(--type-ui); }
+.pos-product.is-link {
+  min-height: 0; margin: 0; padding: 0; border: 0; border-radius: var(--r-xs); background: none; box-shadow: none; cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out);
+}
+.pos-product.is-link:hover { color: var(--accent); }
+/* ---------- Sheets (target/stop, margin, close all) ---------- */
+.pos-sheet-form { display: grid; gap: 22px; }
+.pos-sheet-line { margin: 0; color: var(--text-3); font-size: var(--fs-meta); }
+.pos-sheet-line.is-bad { color: var(--down); }
+.pos-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+
+/* ---------- Loading ---------- */
+.pos-skeleton { display: grid; padding: 8px clamp(18px, 1.6vw, 28px); }
+.pos-skeleton-row { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 48px); min-height: 72px; }
+.pos-skeleton-row + .pos-skeleton-row { border-top: 1px solid var(--line); }
+.pos-skeleton-cell { display: grid; gap: 7px; }
+.pos-skeleton-end { margin-left: auto; border-radius: var(--r-pill) !important; }
+
+/* The hero at half width (beside one position): figures over the chart, the money in two rows. */
+@container pos-hero (max-width: 760px) {
+  .pos-hero-top { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'figures span' 'chart chart'; }
+  .pos-hero-stats { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pos-hero-stats > div:nth-child(odd) { box-shadow: none; }
+  .pos-hero-stats > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+
+/* ---------- One position (or none): the portfolio and the position side by side ---------- */
+.pos-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr); gap: clamp(20px, 1.6vw, 28px); align-items: stretch; }
+.pos-top > .pos-hero { display: grid; }
+.pos-top > .pos-hero > .ui-card-body { display: grid; grid-template-rows: 1fr auto auto; }
+.pos-top > .pos-section { align-self: stretch; grid-template-rows: auto 1fr; }
+/* One position: both columns get a title line, so the portfolio card and the position card start level. */
+.pos-top.is-solo { grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr); grid-template-rows: auto 1fr; grid-template-areas: 'lhead rhead' 'hero cards'; row-gap: 14px; }
+.pos-top.is-solo > .pos-section { display: contents; }
+.pos-top.is-solo > .pos-top-head { grid-area: lhead; }
+.pos-top.is-solo > .pos-hero { grid-area: hero; }
+.pos-top.is-solo > .pos-section > .pos-section-head { grid-area: rhead; }
+.pos-top.is-solo > .pos-section > :is(.pos-card, .pos-empty) { grid-area: cards; }
+.pos-top .pos-card, .pos-top .pos-empty { height: 100%; }
+.pos-empty { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; min-height: 320px; }
+/* ---------- Position cards (Positions) ---------- */
+.pos-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr)); gap: clamp(16px, 1.4vw, 24px); align-items: start; }
+.pos-card {
+  --side: var(--text-3);
+  position: relative; isolation: isolate; display: grid; align-content: start; gap: 18px; min-width: 0; overflow: hidden;
+  padding: clamp(20px, 1.6vw, 26px); border-radius: var(--r-card);
+  background: var(--card-bg); box-shadow: var(--card-ring), var(--card-lift); color: var(--text);
+}
+.pos-card.is-long { --side: var(--up); }
+.pos-card.is-short { --side: var(--down); }
+.pos-card-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.pos-card-head .coin-icon { flex: none; border-radius: 50%; }
+.pos-card-head .pos-coin-text { flex: 1; }
+.pos-card-coin { color: var(--text); font: 600 22px/1.1 var(--type-display); letter-spacing: -.03em; }
+.pos-card-head .pos-coin-sub { flex-wrap: wrap; }
+.pos-card-head .pos-actions { flex: none; }
+.pos-card-label { color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.pos-card-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.pos-card-result .pos-card-label { flex-basis: 100%; }
+.pos-card-big { display: inline-flex; align-items: center; gap: 4px; color: var(--text); font: 600 clamp(34px, 2.6vw, 44px)/1 var(--type-display); letter-spacing: -.045em; font-feature-settings: 'tnum'; }
+.pos-card-big .pos-trend { width: 26px; height: 26px; }
+.pos-card-result.is-up .pos-card-big, .pos-card-result.is-up .pos-card-roe { color: var(--up); }
+.pos-card-result.is-down .pos-card-big, .pos-card-result.is-down .pos-card-roe { color: var(--down); }
+.pos-card-roe { font: 500 var(--fs-ui)/1 var(--type-data); }
+.pos-card-roe small { color: var(--text-3); font: 400 var(--fs-label)/1 var(--type-ui); }
+.pos-card-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-radius: var(--r-lg); background: color-mix(in srgb, var(--bg-sunken) 55%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.pos-card-facts > div { display: grid; gap: 4px; min-width: 0; padding: 12px 14px; }
+.pos-card-facts > div + div { box-shadow: inset 1px 0 0 var(--line); }
+.pos-card-facts dt { color: var(--text-3); font-size: var(--fs-label); }
+.pos-card-facts dd { margin: 0; overflow: hidden; color: var(--text); font: 500 var(--fs-body)/1.2 var(--type-data); text-overflow: ellipsis; white-space: nowrap; }
+.pos-card-facts dd.pos-card-sub { color: var(--text-3); font-size: var(--fs-label); }
+.pos-card-liq { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 14px; }
+.pos-card-liqtext { justify-self: end; color: var(--text-2); font: 500 var(--fs-meta)/1 var(--type-data); }
+.pos-card-liqtext small { color: var(--text-3); font-size: var(--fs-label); font-weight: 400; }
+.pos-card-liq.is-watch .pos-card-liqtext { color: var(--warn); }
+.pos-card-liq.is-danger .pos-card-liqtext { color: var(--down); font-weight: 600; }
+.pos-meter.is-wide { grid-column: 1 / -1; width: 100%; height: 6px; }
+.pos-card-liq.is-watch .pos-meter i { background: var(--warn); }
+.pos-card-liq.is-danger .pos-meter i { background: var(--down); }
+.pos-card-liq.is-calm .pos-meter i { background: color-mix(in srgb, var(--up) 70%, var(--text-3)); }
+.pos-card-guards .gd-row { padding: 0; min-height: 0; }
+.pos-card-shares { display: grid; gap: 2px; padding-top: 16px; border-top: 1px solid var(--line); }
+.pos-card-shares > .pos-card-label { margin-bottom: 4px; }
+/* One product's share: its tile, name and money, its result; chips and actions under. */
+.pos-share { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 8px; padding: 10px 0; }
+.pos-share + .pos-share { border-top: 1px dashed var(--line); }
+.pos-share-text { display: grid; gap: 3px; min-width: 0; }
+.pos-share-text small { overflow: hidden; color: var(--text-3); font-size: var(--fs-label); text-overflow: ellipsis; white-space: nowrap; }
+.pos-share-result { display: inline-flex; align-items: center; gap: 3px; font: 500 var(--fs-ui)/1 var(--type-data); }
+.pos-share-foot { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pos-share-foot .pos-tpsl { display: flex; gap: 6px; }
+.pos-share-foot .pos-tpsl:empty { display: none; }
+.pos-share-foot:has(> .pos-tpsl:empty) { justify-content: flex-end; }
+
+.pos-bucket .pb-icon { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Spaces (owner, 7 Dec 2026): one slim panel per Space, a line per position that opens in place ---------- */
+.pos-spaces { display: grid; gap: clamp(14px, 1.2vw, 20px); }
+.pos-space {
+  display: grid; min-width: 0; overflow: hidden; border-radius: var(--r-card);
+  background: var(--card-bg); box-shadow: var(--card-ring), var(--card-lift); color: var(--text);
+}
+.pos-space-head { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 16px clamp(18px, 1.5vw, 24px); border-bottom: 1px solid var(--line); }
+.pos-space-name { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.pos-space-name b { overflow: hidden; color: var(--text); font: 600 var(--fs-lead)/1.2 var(--type-display); letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+.pos-space-name small { color: var(--text-3); font-size: var(--fs-label); }
+.pos-space-figures { display: flex; flex: none; gap: clamp(18px, 2vw, 32px); }
+.pos-space-fig { display: grid; justify-items: end; gap: 2px; }
+.pos-space-fig small { color: var(--text-3); font: 400 var(--fs-label)/1.2 var(--type-ui); }
+.pos-space-fig b { color: var(--text); font: 600 var(--fs-ui)/1.2 var(--type-data); }
+.pos-space-fig.is-up b { color: var(--up); }
+.pos-space-fig.is-down b { color: var(--down); }
+.pos-space-lines { display: grid; }
+.pos-space-none { margin: 0; padding: 18px clamp(18px, 1.5vw, 24px); color: var(--text-3); font-size: var(--fs-meta); }
+
+.pos-line { --side: var(--text-3); position: relative; min-width: 0; }
+.pos-line + .pos-line { border-top: 1px solid var(--line); }
+.pos-line.is-long { --side: var(--up); }
+.pos-line.is-short { --side: var(--down); }
+
+/*
+ * The positions table (owner, 7 Dec 2026: "so much empty space … build something properly"): one grid for the labels
+ * and every row, spread over the panel's whole width. Position | Size | Entry | Price | Result | Margin | Liquidation |
+ * Close + chevron. Narrower windows drop Entry and Margin, then Price; phones keep the coin and the result.
+ */
+.pos-space {
+  --pad-x: clamp(18px, 1.5vw, 24px);
+  --line-gap: clamp(12px, 1.4vw, 28px);
+  --line-cols: minmax(190px, 1.5fr) minmax(104px, 1fr) minmax(84px, .85fr) minmax(96px, .9fr) minmax(108px, 1fr) minmax(92px, .85fr) minmax(150px, 1.25fr) 128px;
+}
+.pos-line-head, .pos-line-main { display: grid; grid-template-columns: var(--line-cols); column-gap: var(--line-gap); align-items: center; padding-inline: var(--pad-x); }
+.pos-line-head { padding-block: 10px 9px; border-bottom: 1px solid var(--line); color: var(--text-3); font: 500 var(--fs-label)/1.2 var(--type-ui); }
+.pos-line-head > span { text-align: right; white-space: nowrap; }
+.pos-line-head > .is-coin { padding-left: 44px; text-align: left; }
+.pos-line-main { min-height: 66px; padding-block: 10px; cursor: pointer; transition: background-color var(--t-fast) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .pos-line-main:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+}
+.pos-line-coin { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.pos-line-coin .coin-icon { flex: none; border-radius: 50%; }
+.pos-line-name { display: grid; gap: 5px; min-width: 0; }
+.pos-line-name b { overflow: hidden; color: var(--text); font: 600 var(--fs-ui)/1.15 var(--type-display); letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+.pos-line-name .pos-coin-sub { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
+/* Where it came from: each product's small tile, side by side (never overlapping). */
+.pos-line-from { display: inline-flex; flex: none; align-items: center; gap: 4px; }
+.pos-line-from small { color: var(--text-3); font-size: var(--fs-label); }
+.pos-line-cell { display: grid; justify-items: end; gap: 4px; min-width: 0; }
+.pos-line-cell > .num:first-child { display: inline-flex; align-items: center; gap: 2px; color: var(--text); font: 500 var(--fs-ui)/1.15 var(--type-data); white-space: nowrap; }
+.pos-line-cell small { color: var(--text-3); font: 400 var(--fs-label)/1.15 var(--type-data); white-space: nowrap; }
+.pos-line-cell small.is-up { color: var(--up); }
+.pos-line-cell small.is-down { color: var(--down); }
+.pos-line-cell.is-result.is-up > .num:first-child, .pos-line-cell.is-result.is-up small { color: var(--up); }
+.pos-line-cell.is-result.is-down > .num:first-child, .pos-line-cell.is-result.is-down small { color: var(--down); }
+.pos-line-cell .pos-trend { width: 14px; height: 14px; }
+.pos-line-cell.is-span { grid-column: 2 / -2; justify-items: start; }
+.pos-line-liq { display: grid; justify-items: end; gap: 7px; min-width: 0; }
+.pos-line-liq .pos-meter { width: min(100%, 140px); }
+.pos-line-liq small { color: var(--text-3); font: 400 var(--fs-label)/1 var(--type-data); white-space: nowrap; }
+.pos-line-liq small b { color: var(--text-2); font-weight: 600; }
+.pos-line-liq.is-watch .pos-meter i { background: var(--warn); }
+.pos-line-liq.is-watch small b { color: var(--warn); }
+.pos-line-liq.is-danger .pos-meter i { background: var(--down); }
+.pos-line-liq.is-danger small b { color: var(--down); }
+.pos-line-liq.is-calm .pos-meter i { background: color-mix(in srgb, var(--up) 70%, var(--text-3)); }
+.pos-line-end { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.pos-line-toggle {
+  display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--text-3); cursor: pointer; transition: background-color var(--t-fast), color var(--t-fast);
+}
+.pos-line-toggle:hover { background: var(--surface); color: var(--text); }
+.pos-line-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pos-line-chev { transition: transform var(--t-base) var(--ease-out); }
+.pos-line.is-open .pos-line-chev { transform: rotate(180deg); }
+.pos-line.is-open .pos-line-toggle { color: var(--text); }
+/* An opened row and its extras read as one unit. */
+.pos-line.is-open { background: color-mix(in srgb, var(--text) 2.5%, transparent); }
+:root[data-theme='light'] .pos-line.is-open { background: color-mix(in srgb, var(--text) 2.2%, transparent); }
+
+/*
+ * Opened (owner, 7 Dec 2026: the opened row must "continue the nice design"): more rows of the same table. Each product
+ * the position came from is a sub-row in the same columns, indented under the coin's name with a quiet guide line;
+ * then one slim strip with the switches and Share / Add margin. No wells, no boxes.
+ */
+/* One column the row's width: an auto track grew to the widest sub-row on phones and ran off the card. */
+.pos-line-detail { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding-bottom: 6px; }
+.pos-sub {
+  position: relative; display: grid; grid-template-columns: var(--line-cols); column-gap: var(--line-gap); align-items: center;
+  min-height: 54px; padding: 6px var(--pad-x);
+}
+/* The guide: a hairline down from the coin, a short elbow into each sub-row. */
+.pos-sub::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--pad-x) + 15px); width: 1px; background: var(--line-strong);
+}
+.pos-sub:last-of-type::before { bottom: 50%; }
+.pos-sub::after {
+  content: ''; position: absolute; top: 50%; left: calc(var(--pad-x) + 15px); width: 16px; height: 1px; background: var(--line-strong);
+}
+.pos-sub-name { display: flex; align-items: center; gap: 12px; min-width: 0; padding-left: 44px; }
+.pos-sub-name .ui-gicon { flex: none; }
+.pos-sub .pos-line-name > :first-child { overflow: hidden; color: var(--text); font: 500 var(--fs-meta)/1.2 var(--type-ui); text-overflow: ellipsis; white-space: nowrap; }
+.pos-sub .pos-product.is-link { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.pos-sub .pos-product.is-link:hover { color: var(--accent); }
+.pos-sub .pos-line-name small { display: inline-flex; align-items: center; gap: 4px; overflow: hidden; color: var(--text-3); font: 400 var(--fs-label)/1.2 var(--type-data); text-overflow: ellipsis; white-space: nowrap; }
+.pos-sub .pos-line-cell > .num:first-child { font-size: var(--fs-meta); font-weight: 400; color: var(--text-2); }
+.pos-sub .pos-line-cell.is-result.is-up > .num:first-child { color: var(--up); }
+.pos-sub .pos-line-cell.is-result.is-down > .num:first-child { color: var(--down); }
+.pos-sub-tpsl { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; }
+.pos-sub-tpsl > small { color: var(--text-3); font-size: var(--fs-label); white-space: nowrap; }
+.pos-sub .pos-line-end { gap: 4px; }
+
+/* The strip: hidden columns' figures (narrow windows), the switches, then Share / Add margin at the end. */
+.pos-line-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 8px var(--pad-x) 12px calc(var(--pad-x) + 44px); }
+.pos-line-guards { display: contents; }
+.pos-line-guards .gd-row { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; min-height: 0; padding: 0; }
+.pos-line-strip > .pos-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.pos-line-facts { display: none; flex-wrap: wrap; gap: 6px 18px; margin: 0; }
+.pos-line-facts > div { display: none; align-items: baseline; gap: 6px; }
+.pos-line-facts dt { color: var(--text-3); font-size: var(--fs-label); }
+.pos-line-facts dd { margin: 0; color: var(--text); font: 500 var(--fs-meta)/1.2 var(--type-data); white-space: nowrap; }
+.pos-close-phone.ui-button { display: none; }
+@media (prefers-reduced-motion: reduce) { .pos-line-chev, .pos-line-main, .pos-line-toggle { transition: none; } }
+
+/*
+ * The table follows its panel's width (container queries), so it fits the Positions page and the Trade screen's dock
+ * alike: narrower drops Entry and Margin, then Price (their figures move into the opened row); narrowest keeps the coin
+ * and the result.
+ */
+.pos-space { container: pos-table / inline-size; }
+@container pos-table (max-width: 1120px) {
+  .pos-space-lines { --line-cols: minmax(170px, 1.5fr) minmax(100px, 1fr) minmax(96px, .9fr) minmax(108px, 1fr) minmax(140px, 1.2fr) 120px; }
+  :is(.pos-line-main, .pos-line-head, .pos-sub) > :is(.is-entry, .is-margin) { display: none; }
+  .pos-line-facts { display: flex; }
+  .pos-line-facts > :is(.is-entry, .is-margin) { display: flex; }
+}
+@container pos-table (max-width: 860px) {
+  .pos-space-lines { --line-cols: minmax(150px, 1.4fr) minmax(96px, 1fr) minmax(104px, 1fr) minmax(120px, 1.1fr) 112px; }
+  :is(.pos-line-main, .pos-line-head, .pos-sub) > .is-price { display: none; }
+  .pos-line-facts > .is-price { display: flex; }
+}
+@container pos-table (max-width: 620px) {
+  .pos-line-head { display: none; }
+  .pos-space-lines { --line-cols: minmax(0, 1fr) auto auto; }
+  :is(.pos-line-main, .pos-sub) > :is(.pos-line-cell:not(.is-result), .pos-line-liq, .pos-sub-tpsl, span:empty) { display: none; }
+  .pos-sub-name { padding-left: 30px; }
+  .pos-line-cell.is-span { display: grid; grid-column: auto; }
+  .pos-line-main .pos-close { display: none; }
+  .pos-close-phone.ui-button { display: inline-flex; }
+  .pos-line-facts > :is(.is-size, .is-liq) { display: flex; }
+  .pos-line-strip { padding-left: var(--pad-x); }
+  .pos-line-strip > .pos-actions { margin-left: 0; }
+}
+@media (max-width: 720px) {
+  .pos-space-head { flex-wrap: wrap; }
+  .pos-space-figures { width: 100%; justify-content: flex-start; padding-left: 50px; }
+  .pos-space-fig { justify-items: start; }
+}
+/* Inside another card (the Trade screen's dock): no surface of its own, the dock's padding. */
+.pos-space.is-bare { --pad-x: 10px; margin-inline: -10px; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+
+/* ---------- Signed out: an example portfolio, blurred, under a centred sign-in card ---------- */
+.pos-preview { position: relative; display: grid; isolation: isolate; contain: paint; border-radius: var(--r-card); }
+.pos-preview-art.pos-top { grid-template-columns: minmax(0, 1fr); }
+.pos-preview-card { display: grid; }
+.pos-preview-art {
+  pointer-events: none; user-select: none;
+  filter: blur(5px) saturate(.9); opacity: .6;
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%); mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+}
+.pos-signin {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -54%); z-index: 1;
+  display: grid; justify-items: center; gap: 14px; width: min(440px, calc(100% - 32px)); text-align: center;
+  box-shadow: var(--card-ring), 0 40px 100px -30px rgb(0 0 0 / 70%);
+}
+:root[data-theme='light'] .pos-signin { box-shadow: var(--card-ring), 0 40px 80px -30px rgb(40 32 20 / 30%); }
+.pos-signin > .ui-card-body { display: grid; justify-items: center; gap: 14px; }
+:root:root .pos-signin h2 { margin: 4px 0 0; color: var(--text); font: 600 var(--fs-h2)/1.1 var(--type-display); letter-spacing: -.035em; }
+.pos-signin p { margin: 0 0 6px; color: var(--text-2); font-size: var(--fs-body); line-height: 1.55; }
+.pos-signin-note { color: var(--text-3); font-size: var(--fs-label); }
+
+@media (max-width: 1180px) {
+  .pos-top { grid-template-columns: minmax(0, 1fr); }
+  .pos-top.is-solo { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'lhead' 'hero' 'rhead' 'cards'; }
+  .pos-top.is-solo > .pos-section > .pos-section-head { margin-top: 16px; }
+  .pos-row { column-gap: 14px; grid-template-columns: minmax(160px, 1.3fr) minmax(90px, .8fr) minmax(100px, .85fr) minmax(100px, .9fr) minmax(104px, .9fr) minmax(200px, auto); }
+  .pos-liq-px { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pos-live.is-live i { animation: none; }
+  .pos-meter i { transition: none; }
+}
+.pos-card .pos-card-big { font-family: var(--type-display); }
+.pos-share-foot { justify-content: flex-end; }
+.pos-share-foot:has(> .pos-tpsl:not(:empty)) { justify-content: space-between; }
+:root[data-theme='light'] .pos-page .ui-skeleton { background-color: #eae4d6; background-image: linear-gradient(90deg, #eae4d6 0%, #f5f1e8 50%, #eae4d6 100%); }
+:root[data-theme='light'] .pos-preview-art { opacity: .8; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  .pos-section-head { flex-wrap: wrap; row-gap: 10px; }
+  .pos-sort { order: 3; display: flex; width: 100%; margin-left: 0; }
+  .pos-sort .ui-segment { flex: 1; padding-inline: 6px; }
+  .pos-exposure-head { flex-wrap: wrap; row-gap: 6px; }
+  .pos-exposure-split { white-space: nowrap; }
+  /* The three facts as rows: label left, figure right (three columns are too tight to read). */
+  .pos-card-facts { grid-template-columns: minmax(0, 1fr); }
+  .pos-card-facts > div { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; padding: 10px 14px; }
+  .pos-card-facts > div + div { box-shadow: inset 0 1px 0 var(--line); }
+  .pos-card-facts dt { grid-row: span 2; }
+  .pos-card-facts dd { text-align: right; }
+  .pos-card { padding: 18px; }
+}
+
+/* Halve confirm (coin-trade.tsx HalveSheet): three facts, label left, value right. */
+.pos-sheet-facts { display: grid; gap: 10px; margin: 0; }
+.pos-sheet-facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.pos-sheet-facts > div:last-child { padding-bottom: 0; border-bottom: 0; }
+.pos-sheet-facts dt { color: var(--text-3); font-size: var(--fs-label); }
+.pos-sheet-facts dd { margin: 0; color: var(--text); font-weight: 500; }
+
+/* Exposure, one piece per coin with its label centred under it (PortfolioHero Exposure). */
+.pos-exposure-segs { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.pos-exposure-segs li { display: grid; flex-basis: 0; justify-items: center; align-content: start; gap: 4px; min-width: 0; text-align: center; }
+.pos-exposure-segs li > i { width: 100%; height: 8px; margin-bottom: 4px; }
+.pos-exposure-name { display: inline-flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; overflow: hidden; color: var(--text-2); font-size: var(--fs-meta); font-weight: 500; white-space: nowrap; }
+.pos-exposure-segs .num { color: var(--text-3); font-size: var(--fs-label); }
+
+/* Portfolio (owner, 9 Dec 2026): every Space or one, chosen above the figures; the value as a sum under the stats. */
+.pos-hero-scope { display: flex; padding: clamp(16px, 1.4vw, 22px) clamp(24px, 2vw, 36px) 0; }
+.pos-hero-stats dd small { margin-left: 6px; }
+.pos-hero-sum { margin: 0; padding: 12px clamp(24px, 2vw, 36px) 16px; border-top: 1px solid var(--line); color: var(--text-3); font: 500 var(--fs-label)/1.4 var(--type-ui); }

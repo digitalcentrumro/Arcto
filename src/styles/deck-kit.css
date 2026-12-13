@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Deck kit: the one control language of the desktop frame (<html data-desk='deck'>, desktop widths).
+   Every product uses these same pieces, so no page can drift from another:
+
+     tab / switch     text; the chosen one bright with a short mint light line under it
+     option           text; the chosen one mint with a mint underline
+     main action      mint text over a glowing mint light line that stretches on hover (no filled block)
+     quiet action     plain text, brightens on hover
+     field            an underline that turns mint on focus (no filled or outlined box)
+     tag              coloured text (no pill)
+     section          sits on the stage, split from the next by a thin line (no card)
+     page title       one size on every product
+
+   Loaded after controls.css and the page stylesheets, and scoped under :root[data-desk='deck'] .app-shell so it
+   wins over each page's own rules. Phones keep their own language (the *-mobile.css files).
+   ========================================================================== */
+@media (min-width: 861px) {
+
+  /* ---------- Main action ---------- */
+  :root[data-desk='deck'] .app-shell :is(.primary-button, .wallet-button:not(.is-connected)) {
+    position: relative;
+    border: 0;
+    border-radius: 0;
+    background: radial-gradient(60% 100% at 50% 100%, color-mix(in oklab, var(--mint) 12%, transparent), transparent);
+    box-shadow: none;
+    color: var(--mint);
+    font-weight: 700;
+    text-shadow: 0 0 18px color-mix(in oklab, var(--mint) 40%, transparent);
+    transition: color var(--t-base), background var(--t-base), transform var(--t-fast) var(--ease-out);
+  }
+  :root[data-desk='deck'] .app-shell :is(.primary-button, .wallet-button)::before { content: none; }
+  :root[data-desk='deck'] .app-shell :is(.primary-button, .wallet-button:not(.is-connected))::after {
+    content: '';
+    position: absolute;
+    inset: auto auto 0 50%;
+    width: 46%;
+    height: 2px;
+    translate: -50% 0;
+    border-radius: var(--r-hair);
+    background: linear-gradient(90deg, transparent, var(--mint) 20%, var(--mint) 80%, transparent);
+    box-shadow: 0 0 14px var(--mint-glow);
+    transition: width 520ms var(--ease-spring);
+  }
+  :root[data-desk='deck'] .app-shell :is(.primary-button, .wallet-button:not(.is-connected)):not(:disabled):hover { background: radial-gradient(75% 120% at 50% 100%, color-mix(in oklab, var(--mint) 20%, transparent), transparent); box-shadow: none; color: var(--text); transform: none; }
+  :root[data-desk='deck'] .app-shell :is(.primary-button, .wallet-button:not(.is-connected)):not(:disabled):hover::after { width: 100%; }
+  :root[data-desk='deck'] .app-shell :is(.primary-button, .wallet-button):not(:disabled):active { transform: scale(.98); }
+  :root[data-desk='deck'] .app-shell .primary-button:disabled { background: none; color: var(--text-3); text-shadow: none; opacity: 1; }
+  :root[data-desk='deck'] .app-shell .primary-button:disabled::after { background: var(--line-strong); box-shadow: none; }
+  /* Signed in: the wallet is its avatar and address, no capsule. */
+  :root[data-desk='deck'] .app-shell .wallet-button.is-connected { padding-inline: 4px 2px; border-radius: 0; background: none; box-shadow: none; }
+  :root[data-desk='deck'] .app-shell .wallet-button.is-connected:hover { background: none; box-shadow: none; color: var(--mint); }
+
+  /* ---------- Quiet actions ---------- */
+  :root[data-desk='deck'] .app-shell :is(.secondary-button, .ghost-button), :root[data-desk='deck'] .app-shell :is(.tk-channel-btn, .st-refresh, .lt-buy) {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--text-2);
+    font-weight: 700;
+    transition: color var(--t-base);
+  }
+  :root[data-desk='deck'] .app-shell :is(.secondary-button, .ghost-button):not(:disabled):hover, :root[data-desk='deck'] .app-shell :is(.tk-channel-btn, .st-refresh, .lt-buy):not(:disabled):hover { background: none; box-shadow: none; color: var(--mint); transform: none; }
+  :root[data-desk='deck'] .app-shell :is(.lt-buy, .tk-channel-btn:not(.is-quiet)) { color: var(--mint); }
+  :root[data-desk='deck'] .app-shell .icon-button { background: none; box-shadow: none; }
+  :root[data-desk='deck'] .app-shell .icon-button:hover { background: none; color: var(--mint); }
+
+  /* ---------- Fields ---------- */
+  :root[data-desk='deck'] .app-shell :is(input:not([type='checkbox'], [type='radio'], [type='range'], .pico-check), select, textarea) {
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: inset 0 -1px 0 var(--line-strong);
+  }
+  :root[data-desk='deck'] .app-shell :is(input:not([type='checkbox'], [type='radio'], [type='range'], .pico-check), select, textarea):hover { box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--mint) 50%, var(--line-strong)); }
+  :root[data-desk='deck'] .app-shell :is(input:not([type='checkbox'], [type='radio'], [type='range'], .pico-check), select, textarea):focus { box-shadow: inset 0 -1px 0 var(--mint), 0 10px 18px -14px var(--mint-glow); outline: 0; }
+
+  /* ---------- Tags ---------- */
+  :root[data-desk='deck'] .app-shell .chip { padding: 0; border-radius: 0; background: none; box-shadow: none; font-weight: 700; }
+
+  /* ---------- Page title: one size everywhere ---------- */
+  :root[data-desk='deck'] .app-shell .page-wrap h1 { font-size: 34px; font-weight: 600; letter-spacing: -.045em; line-height: 1.08; }
+  :root[data-desk='deck'] .app-shell .page-wrap h1 + p { max-width: 68ch; margin-top: 8px; color: var(--text-2); font-size: 15px; }
+  :root[data-desk='deck'] .app-shell .page-heading { margin-bottom: 20px; }
+}
+
+/* ==========================================================================
+   Main action, solid (owner's choice, 21 Nov 2026): a filled button in its colour with dark text and small corners.
+   Mint for the main action (Connect wallet, Swap, Place order, Follow, Check, Confirm…); green / red for direction
+   actions (Up / Down, Long / Short). Slightly brighter with a soft glow on hover, dim grey when it can't act.
+   This is the only filled shape in the frame: tabs, chips and active states stay text + light line.
+   ========================================================================== */
+@media (min-width: 861px) {
+  :root[data-desk='deck'] .app-shell :is(.primary-button, .wallet-button:not(.is-connected), .ps-up, .ps-down, .perps-submit, .trade-submit) {
+    --deck-solid: var(--accent);
+    --deck-solid-hover: var(--accent-strong);
+    border: 0 !important;
+    border-radius: var(--r-sm) !important;
+    background: var(--deck-solid) !important;
+    box-shadow: none !important;
+    color: var(--mint-ink) !important;
+    font-weight: 700 !important;
+    letter-spacing: -.01em;
+    text-shadow: none !important;
+    transition: filter var(--t-fast), box-shadow var(--t-base), transform var(--t-fast) var(--ease-out), background var(--t-base) !important;
+  }
+  
+  
+  :root[data-desk='deck'] .app-shell :is(.primary-button, .wallet-button:not(.is-connected), .ps-up, .ps-down, .perps-submit, .trade-submit)::after { content: none !important; }
+  :root[data-desk='deck'] .app-shell :is(.primary-button, .wallet-button:not(.is-connected), .ps-up, .ps-down, .perps-submit, .trade-submit):not(:disabled):hover {
+    /* Arcto: hover = accent-strong, no glow. */
+    background: var(--deck-solid-hover) !important;
+    box-shadow: none !important;
+    color: var(--mint-ink) !important;
+    filter: none;
+    transform: none;
+  }
+  :root[data-desk='deck'] .app-shell :is(.primary-button, .wallet-button:not(.is-connected), .ps-up, .ps-down, .perps-submit, .trade-submit):not(:disabled):active { filter: none; transform: scale(.98); }
+  :root[data-desk='deck'] .app-shell :is(.primary-button, .ps-up, .ps-down, .perps-submit, .trade-submit):disabled {
+    background: var(--surface) !important;
+    box-shadow: none !important;
+    color: var(--text-3) !important;
+    filter: none;
+    opacity: 1 !important;
+  }
+  /* Header: a compact solid button. */
+  /* Connect wallet / Sign in: a bigger, easier target in the header (24 Nov 2026: was 36px, 13.5px). */
+  :root[data-desk='deck'] .app-shell .site-header .wallet-button:not(.is-connected) { min-height: 42px; padding: 0 22px; font-size: 14px; }
+  :root[data-desk='deck'] .app-shell .site-header .wallet-button.is-connected { min-height: 42px; font-size: 14px; gap: 10px; }
+  :root[data-desk='deck'] .app-shell .site-header .wallet-button.is-connected .wallet-avatar { width: 28px; height: 28px; }
+  /* Text-only actions that happen to use .primary-button (Activity's export row) stay text. */
+  
+  
+}

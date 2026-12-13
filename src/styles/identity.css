@@ -1,0 +1,108 @@
+/* ==========================================================================
+   Public identity, v3 "Polar": avatars, names, the creator page (/p/<name>), the Copy trades and Go live windows.
+   Tokens only, both themes. The creator page: one hero card (a strip of sky, the face, @name, the actions, five figures
+   on hairlines), then the closed trades in one card with result chips.
+   ========================================================================== */
+
+/* ---------- Avatars and names ---------- */
+.idp-avatar {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; border-radius: 50%; color: var(--accent);
+  background: radial-gradient(120% 90% at 30% 15%, color-mix(in srgb, currentColor 24%, transparent), transparent 70%), color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+.idp-avatar.is-up { color: var(--up); }
+.idp-avatar.is-warn { color: var(--warn); }
+.idp-avatar.is-anon { color: var(--text-3); }
+.idp-avatar svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.idp-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--text); font: 500 15px/20px var(--type-ui); text-decoration: none; }
+.idp-name.is-md { font-size: 16px; gap: 10px; }
+a.idp-name:hover { color: var(--accent-strong); }
+.idp-name.is-anon { color: var(--text-3); }
+
+/* ---------- Creator page (/p/<name>). Prefix cr-. ---------- */
+.cr { display: grid; gap: clamp(16px, 1.4vw, 24px); width: 100%; max-width: 1040px; margin: 0 auto; padding: clamp(24px, 2.4vw, 48px) var(--app-gutter, 32px) 72px; }
+.cr.is-empty { padding-top: 96px; }
+
+.cr-hero {
+  position: relative; display: grid; gap: 0; overflow: hidden;
+  border-radius: var(--r-card); background: var(--card-fill); box-shadow: var(--card-edge), var(--card-lift);
+}
+.cr-hero-sky {
+  position: absolute; inset: 0 0 auto; height: 150px; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aurora-2) 6%, transparent), transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent); mask-image: linear-gradient(180deg, #000 40%, transparent);
+}
+.cr-hero-main {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: clamp(18px, 1.6vw, 28px);
+  padding: clamp(56px, 5vw, 80px) clamp(24px, 2.2vw, 36px) clamp(20px, 1.6vw, 28px);
+}
+.cr-hero.is-loading { padding-bottom: 24px; }
+.cr-hero.is-loading .cr-hero-main { grid-template-columns: auto 1fr; align-items: center; }
+.cr-hero.is-loading > .ui-skeleton { margin: 0 clamp(24px, 2.2vw, 36px); width: auto; }
+.cr-loading-lines { display: grid; gap: 10px; }
+.cr-hero-face { display: inline-flex; border-radius: 50%; box-shadow: 0 0 0 5px var(--bg-raised), 0 0 0 7px color-mix(in srgb, var(--hue, var(--accent)) 60%, transparent); }
+.cr-hero-text { display: grid; justify-items: start; gap: 8px; min-width: 0; padding-bottom: 4px; }
+:root:root .cr-name { max-width: 100%; margin: 0; overflow: hidden; color: var(--text); font: 600 var(--fs-title)/1 var(--type-display); letter-spacing: -.045em; text-overflow: ellipsis; white-space: nowrap; }
+.cr-since { margin: 0; color: var(--text-3); font-size: var(--fs-ui); }
+.cr-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding-bottom: 4px; }
+.cr-note { position: relative; margin: 0 clamp(24px, 2.2vw, 36px) 16px; padding: 10px 14px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--text) 4%, transparent); color: var(--text-2); font-size: var(--fs-meta); }
+
+.cr-stats { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); }
+.cr-stats > div { display: grid; gap: 6px; padding: clamp(16px, 1.4vw, 22px) clamp(18px, 1.6vw, 28px); }
+.cr-stats > div + div { border-left: 1px solid var(--line); }
+.cr-stats dt { color: var(--text-3); font: 500 var(--fs-label)/1.3 var(--type-ui); }
+.cr-stats > div:first-child dd { color: var(--hue, var(--text)); }
+.cr-stats dd { margin: 0; color: var(--text); font: 600 clamp(24px, 1.8vw, 32px)/1.05 var(--type-display); letter-spacing: -.04em; }
+.cr-stats dd .num { font-family: var(--type-display); }
+
+.cr-calls .ui-card-head { margin-bottom: 4px; }
+.cr-h2 { display: flex; align-items: baseline; gap: 10px; margin: 0; color: var(--text); font: 600 var(--fs-h3)/1.2 var(--type-display); letter-spacing: -.025em; }
+.cr-count { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 8px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text-2); font-size: var(--fs-label); font-weight: 600; letter-spacing: 0; }
+.cr-call.ui-row { min-height: 64px; }
+.cr-call-mark { display: inline-flex; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.cr-call-title { display: inline-flex; align-items: center; gap: 10px; }
+.cr-call-title b { font-weight: 600; letter-spacing: -.01em; }
+.cr-calls .ui-card-foot { justify-content: center; }
+.cr-more { justify-self: center; }
+.cr-fine { margin: 0; color: var(--text-3); font-size: var(--fs-label); text-align: center; }
+
+@media (max-width: 980px) {
+  .cr-hero-main { grid-template-columns: auto minmax(0, 1fr); }
+  .cr-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .cr-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cr-stats > div:nth-child(4) { border-left: 0; }
+  .cr-stats > div:nth-child(n + 4) { border-top: 1px solid var(--line); }
+}
+
+/* ---------- Copy trades window. Prefix fo-. ---------- */
+.fo-body { display: grid; gap: 0; }
+.fo-new { display: inline-flex; align-items: center; gap: 4px; }
+.fo-line { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 0; color: var(--text-2); font-size: var(--fs-meta); line-height: 1.45; }
+.fo-line .ui-icon { margin-top: 2px; flex: none; }
+.fo-line.is-warn { padding: 10px 12px; border-radius: var(--r-sm); background: var(--warn-soft); color: var(--warn); }
+.fo-auto { margin-top: 10px; }
+.fo-fine { margin: 16px 0 0; color: var(--text-3); font-size: var(--fs-label); line-height: 1.45; text-align: center; }
+
+/* ---------- Go live window (On air's preview + ticket side by side). Prefix gl-. ---------- */
+.gl-frame { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: clamp(20px, 2vw, 32px); align-items: start; }
+.gl-stage { display: grid; gap: 14px; min-width: 0; }
+.gl-caption { margin: 0; color: var(--text-3); font-size: var(--fs-meta); }
+/* The sheet's title says Go live: the parts' own headings are left out here (GoLiveSheet). */
+.gl-stage .mt-stagehead, .gl-ticket .mt-sentence { display: none; }
+/* The settings: their own card, level with the top of the previews. */
+.gl-ticket {
+  display: grid; gap: 4px; position: sticky; top: 0; padding: 22px 22px 20px; border-radius: 20px;
+  background: color-mix(in srgb, var(--text) 3.5%, var(--bg-raised)); box-shadow: inset 0 0 0 1px var(--line);
+}
+.gl-ticket-head { display: grid; gap: 4px; padding-bottom: 10px; }
+.gl-ticket-head h3 { margin: 0; color: var(--text); font: 600 17px/1.3 var(--type-ui); letter-spacing: -.01em; }
+.gl-ticket-head p { margin: 0; color: var(--text-3); font-size: var(--fs-meta); }
+.gl-ticket .mt-go { margin-top: 18px; }
+.gl-risk { margin: 12px 0 0; color: var(--text-3); font-size: var(--fs-meta); text-align: center; }
+@media (max-width: 860px) { .gl-frame { grid-template-columns: minmax(0, 1fr); } .gl-ticket { position: static; } }
+
+/* The trader's fee tier beside the name (TierBadge.tsx), on the name's line. */
+:root:root .cr-name:has(.cr-tier) { display: flex; align-items: center; gap: 14px; }
+.cr-name .cr-tier { flex: none; height: 26px; padding: 0 11px 0 8px; font-size: 14px; letter-spacing: 0; }
+.cr-name .cr-tier svg { width: 14px; height: 14px; }

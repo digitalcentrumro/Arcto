@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Arcto v4 mark (src/components/brand/logo-paths.ts): a summit "A" in white on Electric Blue, the same in both themes. -->
+  <rect width="100" height="100" rx="27" fill="#2F6BFF"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 75L50 23L77 75" stroke-width="12.5"/>
+    <path d="M43.5 61L50 54.5L56.5 61" stroke-width="7" opacity=".55"/>
+  </g>
+</svg>

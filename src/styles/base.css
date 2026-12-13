@@ -1,0 +1,333 @@
+/* ==========================================================================
+   Arcto design system — tokens, primitives and motion.
+   Pages build on these; see DESIGN.md for the rules.
+   ========================================================================== */
+
+@layer reset;
+
+@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+:root {
+  color-scheme: dark;
+
+  /* Type */
+  --sans: 'Inter', ui-sans-serif, system-ui, sans-serif;            /* final values: arcto.css (--type-ui) */
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace; /* arcto.css (--type-code) */
+
+  /* Colours (surfaces, lines, text, accent, up/down/warn, shadows) live in arcto.css: Aurora Night here on :root,
+     Arctic Day on :root[data-theme='light']. --mint* are aliases of Arcto's --accent*. */
+
+  /* Shape: --r-xs .. --r-xl, --r-pill and --shadow-* come from arcto.css (one --radius knob, data-radius on <html>). */
+
+  /* Motion: fast, decisive ease-out; a little spring for things you touch. */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 360ms;
+
+  /* Layout */
+  --page-max: 1180px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 68px;
+
+  font-family: var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Arctic Day (light) tokens: arcto.css. */
+
+/* ---------- Reset ----------
+   Lives in a low-priority cascade layer so third-party widgets (Relay, Reown) keep their own
+   button/input colours: any unlayered rule, including theirs, beats a layered one. */
+@layer reset {
+*, *::before, *::after { box-sizing: border-box; }
+/* Nothing scrolls the page sideways: on the whole page, not only body (iPhone Safari let a phone drag it left and right).
+   clip, not hidden: no scroll container, so sticky headers keep working. */
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; overflow-x: hidden; overflow-x: clip; }
+body { min-width: 0; margin: 0; font-size: 14px; line-height: 1.5; background: var(--bg); overflow-x: hidden; overflow-x: clip; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .5; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+/* No blanket svg rule: third-party icons (e.g. Relay's search icon) collapse to 0 width under max-width and
+   their artwork then overflows invisibly at full size, covering lists and swallowing clicks and scrolling. */
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+code { font-family: var(--mono); font-size: .92em; }
+::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); color: var(--text); }
+/* No ring after a click or tap (owner, 4 Dec 2026). Keyboard focus is drawn by arcto.css (2px accent ring). */
+:focus:not(:focus-visible) { outline: none; }
+h2 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+h3 { font-size: 16px; font-weight: 600; letter-spacing: 0; }
+
+}
+
+/* Numbers line up and read as data. */
+.num, td, output { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); letter-spacing: 0; }
+
+/* ---------- Ambient canvas ----------
+   Working screens stay calm and flat (Arcto, 5 Dec 2026): a barely-there cold sky at the top (--sky, arcto.css), no
+   drifting glow and no grain. The realistic scenes live in hero areas only (scenes.css). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--sky, none);
+}
+
+/* ---------- Layout ---------- */
+.page-wrap { width: min(100%, var(--page-max)); margin-inline: auto; padding: clamp(28px, 5vw, 56px) var(--gutter) 56px; }
+.page-heading { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; margin-bottom: clamp(22px, 3vw, 34px); }
+.page-heading h1 { font-size: clamp(34px, 5vw, 54px); font-weight: 600; letter-spacing: -.055em; line-height: 1.02; }
+.page-heading p { max-width: 62ch; margin-top: 12px; color: var(--text-2); font-size: 16px; }
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mint);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.gradient-text { background: var(--brand-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- Surfaces ----------
+   .panel is the one card. It has no hard border: a hairline ring + inner highlight.
+   Nest content directly inside; never put a .panel inside a .panel. */
+.inset {
+  border-radius: var(--r-md);
+  background: var(--bg-inset);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* ---------- Buttons ----------
+   Every pressable thing reacts instantly: lift on hover, squish on press. */
+.primary-button, .secondary-button, .wallet-button, .ghost-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  white-space: nowrap;
+  transition: transform var(--t-fast) var(--ease-out), background-color var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out), color var(--t-base);
+  user-select: none;
+}
+.primary-button, .wallet-button {
+  background: var(--accent-fill);
+  color: var(--mint-ink);
+  box-shadow: none;
+}
+.primary-button::before, .wallet-button::before {
+  /* light sweep on hover */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 45%) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 0s;
+}
+.primary-button:not(:disabled):hover, .wallet-button:hover {
+  background: var(--mint-strong);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%);
+  transform: translateY(-1px);
+}
+.primary-button:not(:disabled):hover::before, .wallet-button:hover::before { transform: translateX(120%); transition: transform 700ms var(--ease-out); }
+.secondary-button, .ghost-button {
+  background: var(--bg-raised-2);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ghost-button { background: transparent; box-shadow: none; color: var(--text-2); }
+.secondary-button:not(:disabled):hover, .ghost-button:not(:disabled):hover { background: color-mix(in oklab, var(--bg-raised-2) 70%, var(--mint) 8%); color: var(--text); transform: translateY(-1px); }
+.primary-button:not(:disabled):active, .secondary-button:not(:disabled):active, .wallet-button:active, .ghost-button:not(:disabled):active, .icon-button:not(:disabled):active {
+  transform: translateY(0) scale(.96);
+  transition-duration: 60ms;
+}
+.icon-button {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-2);
+  transition: background-color var(--t-base) var(--ease-out), color var(--t-base), transform var(--t-fast) var(--ease-out);
+}
+.icon-button:hover { background: var(--mint-soft); color: var(--text); }
+.icon-button svg { width: 18px; height: 18px; }
+
+
+
+/* ---------- Form controls (default look; layered so widgets can restyle their own) ---------- */
+@layer reset {
+input, select, textarea {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-sm);
+  outline: 0;
+  background: var(--bg-inset);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: box-shadow var(--t-base) var(--ease-out), background-color var(--t-base);
+}
+textarea { padding-block: 12px; resize: vertical; }
+input:hover, select:hover, textarea:hover { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mint) 35%, transparent); }
+input:focus, select:focus, textarea:focus { box-shadow: inset 0 0 0 1px var(--mint), 0 0 0 4px var(--mint-soft); }
+input::placeholder, textarea::placeholder { color: var(--text-3); }
+input[type='number'] { font-variant-numeric: tabular-nums; }
+select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238499ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  cursor: pointer;
+}
+label { color: var(--text-2); font-size: 13px; font-weight: 500; }
+
+}
+
+/* Chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--mint-soft);
+  color: var(--mint);
+  font-size: 13px;
+  font-weight: 600;
+}
+.chip-up { background: var(--up-soft); color: var(--up); }
+.chip-down { background: var(--down-soft); color: var(--down); }
+.chip-warn { background: var(--warn-soft); color: var(--warn); }
+.positive { color: var(--up); }
+
+/* Live dot */
+.live-dot { position: relative; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-fill); }
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: ping 1.8s var(--ease-out) infinite; }
+@keyframes ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(2.8); opacity: 0; } }
+
+/* Metrics: a label above a big number. */
+
+
+
+
+/* ---------- Tables ----------
+   No grid lines. Rows separate by hairlines, highlight on hover, enter with a stagger. */
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+th {
+  position: sticky;
+  top: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+td { padding: 14px; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+tbody tr { transition: background-color var(--t-fast) var(--ease-out); }
+tbody tr:hover { background: color-mix(in oklab, var(--mint) 5%, transparent); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr { animation: row-in var(--t-slow) var(--ease-out) both; }
+tbody tr:nth-child(2) { animation-delay: 25ms; } tbody tr:nth-child(3) { animation-delay: 50ms; }
+tbody tr:nth-child(4) { animation-delay: 75ms; } tbody tr:nth-child(5) { animation-delay: 100ms; }
+tbody tr:nth-child(6) { animation-delay: 125ms; } tbody tr:nth-child(7) { animation-delay: 150ms; }
+tbody tr:nth-child(8) { animation-delay: 175ms; } tbody tr:nth-child(9) { animation-delay: 200ms; }
+tbody tr:nth-child(n+10) { animation-delay: 225ms; }
+@keyframes row-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Loading ---------- */
+.skeleton {
+  border-radius: var(--r-xs);
+  background: linear-gradient(90deg, var(--bg-raised-2) 0%, color-mix(in oklab, var(--bg-raised-2) 70%, var(--mint) 10%) 50%, var(--bg-raised-2) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 650ms linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Entrance motion ----------
+   .reveal children rise in with a stagger: set style="--i: n" on each child. */
+.reveal > * { animation: rise-in var(--t-slow) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+/* Entrance animations end at the element's normal look and use `backwards` fill, so nothing stays applied afterwards:
+   Safari keeps text it painted for a lingering animation (or a blur) as tiles and can show thin gaps across it. */
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+
+/* Links */
+
+/* ---------- Dialogs ---------- */
+dialog {
+  max-width: min(560px, calc(100vw - 24px));
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--bg-raised);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-pop);
+}
+dialog[open] { animation: pop-in var(--t-base) var(--ease-out); }
+dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fade-in var(--t-base) var(--ease-out); }
+
+/* ---------- Accessibility & motion preferences ---------- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+
+
+
+/* Native dropdown lists: some browsers (Chrome on Windows) draw them light even on a dark page,
+   which leaves light option text unreadable. Theme colours keep them legible in both themes. */
+select option, select optgroup { background-color: var(--bg-raised); color: var(--text); }
+select option:checked { background-color: color-mix(in srgb, var(--bg-raised) 78%, var(--mint) 22%); color: var(--text); }
+select option:disabled { color: var(--text-3); }
+
+/* Checkbox in the app's style. The global input rule above is for text fields; checkboxes opt in to this class. */
+
+/* Owner, 4 Dec 2026: no ring or border around a button, link, tab or menu item after it's clicked or selected,
+   anywhere in the app (outside any layer so it beats every component's own focus ring). 5 Dec (Arcto): keyboard users
+   get a clear 2px accent ring instead (arcto.css); :focus-visible never matches a mouse click on these. */
+:where(button, a, summary, label, [role='button'], [role='tab'], [role='menuitem'], [role='option'], [tabindex]):focus:not(:focus-visible) { outline: none !important; }

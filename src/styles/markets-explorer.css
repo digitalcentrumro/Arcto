@@ -1,0 +1,222 @@
+/* ==========================================================================
+   Explore Arcto (components/markets/explore/Explorer.tsx, owner 8-9 Dec 2026): the Markets page's places, its only design
+   since 9 Dec 2026 (the bento of place cards is gone). One Summit card of a fixed size (cards-summit.css: --sc-bg, 16 px
+   corners, hairlines, the place's hue as the only colour), three columns: places · features · a large live preview of the feature, built from its own
+   components (product-previews.tsx). The app's tokens only (arcto.css); both themes.
+   ========================================================================== */
+
+.ex {
+  --mx-h: 600px;
+  margin-top: var(--mk-gap, 20px); overflow: hidden;
+  border-radius: var(--sc-radius, 16px); background: var(--sc-bg);
+  box-shadow: inset 0 0 0 1px var(--line), var(--card-lift);
+}
+:root[data-theme='light'] .ex { box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(40 32 20 / 5%), var(--card-lift); }
+.ex :is(h2, h3, p, ul) { margin: 0; }
+.ex ul { padding: 0; list-style: none; }
+.ex a { color: inherit; text-decoration: none; }
+
+/* Head */
+.ex-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+.ex-head h2 { font: 600 var(--fs-h3, 20px)/1.2 var(--type-display); letter-spacing: -.025em; }
+.ex-head p { margin-top: 4px; color: var(--text-3); font-size: var(--fs-meta); }
+.ex-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ex-recent-label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); font-size: var(--fs-label); font-weight: 500; }
+.ex-recent-label svg { opacity: .8; }
+/* The recent features as one quiet group: each its icon tile, its name and its place; the hue wakes on hover. */
+.ex-recent-list { display: inline-flex; gap: 4px; padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--text) 3.5%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.ex-recent-list :is(button, a) {
+  display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px 5px 5px; border: 0; border-radius: 12px;
+  background: none; color: var(--text); text-align: left; cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+}
+.ex-recent-list :is(button, a):hover { background: color-mix(in srgb, var(--hue) 10%, var(--bg-raised, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue) 28%, transparent); }
+.ex-recent-list :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ex-recent-text { display: grid; gap: 1px; line-height: 1.15; }
+.ex-recent-text b { font-size: var(--fs-meta); font-weight: 600; letter-spacing: -.01em; }
+.ex-recent-text small { color: var(--text-3); font-size: 11.5px; }
+/* Before the preview starts (off screen, or the first quiet moment): a still frame, no work. */
+.ex-shot-rest { position: absolute; inset: 18px; border-radius: 14px; background: color-mix(in srgb, var(--text) 3%, transparent); }
+
+/* Body: a fixed height, so moving around never changes the card's size. */
+.ex-body { display: grid; grid-template-columns: 212px 252px minmax(0, 1fr); height: var(--mx-h); }
+
+/* Places: quiet rows; the one in view carries its hue as a thin bar and a soft wash. */
+.ex-rail { display: flex; flex-direction: column; gap: 2px; padding: 14px 10px; border-right: 1px solid var(--line); }
+.ex-place, .ex-ways button, .ex-recent button { font: inherit; color: inherit; text-align: left; border: 0; background: none; cursor: pointer; }
+.ex-ways :is(button, a) { width: 100%; }
+.ex-place {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 11px 10px 11px 12px; border-radius: 12px; transition: background-color var(--t-fast) var(--ease-out);
+}
+.ex-place::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--hue); opacity: 0; transition: opacity var(--t-fast); }
+.ex-place:hover { background: color-mix(in srgb, var(--text) 3.5%, transparent); }
+.ex-place.is-on { background: color-mix(in srgb, var(--hue) 10%, transparent); }
+.ex-place.is-on::before { opacity: 1; }
+.ex-place-text { display: grid; gap: 1px; min-width: 0; }
+.ex-place-text b { font-size: var(--fs-ui, 15px); font-weight: 600; letter-spacing: -.01em; }
+.ex-place-text small { color: var(--text-3); font-size: 12px; }
+.ex-go { color: var(--text-3); opacity: 0; transform: translateX(-3px); transition: opacity var(--t-fast), transform var(--t-base) var(--ease-out); }
+.ex-place:hover .ex-go, .ex-place.is-on .ex-go { opacity: 1; transform: none; }
+.ex-place.is-on .ex-go { color: var(--hue); }
+.ex-place:focus-visible, .ex-ways :is(button, a):focus-visible, .ex-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Features of the place in view. */
+.ex-list { display: flex; flex-direction: column; min-height: 0; padding: 20px 14px 26px; border-right: 1px solid var(--line); }
+/* "Open <place>" sits on the same centre line as the preview's "Open <feature>" (owner, 9 Dec 2026). */
+.ex-list-head { padding: 0 8px 14px; }
+.ex-list-head h3 { font: 600 22px/1.15 var(--type-display); letter-spacing: -.03em; }
+.ex-list-head p { margin-top: 6px; color: var(--text-2); font-size: var(--fs-meta); line-height: 1.45; }
+.ex-ways { display: flex; flex: 1; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.ex-ways :is(button, a) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 8px; border-radius: 12px; transition: background-color var(--t-fast) var(--ease-out); }
+.ex-ways :is(button, a):hover { background: color-mix(in srgb, var(--text) 3.5%, transparent); }
+.ex-ways button.is-on { background: color-mix(in srgb, var(--hue) 10%, transparent); }
+.ex-point { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 8px; }
+.ex-way-text { display: grid; gap: 2px; min-width: 0; }
+.ex-way-text b { font-size: var(--fs-ui, 15px); font-weight: 600; letter-spacing: -.01em; }
+.ex-way-text small { overflow: hidden; color: var(--text-3); font-size: var(--fs-label); text-overflow: ellipsis; white-space: nowrap; }
+.ex-open { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 8px 0; padding: 11px 14px; border-radius: 12px; background: color-mix(in srgb, var(--hue) 12%, transparent); color: var(--text); font-size: var(--fs-meta); font-weight: 600; transition: background-color var(--t-fast); }
+.ex-open:hover { background: color-mix(in srgb, var(--hue) 20%, transparent); }
+.ex-open svg { color: var(--hue); }
+
+/* The preview: the product itself (product-previews.tsx), drawn at its own size and fitted into the frame (FitStage),
+   live and interactive; its name and the door in, in a bar under it. */
+.ex-shot { display: grid; grid-template-rows: minmax(0, 1fr) auto; margin: 14px; overflow: hidden; border-radius: 14px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.ex-shot-view { position: relative; min-height: 0; overflow: hidden; animation: ex-in 360ms var(--ease-out) both; }
+@keyframes ex-in { from { opacity: 0; } }
+.fit-stage { position: absolute; inset: 18px; }
+.fit-stage-content { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* Every preview fills the box it is given (FitStage): its own layout stretches to the panel's shape. */
+.fit-stage-content > * { height: 100%; }
+.xr-loading { height: 420px; border-radius: var(--r-card); background: color-mix(in srgb, var(--text) 4%, transparent); }
+.xr-soon { display: grid; place-items: center; height: 300px; color: var(--text-3); }
+/* The Trade screen inside a preview: the chart card and the ticket side by side, both the panel's full height; the
+   chart grows into the room; the ticket a touch tighter so it fits beside it. */
+.xr-trade.tr-page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.xr-trade .tr-grid { display: grid; grid-template-columns: minmax(0, 1fr) 364px; gap: 18px; height: 100%; margin: 0; }
+.xr-trade .tr-main { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.xr-trade .tr-stage { flex: 1; min-height: 0; }
+.xr-trade .tr-stage > .ui-card-body, .xr-trade .tr-chart { height: 100%; }
+.xr-trade .tr-chart { display: flex; flex-direction: column; padding: 22px 24px 14px; }
+.xr-trade .pzc { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.xr-trade .pzc-plot { flex: 1; height: auto; min-height: 160px; margin-top: 12px; }
+.xr-trade .tr-side { position: static; display: flex; flex-direction: column; margin: 0 !important; min-height: 0; }
+.xr-trade .tr-grid { align-items: stretch; }
+/* Side-by-side cards always share one height (owner, 9 Dec 2026): the ticket stretches to the chart's; its summary and
+   button settle at the bottom. */
+.xr-trade .tr-ticket { flex: 1; min-height: 0; }
+.xr-trade .tr-ticket > .ui-card-body { display: flex; flex-direction: column; height: 100%; }
+.xr-trade .tr-ticket .tk { display: flex; flex: 1; flex-direction: column; }
+.xr-trade .tr-ticket .tk-foot { margin-top: auto; }
+/* A vs B and In steps tickets: the page's own controls, padded like the ticket card; the main button at the bottom. */
+.xr-trade .xr-pad { display: flex; flex: 1; flex-direction: column; gap: 16px; padding: var(--tk-pad, 20px); }
+.xr-trade .xr-pad > .mx-main, .xr-trade .xr-pad > button:last-child { margin-top: auto; }
+.xr-trade .tr-stage-pad.xr-rv { height: 100%; overflow: hidden; }
+.ex-shot-cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 16px; border-top: 1px solid var(--line); background: var(--sc-bg); }
+.ex-shot-cap > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.ex-shot-cap b { font-size: var(--fs-ui, 15px); font-weight: 600; }
+.ex-shot-cap small { overflow: hidden; color: var(--text-3); font-size: var(--fs-label); text-overflow: ellipsis; white-space: nowrap; }
+.ex .ex-shot-go { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--r-pill); background: var(--btn); color: var(--btn-ink); font-size: var(--fs-meta); font-weight: 600; transition: transform var(--t-fast) var(--ease-out); }
+.ex .ex-shot-go:hover { transform: translateX(2px); }
+
+@media (max-width: 1180px) { .ex-body { grid-template-columns: 196px 228px minmax(0, 1fr); } .ex-way-text small { display: none; } }
+/* Tablets and phones: places as a row of chips; the features, then the preview, under them. */
+@media (max-width: 900px) {
+  .ex-head { padding: 16px; }
+  .ex-body { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .ex-rail { flex-direction: row; gap: 6px; padding: 10px 12px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .ex-place { flex: none; grid-template-columns: auto auto; padding: 6px 14px 6px 6px; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
+  .ex-place::before, .ex-place .ex-go, .ex-place-text small { display: none; }
+  .ex-place.is-on { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--hue) 60%, transparent); }
+  .ex-list { border-right: 0; min-height: 340px; }
+  .ex-way-text small { display: block; }
+  .ex-shot { height: 380px; margin: 0 12px 12px; }
+}
+/* Phones: no preview (too small to read). The places stay a row of chips; each feature is a row that opens it, with a
+   chevron, hairlines between; the place's Open button spans the width. */
+@media (max-width: 640px) {
+  .ex-head { padding: 18px 16px 14px; }
+  .ex-head h2 { font-size: 19px; }
+  .ex-recent { width: 100%; }
+  .ex-recent-list { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .ex-recent-list :is(button, a) { flex: none; }
+  .ex-rail { padding: 10px 16px; }
+  .ex-list { min-height: 0; padding: 18px 8px 16px; }
+  .ex-list-head { padding: 0 8px 10px; }
+  .ex-list-head h3 { font-size: 20px; }
+  .ex-ways { overflow: visible; gap: 0; }
+  .ex-ways li + li { box-shadow: 0 -1px 0 var(--line); }
+  .ex-ways :is(a, .ex-point) { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 60px; padding: 10px 8px; }
+  .ex-ways .ex-point { grid-template-columns: auto minmax(0, 1fr); }
+  .ex-ways a:active { background: color-mix(in srgb, var(--hue) 10%, transparent); }
+  .ex-way-text small { white-space: normal; }
+  .ex-way-go { color: var(--text-3); }
+  .ex-open { justify-content: center; margin: 14px 8px 0; padding: 13px 14px; font-size: var(--fs-ui, 15px); }
+}
+@media (prefers-reduced-motion: reduce) { .ex-shot-view { animation: none; } .ex-go { transition: none; } }
+
+/* New listings: a strip of the newest markets (pick one) over its live chart; the ticket beside both, same height. */
+.xr-trade .tr-main { gap: 18px; }
+.xr-trade .xr-fresh { flex: none; }
+.xr-trade .xr-fresh > .ui-card-body { display: grid; gap: 12px; padding: 16px 20px 18px; }
+.xr-fresh-label { display: inline-flex; flex: none; align-items: center; gap: 8px; color: var(--text-2); font-size: var(--fs-label); font-weight: 600; }
+.xr-fresh-label svg { color: var(--hue); }
+.xr-fresh-chips { display: flex; gap: 8px; min-width: 0; overflow: hidden; }
+.xr-fresh-chips button { flex: none; }
+.xr-fresh-chips button { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 7px; border: 0; border-radius: var(--r-pill); background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); font: inherit; font-size: var(--fs-label); cursor: pointer; transition: box-shadow var(--t-fast), background-color var(--t-fast), color var(--t-fast); }
+.xr-fresh-chips button:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.xr-fresh-chips button[aria-pressed='true'] { color: var(--text); background: color-mix(in srgb, var(--hue) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--hue) 55%, transparent); }
+.xr-fresh-chips b { font-weight: 600; }
+.xr-fresh-chips .is-up { color: var(--up); }
+.xr-fresh-chips .is-down { color: var(--down); }
+
+/* Ready-made baskets: the shelf (as New listings' strip) over the basket chart, which fills the card. */
+.xr-trade .xr-basket .pzc-plot { flex: 1; height: auto; min-height: 160px; }
+/* Five coins in a narrower card: each chip keeps the coin's icon and move (the name is on the ticket's head line). */
+.xr-trade .xr-basket .pzc-leg-chip > span:not(:first-child) { display: none; }
+.xr-trade .xr-basket .pzc-leg-chip { justify-content: center; gap: 8px; }
+
+/* Own basket: the past-result card's chart takes the room the parts list leaves. */
+.xr-trade .xr-own { height: 100%; padding: 22px 24px 16px; }
+.xr-trade .xr-own .mx-bl-past { display: flex; flex-direction: column; height: 100%; }
+.xr-trade .xr-own .mx-gap { flex: 1; height: auto; min-height: 180px; }
+
+/* Positions: the page's hero and Space panel, edge to edge in the preview, the Space panel taking the height left. */
+.xr-positions.pos-page { width: 100%; height: 100%; margin: 0; padding: 0; gap: 18px; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+.xr-positions .pos-table { min-height: 0; overflow: hidden; }
+.xr-positions .pos-exposure { display: none; }
+
+/* Automate and Earn: the tab's own stage and ticket in ModeShell's two cards, side by side and the same height. */
+.xr-mode.pz { height: 100%; margin: 0; padding: 0; }
+.xr-mode .xr-shell { height: 100%; margin: 0; padding: 0; }
+.xr-mode .xr-shell .mk-shell-body { display: grid; grid-template-areas: 'stage ticket'; grid-template-columns: minmax(0, 1fr) 364px; grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 18px; height: 100%; margin: 0; }
+.xr-mode .xr-shell .mk-stage, .xr-mode .xr-shell .mk-ticket { position: static; min-height: 0; margin: 0; overflow: hidden; }
+.xr-mode .xr-shell .mk-shell-body > :is(.mk-stage, .mk-ticket) { display: flex; flex-direction: column; align-self: stretch; height: auto; max-height: none; padding: 22px 24px; }
+/* The stage's chart takes the room the head and notes leave; the ticket's main button sits at the bottom. */
+.xr-mode .mk-stage > :is(.au-stage, .hv-stage) { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+/* Earn: Harvest's funding bars and Mirror's profit chart take the room left (their own height is set for the page). */
+/* Mirror: the picked vault's record (its chart filling the card); the ranked list stays on the page itself. */
+.xr-mode .mk-stage > .mr-stage { display: flex; flex: 1; flex-direction: column; gap: 18px; min-height: 0; }
+.xr-mode .mr-stage > .mr-ranked { display: none; }
+.xr-mode.ea-page :is(.mr-record, .hv-chart-wrap, .mr-chart-wrap) { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.xr-mode :is(.hv-chart-well, .mr-chart-well) { display: flex; flex: 1; flex-direction: column; min-height: 120px; }
+/* Harvest in the preview: tighter gaps so the funding chart (or its loading / error state) gets the room. */
+.xr-mode .hv-stage { gap: 16px; }
+.xr-mode .hv-chart-well { min-height: 170px; }
+.xr-mode .hv-chart-well > :is(.mk-shell-error, .hv-chart-empty) { justify-content: center; min-height: 0; padding-block: 8px; }
+.xr-mode :is(.hv-chart-well, .mr-chart-well) > :is(.au-rc, .ui-skeleton, .mk-shell-error) { flex: 1; height: auto !important; min-height: 0; }
+.xr-mode .au-stage > .au-chart, .xr-mode .au-chart-well { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.xr-mode .au-chart-plot { flex: 1; height: auto; min-height: 140px; }
+.xr-mode .mk-ticket > :first-child { display: flex; flex: 1; flex-direction: column; }
+.xr-mode .mk-ticket > :first-child > .ui-button-primary.ui-button-lg { margin-top: auto; }
+/* A ticket taller than its card never squeezes its parts into each other (the Alerts price line under the button). */
+.xr-mode .mk-ticket > :first-child > * { flex-shrink: 0; }
+/* Alerts: the "can arrive late" line isn't needed in a preview (owner, 9 Dec 2026). */
+.xr-mode[data-product='alerts'] .mk-risk { display: none; }
+
+/* Social: the tab's welcome (its picture and what it is), filling the panel. */
+.xr-social { height: 100%; }
+.xr-social .so-welcome { height: 100%; margin: 0; }
+
+/* A control a preview shows but doesn't run (Autopilot's Replay): no pointer, no hover. */
+.ex-shot .is-preview-inert { pointer-events: none; cursor: default; }

@@ -1,0 +1,120 @@
+---
+import '../../../styles/fonts.css';
+import { BRAND, pageTitle } from '../../../lib/brand';
+import { arctoOrigins, isLocalHostname, siteUrlFor } from '../../../lib/site';
+import { clipsDeps, clipUrls, publicClip } from '../../../server/markets-clips';
+import { clientIp } from '../../../server/client-ip';
+import { sharedRateLimit } from '../../../server/redis';
+import { cardSummary, isClipId, type ClipCard } from '../../../components/markets/modes/clips/model';
+import { CLIP_COLORS } from './_card';
+
+export const prerender = false;
+
+/**
+ * A shared Clips card (Markets plan §4 "Clips", F6): the public page behind the link. Under /og/ so link previews (X,
+ * Telegram, Discord) and visitors reach it on every site (middleware.ts). Server-rendered, no
+ * scripts. Shows the card image only: no address, no dollars when the owner hid them. Unknown or deleted: 404.
+ */
+const id = String(Astro.params.id ?? '');
+const deps = clipsDeps();
+let card: ClipCard | null = null;
+// Same per-IP budget as the image: every well-formed id costs a database read.
+let peer: string | null = null;
+try { peer = Astro.clientAddress; } catch { peer = null; }
+const limited = isClipId(id) && deps
+  ? await sharedRateLimit('og-clip-page', clientIp(Astro.request, peer), 120, 60).catch(() => 0)
+  : 0;
+if (isClipId(id) && deps && !limited) {
+  try { card = (await publicClip(id, deps))?.card ?? null; } catch { card = null; }
+}
+if (!card) Astro.response.status = limited ? 429 : 404;
+Astro.response.headers.set('Cache-Control', card ? 'public, max-age=60' : 'no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+const origins = arctoOrigins(Astro.url);
+const local = isLocalHostname(Astro.url.hostname);
+const links = card ? clipUrls(origins.main, id) : null;
+const appHome = siteUrlFor('app', '/', origins, local);
+const theme = card?.theme ?? 'night';
+const c = CLIP_COLORS[theme];
+const summary = card ? cardSummary(card) : 'Card not found';
+const title = pageTitle(card ? `${card.market} ${card.side === 'up' ? 'Up' : 'Down'}` : 'Card not found');
+const description = card ? `${summary}${card.network === 'testnet' ? ' · Testnet' : ''}` : `This ${BRAND.name} card was deleted or never existed.`;
+const style = `--c-bg:${c.bg};--c-text:${c.text};--c-text2:${c.text2};--c-text3:${c.text3};--c-accent:${c.accent};--c-line:${c.line};--c-ink:${theme === 'night' ? '#04101c' : '#ffffff'}`;
+---
+
+<!doctype html>
+<html lang="en" style={style}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content={c.bg} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {links && (
+      <>
+        <link rel="canonical" href={links.url} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={BRAND.fullName} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={links.url} />
+        <meta property="og:image" content={links.imageUrl} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={summary} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content={`@${BRAND.social.x}`} />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={links.imageUrl} />
+      </>
+    )}
+    <style>
+      :root { color-scheme: light dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 40px 24px;
+        background: var(--c-bg); color: var(--c-text);
+        font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      main { width: min(100%, 1040px); display: grid; gap: 28px; }
+      figure { margin: 0; }
+      figure img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); }
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+      .note { margin: 0; color: var(--c-text3); font-size: 13.5px; }
+      .go {
+        display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 12px;
+        background: var(--c-accent); color: var(--c-ink); font-weight: 600; text-decoration: none;
+      }
+      .go:hover { filter: brightness(1.06); }
+      .go:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
+      .gone { display: grid; gap: 14px; justify-items: start; }
+      .home { color: var(--c-text3); text-decoration: none; font-weight: 600; }
+      .gone h1 { margin: 0; font-family: Inter, sans-serif; font-size: 26px; letter-spacing: -.02em; }
+    </style>
+  </head>
+  <body>
+    <main>
+      {card && links ? (
+        <>
+          <figure>
+            <img src={links.imageUrl} width="1200" height="630" alt={summary} />
+          </figure>
+          <div class="row">
+            <p class="note">{card.network === 'testnet' ? 'Testnet trade. Past result.' : 'Past result, not a promise.'}</p>
+            <a class="go" href={appHome}>Make your own trade</a>
+          </div>
+        </>
+      ) : (
+        <div class="gone">
+          <a href={appHome} aria-label={`${BRAND.fullName} home`} class="home">{BRAND.fullName}</a>
+          <h1>{limited ? 'Try again in a minute' : 'This card is gone'}</h1>
+          {!limited && <p class="note">Deleted, or the link is wrong.</p>}
+          <a class="go" href={appHome}>Open {BRAND.name}</a>
+        </div>
+      )}
+    </main>
+  </body>
+</html>

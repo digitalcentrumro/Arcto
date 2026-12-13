@@ -1,0 +1,447 @@
+/* ==========================================================================
+   Arcto design system for the whole app (F9, 5 Dec 2026; docs/markets-plan-2026-12-05.md §6.10).
+   Source of truth for the brand: arcto-markets DESIGN.md + src/styles.css. Loaded LAST (global.css), so it maps the
+   Arcto palette, type and corners onto the token names the app already uses (--bg, --mint, --r-md ...).
+
+     Charcoal Night (dark, the default :root)  ·  Cream Day (light, :root[data-theme='light'])
+
+   New code: use the Arcto names (--accent, --surface, --type-display ...). --mint* are kept as aliases of --accent*.
+   Rules: no panels inside panels; no filled pills or boxes behind tabs and active states (accent colour + a thin
+   accent line); one solid main action per view; working screens calm and flat (scenes only in hero areas).
+   ========================================================================== */
+
+/* ==========================================================================
+   v4 palette (owner, 7 Dec 2026). Two warm, editorial themes that share one blue:
+     - Charcoal Night (dark, default): Charcoal #1E1E1C ground, Sand #D8C8B3 and Cream #F3EEE3 words, the aurora
+       borealis in the sky behind every page.
+     - Cream Day (light): Cream #F3EEE3 ground, Ink Black #111111 words, the mountains behind every page.
+   Electric Blue #2F6BFF is the one accent: main buttons (white on blue), chart lines, focus, chosen things. Words in
+   blue use --accent, the same hue lifted (night) or deepened (day) so small text keeps 4.5:1. Up / Down stay green /
+   red with an arrow or a word. The sky: components/scenes/AmbientSky.tsx.
+   ========================================================================== */
+
+/* ---------- Brand constants (both themes) ---------- */
+:root {
+  /* Type (owner, 7 Dec 2026): Inter for every word and figure, JetBrains Mono for addresses / hashes / code only.
+     fonts.css (self-hosted, official builds). Inter's optical size follows the font size (Display shapes above ~20px).
+     --type-data = Inter with tabular, slashed-zero digits (the Inter Figures face): prices, amounts, tables. */
+  --type-display: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --type-ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --type-data: 'Inter Figures', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --type-code: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  --sans: var(--type-ui);
+  --mono: var(--type-code);
+  --display: var(--type-display);
+  --wordmark: var(--type-display);
+
+  /* Aurora (the night sky and the logo only): green at the horizon into Electric Blue at the top. */
+  --aurora-1: #5ee0a8;
+  --aurora-2: #3aa8e0;
+  --aurora-3: #2f6bff;
+
+  /* Motion: one vocabulary (lib/motion.ts reads the same numbers). */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-enter: cubic-bezier(.22, 1, .36, 1);
+  --ease-travel: cubic-bezier(.65, 0, .35, 1);
+  --t-press: 90ms;
+  --t-fast: 150ms;
+  --t-base: 220ms;
+  --t-slow: 360ms;
+}
+
+/* ---------- Charcoal Night (dark, default) ----------
+   The owner's palette (7 Dec 2026): Charcoal #1E1E1C ground, Sand #D8C8B3 words, Electric Blue #2F6BFF for the main
+   action, chart lines, focus and chosen things. Cream #F3EEE3 is the brightest text. Surfaces step up in light, so a
+   card reads as a card without leaning on its hairline. */
+:root {
+  color-scheme: dark;
+  --blue: #2f6bff;            /* Electric Blue: CTA fills, chart lines, focus rings (3.7:1 on charcoal, non-text) */
+  --blue-hover: #4a7fff;
+  --bg: #1e1e1c;              /* Charcoal: the ground (the sky is drawn over it) */
+  --bg-raised: #262624;       /* cards, windows, menus */
+  --bg-sunken: #181816;       /* wells inside a card: inputs, tracks */
+  --surface: #2e2e2b;         /* controls on a card */
+  --surface-hover: #363633;
+  --line: rgb(216 200 179 / 10%);
+  --line-strong: rgb(216 200 179 / 18%);
+  --text: #f3eee3;            /* Cream, 13.1:1 on --bg-raised */
+  --text-2: #d8c8b3;          /* Sand, 9.3:1 */
+  --text-3: #a39a8b;          /* 5.5:1 on --bg-raised */
+  --accent: #6e95ff;          /* Electric Blue lifted for words and icons (5.4:1 on --bg-raised) */
+  --accent-strong: #93b0ff;
+  --accent-fill: var(--blue); /* anything filled with the accent */
+  --accent-ink: #ffffff;      /* on --accent-fill, 4.5:1 */
+  --accent-soft: rgb(47 107 255 / 16%);
+  --accent-glow: transparent;   /* no coloured glows (owner, 6 Dec 2026) */
+  --up: #4cc38a;
+  --up-ink: #0b1f15;
+  --up-soft: rgb(76 195 138 / 13%);
+  --down: #ff7a6b;
+  --down-ink: #2a0c08;
+  --down-soft: rgb(255 122 107 / 13%);
+  --warn: #e8b04b;
+  --warn-soft: rgb(232 176 75 / 14%);
+  --focus: var(--blue);
+  --scrim: rgb(14 14 13 / 66%);
+  /* The main button: Electric Blue, white on it. */
+  --btn: var(--blue);
+  --btn-hover: var(--blue-hover);
+  --btn-ink: #ffffff;
+  /* Card material: warm graphite, a sand hairline, a soft top highlight, a deep soft shadow. */
+  --card-fill: linear-gradient(180deg, #282826 0%, #242422 100%);
+  --card-edge: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(243 238 227 / 4%);
+  --card-lift: 0 1px 1px rgb(0 0 0 / 30%), 0 28px 56px -32px rgb(0 0 0 / 70%);
+  --glass: rgb(30 30 28 / 76%);
+  --glass-edge: inset 0 0 0 1px rgb(216 200 179 / 11%), inset 0 1px 0 rgb(243 238 227 / 5%);
+  --shadow: var(--card-lift);
+  --shadow-popover: 0 2px 4px rgb(0 0 0 / 28%), 0 32px 72px -24px rgb(0 0 0 / 75%);
+  --chart-line: var(--blue);
+  --chart-grid: rgb(216 200 179 / 7%);
+  --chart-crosshair: rgb(243 238 227 / 26%);
+  --sky: none;
+
+  /* The app's older names, mapped onto these. */
+  --bg-raised-2: var(--surface);
+  --bg-inset: var(--bg-sunken);
+  --highlight: rgb(243 238 227 / 4%);
+  --mint: var(--accent);
+  --mint-strong: var(--accent-strong);
+  --mint-ink: var(--accent-ink);
+  --mint-soft: var(--accent-soft);
+  --mint-glow: var(--accent-glow);
+  --teal: var(--aurora-1);
+  --brand-gradient: linear-gradient(120deg, var(--aurora-1) 0%, var(--aurora-2) 55%, var(--aurora-3) 100%);
+  --shadow-card: var(--card-lift);
+  --shadow-pop: var(--glass-edge), var(--shadow-popover);
+}
+
+/* ---------- Cream Day (light) ----------
+   Cream #F3EEE3 ground, Ink Black #111111 words, the same Electric Blue for the main action and chart lines. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --blue: #2f6bff;
+  --blue-hover: #2458e6;
+  --bg: #f3eee3;              /* Cream */
+  --bg-raised: #fbf8f2;       /* cards: a lighter cream, never stark white */
+  --bg-sunken: #ede7da;
+  --surface: #eae4d6;
+  --surface-hover: #e1dacb;
+  --line: rgb(17 17 17 / 9%);
+  --line-strong: rgb(17 17 17 / 16%);
+  --text: #111111;            /* Ink Black, 17.8:1 on --bg-raised */
+  --text-2: #3d3a35;
+  --text-3: #666056;          /* 5.4:1 on Cream, 5.9:1 on cards */
+  --accent: #2458e6;          /* Electric Blue deepened for words (5.0:1 on Cream) */
+  --accent-strong: #1c48c4;
+  --accent-fill: var(--blue);
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(47 107 255 / 10%);
+  --accent-glow: transparent;
+  --up: #12784a;
+  --up-ink: #ffffff;
+  --up-soft: rgb(18 120 74 / 10%);
+  --down: #b3261e;
+  --down-ink: #ffffff;
+  --down-soft: rgb(179 38 30 / 9%);
+  --warn: #8a5a00;
+  --warn-soft: rgb(138 90 0 / 11%);
+  --focus: var(--blue);
+  --scrim: rgb(17 17 17 / 28%);
+  --btn: var(--blue);
+  --btn-hover: var(--blue-hover);
+  --btn-ink: #ffffff;
+  --card-fill: linear-gradient(180deg, #fcfaf6 0%, #f9f6ef 100%);
+  --card-edge: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(255 255 255 / 80%);
+  --card-lift: 0 1px 2px rgb(40 32 20 / 5%), 0 24px 48px -30px rgb(40 32 20 / 20%);
+  --glass: rgb(251 248 242 / 78%);
+  --glass-edge: inset 0 0 0 1px rgb(17 17 17 / 8%), inset 0 1px 0 rgb(255 255 255 / 85%);
+  --shadow: var(--card-lift);
+  --shadow-popover: 0 2px 6px rgb(40 32 20 / 6%), 0 28px 64px -24px rgb(40 32 20 / 26%);
+  --chart-line: var(--blue);
+  --chart-grid: rgb(17 17 17 / 6%);
+  --chart-crosshair: rgb(17 17 17 / 28%);
+  --sky: none;
+  --highlight: rgb(255 255 255 / 85%);
+  --teal: #1f7a6a;
+  --brand-gradient: linear-gradient(120deg, #111111 0%, var(--blue) 100%);
+  --shadow-pop: var(--glass-edge), var(--shadow-popover);
+}
+
+/* ---------- Corners ----------
+   Cards 22px, windows 24px, inputs 12px, menus 16px; buttons, chips and segment groups are pills. Round by nature
+   (coin logos, avatars, dots, thumbs) stays 50%. html[data-radius='square'] (local design gate) squares everything. */
+:root {
+  --radius: 10px;
+  --r-hair: 2px;
+  --r-xs: 8px;     /* chips inside a control, kbd */
+  --r-sm: 12px;    /* inputs, small boxes */
+  --r-md: 16px;    /* menus, popovers, tooltips' parent */
+  --r-lg: 20px;    /* inner panels */
+  --r-xl: 24px;    /* windows (Sheet) */
+  --r-pill: 999px; /* buttons, segment groups, chips */
+  --r-switch: 999px;
+  --r-sheet: var(--r-xl);
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-pill: var(--r-pill);
+}
+:root[data-radius='square'] { --r-xs: 0px; --r-sm: 0px; --r-md: 0px; --r-lg: 0px; --r-xl: 0px; --r-pill: 0px; --r-switch: 0px; --r-card: 0px; }
+
+/* ---------- Brand scale: ONE source for arcto.markets and the app ---------- */
+:root {
+  --aurora-gradient: linear-gradient(100deg, var(--aurora-1) 0%, var(--aurora-2) 50%, var(--aurora-3) 100%);
+  /* Headline words: the text colour into Electric Blue. */
+  --aurora-text: linear-gradient(100deg, var(--text) 0%, var(--accent) 100%);
+  --aurora-glow: none;
+
+  /* Type scale (Inter, owner 7 Dec 2026): 13 · 14 · 16 · 20 · 24 · 32 · 48 · 64, nothing under 13px. Weights 400 text,
+     500 labels / figures / buttons, 600 emphasis, 700 headings. The marketing display size alone goes past 64. */
+  --fs-label: 13px;
+  --fs-meta: 13px;
+  --fs-ui: 14px;
+  --fs-body: 14px;
+  --fs-lead: 16px;
+  --fs-kicker: 13px;
+  --fs-h3: 20px;
+  --fs-h2: clamp(24px, 1.8vw, 32px);
+  --fs-title: clamp(32px, 2.7vw, 48px);
+  --fs-hub: clamp(48px, 4vw, 64px);
+  --fs-display: clamp(48px, 5.6vw, 96px);
+  --track-kicker: 0;
+  --track-title: -.04em;
+
+  /* Spacing (taste scale: 4 8 12 16 24 32 48 64 96). */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* Page widths. */
+  --page-gutter: clamp(24px, 4vw, 96px);
+  --page-max: clamp(1080px, 72vw, 1600px);
+  --app-gutter: clamp(20px, 2.4vw, 56px);
+  --app-max: clamp(1180px, 80vw, 1680px);
+  --brand-header-h: 72px;
+
+  /* Cards: the one surface of a region. */
+  --r-card: 22px;
+  --card-bg: var(--card-fill);
+  --card-ring: var(--card-edge);
+  --card-ring-hover: inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, var(--line-strong)), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+:root[data-theme='light'] {
+  --aurora-text: linear-gradient(100deg, var(--text) 0%, var(--accent) 100%);
+}
+
+/* ---------- Type ---------- */
+html { font-family: var(--type-ui); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+/* Inter at 13-16px wants no tracking; its optical size (opsz) follows the font size, so headings get the Display cut
+   from the same file. Tracking tightens with size: 20-24px -.01em, 32px -.02em, 48px and up -.03em. */
+body { font-feature-settings: normal; font-optical-sizing: auto; letter-spacing: 0; }
+h1, h2, h3,
+.page-heading h1, .lp h2, .lp-hero h1,
+:root[data-desk='deck'] .app-shell .page-wrap .lp-hero h1 { font-family: var(--type-display); letter-spacing: -.015em; text-wrap: balance; }
+.lp-hero h1, :root[data-desk='deck'] .app-shell .page-wrap .lp-hero h1 { letter-spacing: -.035em; font-weight: 700; }
+.lp h2 { letter-spacing: -.03em; font-weight: 700; }
+.page-heading h1 { letter-spacing: -.025em; font-weight: 700; }
+p { text-wrap: pretty; }
+.lp-h1-soft, .lp-h2-soft {
+  background: linear-gradient(100deg, var(--text-3) 0%, color-mix(in srgb, var(--text-3) 55%, var(--accent)) 65%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Market data never shifts: Inter with tabular, slashed-zero figures (--type-data). Addresses, hashes and code read
+   in JetBrains Mono (--type-code), slashed zero too. */
+.num, output, td.num, :is([class*='-px'], [class*='price'], [class*='amount']):not(:has(*)):not(input, label, button, a) {
+  font-family: var(--type-data);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: 'tnum', 'zero';
+  letter-spacing: 0;
+}
+.mono, code, kbd, samp {
+  font-family: var(--type-code);
+  font-feature-settings: 'zero';
+  letter-spacing: 0;
+}
+td, th, input, table, [role='grid'], [role='table'] { font-variant-numeric: tabular-nums; }
+.num :is(dt, th, small, label) { font-family: var(--type-ui); letter-spacing: normal; }
+/* Big figures (hero facts, the amount you type, headline prices) read as display type, tabular. */
+.lp-hero-facts dd .num, .pz-money input, .pz-money > span, .page-heading .num, .lp-fee-pct {
+  font-family: var(--type-data);
+  font-feature-settings: 'tnum', 'zero';
+  letter-spacing: -.03em;
+}
+.num.is-empty, .tk-foot > span.num { font-family: var(--type-ui); letter-spacing: normal; }
+/* Labels are sentence case now (taste): the older uppercase "instrument" labels keep a light tracking only. */
+.lp-kicker, .lp-eyebrow, .lp-hero-facts dt { letter-spacing: .02em; }
+.pz-trades > h2.pz-col-title { font-family: var(--type-ui); font-weight: 600; letter-spacing: -.01em; }
+
+/* ---------- Focus ----------
+   Keyboard users always see where they are: a 2px accent ring. Mouse and touch never leave a ring behind (Chrome only
+   matches :focus-visible on buttons and links after keyboard use, so no JS modality flag is needed). Text fields show
+   an accent underline instead (below). */
+:where(button, a, summary, [role='button'], [role='tab'], [role='menuitem'], [role='option'], [role='switch'], [tabindex]:not([tabindex='-1'])):focus-visible:not(input, textarea, select) {
+  outline: 2px solid var(--focus) !important;
+  outline-offset: 2px;
+  text-decoration: none;
+}
+/* Text fields: no ring on click (they always match :focus-visible). Instead a 1px accent underline is drawn while
+   typing, as a background layer, so it shows even where a component zeroes the field's border and box-shadow. Fields
+   whose wrapper already draws the accent edge (big amount inputs, Relay's sections, Relay's token-picker search, which
+   deck-overlays.css underlines itself) are left to it. A field that also carries a role or tabindex (Relay's search is
+   a radix role=radio item) never gets the 2px ring on top of its line (QA, 5 Dec 2026: a double underline). The UI kit's
+   NumberField (ui.css) draws its own accent underline on the wrapper. */
+:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit'], [type='file']), textarea, select):focus-visible { outline: none; }
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit'], [type='file'], [type='color']):focus-visible:not(.pz-money input, .tk-money input, .tk-custom input, .relay-kit-reset input, [role='dialog'][class*='relay-colors-modal-background'] input, .ui-numfield input),
+textarea:focus-visible {
+  background-image: linear-gradient(var(--accent), var(--accent)) !important;
+  background-size: 100% 1px !important;
+  background-position: 0 100% !important;
+  background-repeat: no-repeat !important;
+}
+.pz-search:focus-within { border-bottom-color: var(--accent); }
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--text); }
+
+/* ---------- Atmosphere ----------
+   Working screens stay calm and flat: a barely-there cold sky at the top, no drifting glow, no grain. Hero areas get
+   the real scenes (scenes.css). The sky itself is drawn by base.css (body::before, var(--sky)). */
+/* The old logo-bar field and the mint hero glow belonged to the previous brand. */
+.lp-hero-glow {
+  background: linear-gradient(180deg, transparent 70%, var(--bg));
+}
+:root[data-theme='light'] .lp-hero-glow { background: linear-gradient(180deg, transparent 70%, var(--bg)); }
+
+/* ---------- Buttons (legacy classes, in the v3 look) ----------
+   Primary: a pill in the text colour (white by night, ink by day), lifts 1px on hover, sinks on press.
+   Secondary: a pill with a hairline. Ghost: text. Up / Down buttons keep their colours (their own stylesheets). */
+.primary-button, .wallet-button, .lp-btn-primary, .pz-go:not(.is-up, .is-down) {
+  border-radius: var(--r-pill);
+  background: var(--btn);
+  color: var(--btn-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 1px 2px rgb(0 0 0 / 22%);
+  transition: transform var(--t-fast) var(--ease-out), background-color var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out), color var(--t-base);
+}
+.primary-button::before, .wallet-button::before { display: none; }
+:is(.primary-button, .wallet-button, .lp-btn-primary, .pz-go:not(.is-up, .is-down)):not(:disabled):hover {
+  background: var(--btn-hover);
+  filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.primary-button, .wallet-button, .lp-btn-primary, .pz-go, .secondary-button, .lp-btn-ghost):not(:disabled):hover { transform: translateY(-1px); }
+}
+:is(.primary-button, .secondary-button, .ghost-button, .wallet-button, .icon-button, .lp-btn, .pz-go, .consent-btn):not(:disabled):active {
+  transform: translateY(0) scale(.985);
+  transition-duration: var(--t-press);
+}
+:is(.primary-button, .wallet-button, .lp-btn-primary, .pz-go):disabled {
+  background: var(--surface);
+  color: var(--text-3);
+  box-shadow: none;
+  opacity: 1;
+}
+/* The header's Sign in: a hairline pill; each page's own main action is the solid one. */
+.wallet-button:not(.is-connected),
+:root .app-shell .site-header .wallet-button:not(.is-connected) {
+  background: var(--btn) !important;
+  color: var(--btn-ink) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+.wallet-button:not(.is-connected):not(:disabled):hover,
+:root .app-shell .site-header .wallet-button:not(.is-connected):not(:disabled):hover {
+  background: var(--btn-hover) !important;
+  color: var(--btn-ink) !important;
+}
+.lp-btn { border-radius: var(--r-pill); }
+.pz-go { border-radius: var(--r-pill); }
+.secondary-button, .lp-btn-ghost {
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ghost-button { border-radius: var(--r-pill); background: transparent; box-shadow: none; color: var(--text-2); }
+:is(.secondary-button, .lp-btn-ghost):not(:disabled):hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent);
+}
+.ghost-button:not(:disabled):hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
+.icon-button { border-radius: var(--r-pill); }
+.icon-button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
+.chip { border-radius: var(--r-pill); }
+
+/* ---------- Form fields ---------- */
+@layer reset {
+  input:hover, select:hover, textarea:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent); }
+  input:focus, select:focus, textarea:focus { box-shadow: inset 0 0 0 1px var(--accent); }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a39a8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  /* Chevron in --text-3 per theme. */
+  :root[data-theme='light'] select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666056' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+select option:checked { background-color: color-mix(in srgb, var(--bg-raised) 80%, var(--accent) 20%); }
+/* The landing's one surface (the trade ticket): a hairline, a calm shadow, no mint edge glow. */
+.lp-hero-ticket {
+  background: var(--card-fill);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.lp-hero-ticket::before { display: none; }
+:root[data-theme='light'] .lp-hero-ticket { background: var(--bg-raised); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 0%, var(--surface-hover) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+}
+tbody tr:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+
+/* ---------- Phones: bottom sheets keep rounded top corners only when soft ---------- */
+@media (max-width: 860px) {
+  :root[data-radius='square'] :is(.mobile-sheet, .more-sheet, dialog) { border-radius: 0; }
+}
+
+/* ---------- Personality: a signature hue per place and per product (v3 round 2, owner: "panels have nothing unique") ----
+   Use for a place's icon tile, its chart line and its chosen states, never for body text and never as a glow.
+   `[data-hue='automate']` (or style="--hue: var(--hue-automate)") sets --hue / --hue-soft / --hue-glow on a subtree. */
+:root {
+  --hue-trade: #6e95ff;      /* Electric Blue (the accent, for words) */
+  --hue-baskets: #e5a85a;    /* warm amber */
+  --hue-positions: #4cc38a;  /* aurora green (Up) */
+  --hue-automate: #4fb8b2;   /* glacier teal */
+  --hue-earn: #b2cc6a;       /* lichen lime */
+  --hue-social: #f08ba0;     /* rose */
+  --hue-history: #d8c8b3;    /* Sand */
+  --hue-account: #b4ab9c;    /* warm stone */
+}
+:root[data-theme='light'] {
+  --hue-trade: #2458e6;
+  --hue-baskets: #9a5c00;
+  --hue-positions: #12784a;
+  --hue-automate: #1f7a6a;
+  --hue-earn: #4d7a0a;
+  --hue-social: #b8294f;
+  --hue-history: #7a6232;
+  --hue-account: #5c564c;
+}
+[data-hue] { --hue: var(--accent); --hue-soft: color-mix(in srgb, var(--hue) 12%, transparent); --hue-glow: transparent; }
+[data-hue='trade'] { --hue: var(--hue-trade); }
+[data-hue='baskets'] { --hue: var(--hue-baskets); }
+[data-hue='positions'] { --hue: var(--hue-positions); }
+[data-hue='automate'] { --hue: var(--hue-automate); }
+[data-hue='earn'] { --hue: var(--hue-earn); }
+[data-hue='social'] { --hue: var(--hue-social); }
+[data-hue='history'] { --hue: var(--hue-history); }
+[data-hue='account'] { --hue: var(--hue-account); }

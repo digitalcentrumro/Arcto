@@ -1,0 +1,145 @@
+/* ==========================================================================
+   The live price chart (components/perps-app/HeroChart.tsx: Trade, Calls) and the basket chart (buckets/BucketChart.tsx:
+   Baskets · Ready-made, Trade · Theme), plus the stage they sit in with a list beside them (.pzm-stage).
+   v3 Polar (6 Dec 2026): a market header (coin, name, a big live price that rolls, the move in a tinted pill, key figures
+   as quiet chips), the kit's pill tracks for style and range, the chart drawn by liveline (canvas; colours from the
+   tokens via chart-theme.ts). Tokens only, both themes.
+   ========================================================================== */
+
+/* ---------- The chart ---------- */
+.pzc { display: flex; flex-direction: column; min-width: 0; color: var(--up); }
+.pzc.is-down { color: var(--down); }
+.pzc-head { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--text); }
+/* QA round (owner: no glows): the coin's and the basket's colours stay in their marks only. */
+.pzc-bucket { --coin: var(--bh); --bh-ink: var(--bh); --bh-bar: var(--bh); }
+/* By day the split bar keeps the hue bright (a bar on white), only a touch deeper; text and lines use the deeper ink. */
+:root[data-theme='light'] .pzc-bucket { --bh-bar: color-mix(in oklch, var(--bh) 90%, black); }
+:root[data-theme='light'] .pzc-bucket { --bh-ink: color-mix(in oklch, var(--bh) 66%, black); }
+
+/* Who: the coin, its name over its plain name. A button when it opens the market picker. */
+.pzc-id {
+  display: inline-flex; align-items: center; gap: 12px; min-width: 0; margin: -6px 0 -6px -8px; padding: 6px 14px 6px 8px;
+  border: 0; border-radius: var(--r-pill); background: none; color: var(--text); text-align: left;
+}
+.pzc-id .coin-icon, .pzc-id > img { flex: none; width: 40px !important; height: 40px !important; border-radius: 50%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--coin, var(--accent)) 38%, transparent); }
+.pzc-id.is-button { cursor: pointer; transition: background-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); }
+.pzc-id.is-button:hover, .pzc-id.is-button[data-state='open'] { background: color-mix(in srgb, var(--text) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.pzc-name { display: grid; gap: 3px; min-width: 0; }
+.pzc-name b { overflow: hidden; color: var(--text); font: 600 19px/1.1 var(--type-display); letter-spacing: -.025em; text-overflow: ellipsis; white-space: nowrap; }
+.pzc-name small { overflow: hidden; color: var(--text-3); font-size: var(--fs-label); text-overflow: ellipsis; white-space: nowrap; }
+.pzc-name-chevron { color: var(--text-3); transition: transform var(--t-base) var(--ease-out), color var(--t-fast); }
+.pzc-id.is-button:hover .pzc-name-chevron { color: var(--text); }
+.pzc-id[data-state='open'] .pzc-name-chevron { transform: rotate(180deg); }
+.pzc-controls { display: flex; align-items: center; gap: 8px; flex: none; }
+.pzc-range { flex: none; }
+/* Narrow cards: the name keeps its line, the controls go under it. */
+@media (max-width: 600px) {
+  .pzc-head { flex-wrap: wrap; row-gap: 12px; }
+  .pzc-plot { height: 300px; }
+}
+
+/* The price: the screen's hero figure. */
+.pzc-quote { display: flex; flex-wrap: nowrap; align-items: center; gap: 14px; height: 60px; margin: 18px 0 0; }
+/* One fixed line box for the figure, whichever of the two (rolling Figure at rest, plain text while scrubbing) shows. */
+.pzc-price {
+  display: inline-flex; align-items: center; flex: none; height: 1.12em; overflow: hidden;
+  color: var(--text); font: 600 clamp(36px, 2.8vw, 52px)/1.12 var(--type-display); letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums; font-feature-settings: 'tnum';
+}
+.pzc-price-text { display: inline-block; line-height: 1.12; font: inherit; font-feature-settings: 'tnum'; }
+.pzc-price .num, .pzc-price number-flow-react { font-family: var(--type-display); letter-spacing: -.045em; }
+.pzc-price number-flow-react { --number-flow-char-height: 1.12em; --number-flow-mask-height: .3em; display: inline-block; line-height: 1.12; overflow: clip; vertical-align: bottom; }
+.pzc-when { flex: none; min-width: 16ch; color: var(--text-3); font: 500 var(--fs-meta)/20px var(--type-data); white-space: nowrap; }
+.pzc-delta {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 3px; min-width: 96px; height: 28px; padding: 0 10px 0 7px; border-radius: var(--r-pill);
+  font: 500 var(--fs-meta)/1 var(--type-data);
+}
+.pzc-delta.is-up { color: var(--up); background: var(--up-soft); }
+.pzc-delta.is-down { color: var(--down); background: var(--down-soft); }
+.pzc-delta.is-flat { color: var(--text-3); background: color-mix(in srgb, var(--text) 6%, transparent); padding-left: 10px; }
+
+/* Key figures as quiet chips. */
+.pzc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; }
+.pzc-chips > div {
+  display: inline-flex; align-items: baseline; gap: 8px; height: 32px; padding: 0 12px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+}
+.pzc-chips dt { color: var(--text-3); font: 500 var(--fs-label)/32px var(--type-ui); white-space: nowrap; }
+.pzc-chips dd { margin: 0; color: var(--text); font: 500 var(--fs-meta)/32px var(--type-data); white-space: nowrap; }
+.pzc-chips dd.is-pay { color: var(--text-2); }
+
+/* The plot: liveline fills it. */
+.pzc-plot { position: relative; height: clamp(340px, 44vh, 560px); min-height: 0; margin: 18px -4px 0 0; }
+.pzc-plot > div { position: absolute !important; inset: 0; }
+.pzc-plot canvas { display: block; }
+.pzc-loading {
+  position: absolute; inset: 24px 72px 30px 0; border-radius: var(--r-sm);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--text) 5%, transparent) 50%, transparent);
+  background-size: 200% 100%; animation: pzc-sweep 1.6s linear infinite;
+}
+@keyframes pzc-sweep { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ---------- A basket's chart (BucketChart): its % change, each coin as a chip with its own move ---------- */
+.pzc-legs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.pzc-legs li {
+  display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 6px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line), inset 0 -2px 0 var(--leg, transparent);
+  color: var(--text); font: 500 var(--fs-meta)/1 var(--type-ui);
+}
+.pzc-legs b { display: inline-block; min-width: 6ch; color: var(--text-3); font: 500 var(--fs-label)/1 var(--type-data); text-align: right; }
+.pzc-legs li.is-up b { color: var(--up); }
+.pzc-legs li.is-down b { color: var(--down); }
+.pzc-legs .coin-icon, .pzc-legs li > img, .pzc-legs li > span:first-child:not(:only-child) { width: 22px !important; height: 22px !important; flex: none; border-radius: 50%; }
+.pzc-leg-weight { color: var(--text-3); font: 500 13px/1 var(--type-data); }
+/* The split: one bar, a segment per coin (equal), coloured by its move. */
+.pzc-split { display: flex; gap: 3px; height: 6px; margin: 14px 0 0; }
+.pzc-split > i { flex: 1; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 14%, transparent); transition: background-color var(--t-base); }
+.pzc-note { margin: 6px 0 0; color: var(--text-3); font-size: var(--fs-label); }
+
+/* ---------- A stage with a list beside it (Baskets · Ready-made, Calls): the chart, a hairline, the list as a rail ----------
+   The stage's card (the shell's or Trade's) is the surface; this adds none. Narrow (under 760px of stage): the list moves
+   under the chart as a two-column grid of rows. */
+.pzm-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 290px); align-items: stretch; }
+.pzm-stage-main { display: flex; flex-direction: column; min-width: 0; padding-right: clamp(18px, 1.4vw, 24px); }
+.pzm-stage-list.pz-dock-markets { position: relative; min-height: 540px; padding-left: clamp(12px, 1vw, 16px); box-shadow: inset 1px 0 0 var(--line); }
+.pzm-stage-list .pz-dock-list { flex: 1; }
+@container (max-width: 760px) {
+  .pzm-stage { grid-template-columns: minmax(0, 1fr); }
+  .pzm-stage-main { padding-right: 0; }
+  .pzm-stage-list.pz-dock-markets { min-height: 0; margin-top: 20px; padding: 18px 0 0; box-shadow: inset 0 1px 0 var(--line); }
+  .pzm-stage-list .pz-dock-list > * { position: static !important; }
+  .pzm-stage-list.pz-dock-markets .pz-markets { position: static; }
+  .pzm-stage-list.pz-dock-markets .pz-market-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-content: start; column-gap: 8px; max-height: 364px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent); }
+}
+
+/* ---------- The market (or basket) column beside a chart: the list fills it and fades out at the bottom ---------- */
+.pz-dock-markets { display: flex; flex-direction: column; }
+.pz-dock-list { position: relative; flex: 1; min-height: 0; }
+.pz-dock-list > * { position: absolute !important; inset: 0; }
+.pz-dock-markets .pz-market-rows { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 40px), transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pzc-loading { animation: none; }
+  .pzc-id, .pzc-name-chevron, .pzc-split > i { transition: none; }
+}
+
+/* Phones: the label on its own fixed line under the figure and its move (the same at rest and while scrubbing). */
+@media (max-width: 600px) {
+  .pzc-quote { flex-wrap: wrap; height: auto; row-gap: 6px; column-gap: 12px; }
+  .pzc-when { flex-basis: 100%; min-width: 0; }
+}
+
+/* The coins over their split (BucketChart): one column per coin, the chip centred over its own segment. */
+.pzc-legs.is-split { display: grid; grid-template-columns: repeat(var(--legs, 4), minmax(0, 1fr)); gap: 0 4px; }
+.pzc-legs.is-split > li { display: grid; justify-items: center; gap: 12px; height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; min-width: 0; }
+.pzc-legs.is-split .pzc-leg-chip {
+  display: inline-flex; align-items: center; gap: 7px; max-width: 100%; height: 34px; padding: 0 12px 0 6px; overflow: hidden; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line), inset 0 -2px 0 var(--leg, transparent);
+  color: var(--text); font: 500 var(--fs-meta)/1 var(--type-ui); white-space: nowrap;
+}
+.pzc-legs.is-split .pzc-leg-chip > span:not(:first-child) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pzc-legs.is-split .pzc-leg-bar { display: block; width: 100%; height: 6px; border-radius: var(--r-pill); background: var(--leg, color-mix(in srgb, var(--text) 14%, transparent)); }
+/* The older rule sizes "li > span:first-child" as a 22 px coin icon: here that span is the chip, so it keeps its own
+   size, and the coin icon inside the chip gets the 22 px instead. */
+.pzc-legs.is-split > li > span.pzc-leg-chip:first-child:not(:only-child) { width: auto !important; height: 34px !important; flex: 0 1 auto; border-radius: var(--r-pill); }
+.pzc-legs.is-split .pzc-leg-chip > span:first-child:not(:only-child) { width: 22px !important; height: 22px !important; flex: none; border-radius: 50%; }

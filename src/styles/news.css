@@ -1,0 +1,119 @@
+/* ==========================================================================
+   News (components/news/News.tsx): story cards on the Markets hub, compact rows on the Trade screen, the reader sheet.
+   v3: cards on the kit's surface, no sideways scrolling, both themes from the tokens.
+   ========================================================================== */
+
+/* ---------- Markets: a row of story cards, five in view, arrows on its edges (owner, 8 Dec 2026) ---------- */
+.nw-carousel { --nw-gap: clamp(12px, 1vw, 18px); --nw-per: 5; position: relative; container-type: inline-size; }
+.nw-track {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--nw-per) - 1) * var(--nw-gap)) / var(--nw-per));
+  gap: var(--nw-gap); margin: 0; padding: 4px 0 8px; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.nw-track::-webkit-scrollbar { display: none; }
+@media (max-width: 1280px) { .nw-carousel { --nw-per: 4; } }
+@media (max-width: 1024px) { .nw-carousel { --nw-per: 3; } }
+@media (max-width: 760px) { .nw-carousel { --nw-per: 1.6; } }
+@media (max-width: 480px) { .nw-carousel { --nw-per: 1.15; } }
+.nw-card {
+  display: grid; grid-template-rows: auto 1fr auto; min-width: 0; overflow: hidden; scroll-snap-align: start;
+  border-radius: var(--sc-radius, var(--r-card)); background: var(--sc-bg, var(--card-fill));
+  box-shadow: inset 0 0 0 1px var(--line), var(--card-lift);
+  transition: box-shadow var(--t-base) var(--ease-out), background-color var(--t-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nw-card:hover { background: var(--sc-bg-hover, var(--sc-bg)); box-shadow: inset 0 0 0 1px var(--line-strong), var(--card-lift); }
+  .nw-card:hover .nw-card-image img { transform: scale(1.04); }
+  .nw-card:hover .nw-title { color: var(--accent); }
+}
+.nw-card-open { display: grid; grid-template-rows: auto 1fr; gap: 12px; padding: 0 0 2px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.nw-card-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--sc-radius, var(--r-card)); }
+.nw-card-image { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--bg-sunken); }
+.nw-card-image::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, transparent, rgb(0 0 0 / 62%)); pointer-events: none; }
+.nw-card-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease-out); }
+/* The source and time sit on the picture, so the card below is the headline alone. */
+.nw-card-source {
+  position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 10px; display: flex; align-items: center; gap: 8px; min-width: 0;
+  color: rgb(255 255 255 / 78%); font-size: 12px;
+}
+.nw-card-source b { overflow: hidden; color: #fff; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.nw-card-source time::before { content: '·'; margin-right: 8px; opacity: .7; }
+.nw-card .nw-title { padding: 0 16px; -webkit-line-clamp: 3; font-size: var(--fs-meta); }
+.nw-card > .nw-chips { padding: 12px 16px 16px; }
+.nw-card > .nw-chips .nw-chip { height: 26px; }
+/* The arrows: round glass buttons on the row's edges, half outside it, centred on the pictures. */
+.nw-nav {
+  /* Centred on the pictures: a card is (row width − gaps) / cards in view wide, its picture 10/16 of that tall. */
+  position: absolute; z-index: 3; top: calc(4px + (100cqw - (var(--nw-per) - 1) * var(--nw-gap)) / var(--nw-per) * .3125); display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; cursor: pointer; transform: translateY(-50%);
+  background: color-mix(in srgb, var(--bg-raised) 82%, transparent); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 10px 26px -10px rgb(0 0 0 / 55%); color: var(--text);
+  transition: transform var(--t-fast) var(--ease-out), background-color var(--t-fast);
+}
+.nw-nav:hover { background: var(--bg-raised); transform: translateY(-50%) scale(1.06); }
+.nw-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nw-nav.is-prev { left: -22px; }
+.nw-nav.is-next { right: -22px; }
+@media (max-width: 760px) { .nw-nav { display: none; } }
+.nw-meta { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-3); font-size: var(--fs-label); }
+.nw-meta b { overflow: hidden; color: var(--text-2); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.nw-title {
+  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  color: var(--text); font: 600 var(--fs-ui)/1.38 var(--type-ui); letter-spacing: -.005em; transition: color var(--t-fast);
+}
+.nw-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.nw-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 6px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text); font-size: var(--fs-label); text-decoration: none; transition: background-color var(--t-fast);
+}
+.nw-chip:hover { background: color-mix(in srgb, var(--text) 9%, transparent); }
+.nw-chip b { font-weight: 600; }
+.nw-chip .num { font-family: var(--type-data); }
+.nw-chip .is-up { color: var(--up); }
+.nw-chip .is-down { color: var(--down); }
+.nw-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Trade: compact rows ---------- */
+.nw-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.nw-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 10px 0; }
+.nw-row + .nw-row { border-top: 1px solid var(--line); }
+.nw-row-open { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 14px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.nw-row-open:hover .nw-title { color: var(--accent); }
+.nw-row-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
+.nw-row-image { display: block; width: 88px; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; background: var(--bg-sunken); }
+.nw-row-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.nw-row-text { display: grid; gap: 4px; min-width: 0; }
+.nw-row > .nw-chips { justify-content: flex-end; }
+.nw-note { margin: 0 0 6px; color: var(--text-3); font-size: var(--fs-label); }
+@media (max-width: 640px) {
+  .nw-row { grid-template-columns: minmax(0, 1fr); }
+  .nw-row > .nw-chips { justify-content: flex-start; padding-left: 86px; }
+  .nw-row-open { grid-template-columns: 72px minmax(0, 1fr); }
+  .nw-row-image { width: 72px; }
+}
+
+/* ---------- The reader ---------- */
+.nw-reader .ui-sheet-title { font-size: clamp(20px, 1.6vw, 24px); line-height: 1.25; letter-spacing: -.025em; }
+.nw-reader-source { color: var(--text-3); }
+.nw-reader-source b { color: var(--text-2); font-weight: 600; }
+.nw-reader-body { display: grid; gap: 16px; }
+.nw-reader-image { display: block; width: 100%; max-height: 280px; object-fit: cover; border-radius: var(--r-lg); background: var(--bg-sunken); }
+.nw-brief { display: grid; gap: 10px; padding: 16px 18px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--bg-sunken) 55%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.nw-brief-label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--accent); font: 600 var(--fs-label)/1.2 var(--type-ui); }
+.nw-body { margin: 0; color: var(--text); font-size: var(--fs-body); line-height: 1.6; }
+.nw-points { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--text-2); font-size: var(--fs-meta); line-height: 1.5; }
+.nw-impact { display: grid; gap: 2px; margin: 0; color: var(--text-2); font-size: var(--fs-meta); line-height: 1.5; }
+.nw-impact b { color: var(--text); font-weight: 600; }
+.nw-reader-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+.nw-reader-steps { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); font-size: var(--fs-label); }
+.nw-reader-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .nw-card, .nw-chip, .nw-title { transition: none; } }
+/* The story scrolls inside the window; its head and the footer (‹ ›, Read on…, Trade) stay in view. */
+.ui-sheet.nw-reader { overflow: hidden; }
+.ui-sheet.nw-reader > .ui-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ui-sheet.nw-reader > .ui-sheet-foot { flex: none; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* The reader's Trade button carries the asset's icon, as the chip at the top does (owner, 9 Dec 2026). */
+.nw-reader-asset { display: inline-flex; align-items: center; gap: 5px; margin-left: 5px; vertical-align: middle; }
+.nw-reader-asset > :first-child { flex: none; }

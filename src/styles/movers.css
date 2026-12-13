@@ -1,0 +1,85 @@
+/* The movers bar (owner, 4 Dec 2026; v3 "Polar", 6 Dec 2026: a floating glass strip). Fixed to the bottom of the Trade
+   pages, inset from the window's edges on the app column: best performers left, worst right, each a slow scrolling line
+   of clickable assets whose move sits in a small tinted pill. The line stops under the pointer; the bar slides away
+   while you scroll down and whenever it would cover a ticket's main button. Desktop only (phones
+   have the tab bar there). Components: MoversBar.tsx (TradePage, CallsPage). Tokens only, both themes. */
+.movers {
+  position: fixed; z-index: 70;
+  right: max(16px, calc((100vw - var(--app-max, 1320px)) / 2 - 8px));
+  bottom: 14px;
+  left: max(16px, calc((100vw - var(--app-max, 1320px)) / 2 - 8px));
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: 44px; padding: 0 4px;
+  border-radius: var(--r-pill);
+  /* A lighter blur over the moving sky, a slightly fuller fill (owner, 9 Dec 2026, performance audit). */
+  background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: var(--glass-edge), var(--shadow-popover);
+  font: 500 var(--fs-label)/1 var(--type-ui);
+  animation: movers-in 420ms var(--ease-enter, cubic-bezier(.22, 1, .36, 1)) both;
+}
+@keyframes movers-in { from { opacity: 0; transform: translateY(calc(100% + 14px)); } }
+.movers { transition: transform var(--t-slow) var(--ease-out), opacity var(--t-base) var(--ease-out); }
+/* Stepping aside (MoversBar useFooterAside): only while the site footer is on screen. Focus brings it back. */
+.movers[data-hidden] { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+.movers[data-hidden]:focus-within { transform: none; opacity: 1; pointer-events: auto; }
+/* No room kept under the page: the bar steps aside once the footer is on screen, so the footer ends the page (owner,
+   7 Dec 2026: "footer ends our page"). */
+
+.movers-side { position: relative; display: flex; align-items: center; min-width: 0; }
+/* The two halves: a crisp hairline between, inset from the strip's edges. */
+.movers-side + .movers-side { margin-left: 6px; padding-left: 6px; }
+.movers-side + .movers-side::before {
+  content: ''; position: absolute; top: 10px; bottom: 10px; left: 0; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--line-strong) 25%, var(--line-strong) 75%, transparent);
+}
+/* The label: a small glass mark and the word, on its own; the line starts after a short fade. */
+.movers-label {
+  position: relative; z-index: 1; display: inline-flex; flex: none; align-items: center; gap: 8px;
+  height: 32px; padding: 0 12px 0 5px; margin-left: 2px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text); font: 600 var(--fs-label)/1 var(--type-ui); letter-spacing: -.005em; white-space: nowrap;
+}
+.movers-track {
+  position: relative; flex: 1; min-width: 0; height: 100%; overflow: hidden;
+  margin: 0 4px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 56px), transparent);
+}
+.movers-belt { display: flex; width: max-content; height: 100%; animation: movers-scroll var(--movers-dur, 40s) linear infinite; }
+.movers-track:hover .movers-belt, .movers-track:focus-within .movers-belt { animation-play-state: paused; }
+/* Slide by exactly one copy (there are --movers-n of them), then start over: seamless. */
+@keyframes movers-scroll { to { transform: translateX(calc(-100% / var(--movers-n, 2))); } }
+.movers-run { display: flex; align-items: center; gap: 2px; height: 100%; padding-right: 2px; }
+.movers-run button {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 32px; padding: 0 6px 0 8px;
+  border: 0; border-radius: var(--r-pill); background: none;
+  color: var(--text-2); font: inherit; white-space: nowrap; cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}
+.movers-run button:hover, .movers-run button:focus-visible { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); }
+.movers-run button:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: -2px; }
+.movers-run button b { color: var(--text); font-weight: 600; }
+.movers-run button > img, .movers-run .coin-icon, .movers-letter { flex: none; width: 18px !important; height: 18px !important; border-radius: 50%; }
+.movers-letter { display: inline-grid; place-items: center; background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); font: 600 13px var(--type-ui); font-style: normal; }
+.movers-pct {
+  padding: 3px 7px; border-radius: var(--r-pill);
+  font: 500 var(--fs-label)/1 var(--type-data); font-variant-numeric: tabular-nums;
+}
+.movers-run .movers-pct.is-up { color: var(--up); background: var(--up-soft); }
+.movers-run .movers-pct.is-down { color: var(--down); background: var(--down-soft); }
+.movers-empty { display: inline-flex; align-items: center; height: 100%; max-width: 100%; padding-left: 10px; overflow: hidden; color: var(--text-3); white-space: nowrap; text-overflow: ellipsis; }
+
+@media (max-width: 760px) {
+  .movers { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .movers { animation: none; transition: opacity var(--t-fast) linear; }
+  .movers[data-hidden] { transform: none; }
+  .movers-belt { animation: none; }
+  .movers-track { overflow-x: auto; scrollbar-width: none; }
+  .movers-run[aria-hidden] { display: none; }
+}

@@ -1,0 +1,150 @@
+/* ==========================================================================
+   Earn, v3 "Polar": Mirror (src/components/markets/modes/mirror) and the Earn tickets' amount (harvest/amount.tsx).
+   The stage is the shell's card: the chosen vault as a hero (name, the all-time figure), its PnL in a sunken panel with
+   a range pill track (recharts, PnlChart.tsx), its facts in one row, then the ranked vaults as cards (tiles inside the
+   stage card: a hairline, no lift). The chosen vault wears an accent ring. Tokens only; both themes.
+   ========================================================================== */
+
+/* ---------- The Earn amount: a big figure in a well, quick picks as pills ---------- */
+.ea-amount { display: grid; gap: 10px; }
+.ea-amount .ui-numfield-foot { min-height: 0; }
+.ea-quick.ui-segmented { width: 100%; }
+.ea-quick .ui-segment { font-family: var(--type-data); }
+
+.mk .mr-stage { display: grid; gap: 0; min-width: 0; }
+
+/* ---------- The chosen vault ---------- */
+.mk .mr-record { display: grid; gap: clamp(18px, 1.6vw, 26px); min-width: 0; }
+.mr-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
+.mr-hero > .ui-stat { margin-left: auto; }
+.mr-hero-text { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+:root .mk .mr-name { margin: 0; color: var(--text); font: 600 clamp(28px, 2.3vw, 44px)/1.05 var(--type-display); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.mk .mr-hl { margin-left: -10px; }
+.mr-hero .ui-stat-lg .ui-stat-value, .mr-hero .ui-stat-value .ui-figure { font-family: var(--type-display); font-size: clamp(36px, 3vw, 58px); letter-spacing: -.05em; }
+
+.mr-chart-wrap { display: grid; gap: 12px; }
+.mr-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mr-chart-title { color: var(--text-2); font: 500 var(--fs-meta)/1.3 var(--type-ui); }
+.mr-chart-well { padding: 16px 14px 10px 4px; border-radius: var(--r-lg); background: var(--bg-sunken); box-shadow: inset 0 0 0 1px var(--line); }
+
+.mr-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; }
+.mr-facts > div { display: grid; gap: 5px; padding-left: 16px; }
+.mr-facts > div:first-child { padding-left: 0; }
+.mr-facts > div + div { box-shadow: inset 1px 0 0 var(--line); }
+.mr-facts dt { color: var(--text-3); font-size: var(--fs-label); white-space: nowrap; }
+.mr-facts dd { margin: 0; color: var(--text); font-size: 17px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+.mr-facts dd.is-down { color: var(--down); }
+.mk .mr-about {
+  display: -webkit-box; margin: 0; overflow: hidden;
+  color: var(--text-2); font-size: var(--fs-meta); line-height: 1.5;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere;
+}
+.mk .mr-sk-title { display: block; width: 40%; height: 36px; }
+.mk .mr-sk-figure { display: block; width: 24%; height: 18px; }
+.mk .mr-sk-chart { display: block; height: clamp(220px, 21vw, 320px); border-radius: var(--r-lg); opacity: .45; }
+.mk .mr-record-error { padding: 12px 0; }
+
+/* ---------- Ranked vaults: cards ---------- */
+.mk .mr-ranked { margin-top: clamp(28px, 2.4vw, 40px); padding-top: clamp(22px, 1.8vw, 30px); border-top: 1px solid var(--line); }
+.mk .mr-section-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; }
+:root .mk .mr-section-title { margin: 0; color: var(--text); font: 600 var(--fs-h3)/1.2 var(--type-display); letter-spacing: -.025em; }
+.mk .mr-section-head p { margin: 0; color: var(--text-3); font-size: var(--fs-meta); }
+
+.mk .mr-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.mk .mr-row {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'avatar name rank' 'spark spark spark' 'figs figs figs';
+  align-items: center; gap: 12px 12px;
+  width: 100%; min-height: 0; padding: 16px 18px;
+  border: 0; border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--text) 3%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-2); font: inherit; font-size: var(--fs-ui); text-align: left;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mk .mr-row:hover { background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line-strong); transform: translateY(-1px); }
+}
+.mk .mr-row:active { transform: scale(.99); }
+.mk .mr-row:focus-visible { outline-offset: 2px; }
+
+:root[data-theme='light'] .mk .mr-row { background: var(--bg-raised); box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(40 32 20 / 5%); }
+
+.mk .mr-rank {
+  align-self: start; display: inline-grid; place-items: center; min-width: 30px; height: 26px; padding: 0 8px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-3); font-size: var(--fs-label); font-weight: 600;
+}
+.mk .mr-row .au-avatar { grid-area: avatar; }
+/* The podium: gold, silver, bronze on the rank and a faint wash of it across the card's top. */
+.mk .mr-row.is-medal { --medal: var(--warn); }
+.mk .mr-row.is-medal-2 { --medal: color-mix(in oklab, var(--text-2) 85%, var(--hue-automate)); }
+.mk .mr-row.is-medal-3 { --medal: color-mix(in oklab, var(--warn) 55%, var(--down)); }
+.mk .mr-row.is-medal .mr-rank {
+  color: var(--medal); background: color-mix(in srgb, var(--medal) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--medal) 36%, transparent);
+}
+.mk .mr-row.is-medal:not([aria-pressed='true']) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--medal) 7%, transparent), transparent 55%), color-mix(in srgb, var(--text) 3%, transparent);
+}
+.mk .mr-row-name { grid-area: name; display: grid; gap: 2px; min-width: 0; }
+.mk .mr-row-name b { overflow: hidden; color: var(--text); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.mk .mr-row-name small { color: var(--text-3); font-size: var(--fs-label); }
+.mk .mr-spark { grid-area: spark; display: block; width: 100%; height: 36px; overflow: visible; }
+.mk .mr-spark path { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mk .mr-spark.is-up path { stroke: var(--up); }
+.mk .mr-spark.is-down path { stroke: var(--down); }
+.mk .mr-row-figures { grid-area: figs; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 12px; border-top: 1px solid var(--line); }
+.mk .mr-row-figures > span { display: grid; gap: 3px; }
+.mk .mr-row-figures > span + span { padding-left: 12px; box-shadow: inset 1px 0 0 var(--line); }
+.mk .mr-row-figures small { color: var(--text-3); font-size: var(--fs-label); }
+.mk .mr-row-figures .num { color: var(--text); font-size: var(--fs-ui); font-weight: 500; }
+.mk .mr-row-figures .num.is-up { color: var(--up); }
+.mk .mr-row-figures .num.is-down { color: var(--down); }
+.mk .mr-foot { margin: 14px 0 0; color: var(--text-3); font-size: var(--fs-label); }
+
+/* ---------- Ticket ---------- */
+.mr-ticket { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.mr-ticket .mr-side { margin: 0 0 22px; }
+.mr-ticket .mr-ticket-name { overflow-wrap: anywhere; }
+.mr-confirm-v { max-width: 220px; overflow: hidden; color: var(--text); font-size: var(--fs-ui); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Your vaults, Copy tab ---------- */
+.mk .mr-total { margin: 0 0 10px; }
+.mc-copy { display: grid; gap: 22px; }
+.mc-start { display: grid; max-width: 520px; }
+
+@media (max-width: 1200px) {
+  .mr-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
+  .mr-facts > div:nth-child(4) { padding-left: 0; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk .mr-row { transition: none; }
+  .mk .mr-row:hover, .mk .mr-row:active { transform: none; }
+}
+
+/* ---------- v3 round 2 ---------- */
+.mr-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px 20px; }
+.mr-hero > .ui-stat { margin-left: 0; }
+@media (max-width: 1180px) { .mr-hero { grid-template-columns: auto minmax(0, 1fr); } .mr-hero > .ui-stat { grid-column: 1 / -1; justify-items: start; text-align: left; } }
+.mk .mr-more { display: flex; justify-content: center; margin-top: 14px; }
+/* Earn's hue on what went up (lime), the down colour for what went down. */
+.ea-page .mk .mr-spark.is-up path { stroke: var(--hue); }
+.ea-page .mk .mr-row-figures .num.is-up, .ea-page .mr-hero .ui-figure.is-up { color: var(--hue); }
+.ea-page .mr-hero .ui-stat-delta.is-up { color: var(--hue); background: var(--hue-soft); }
+.ea-page .au-rc .au-rc-stop.is-up { stop-color: var(--hue); }
+
+.mk .mr-badges { grid-area: rank; align-self: start; display: inline-flex; align-items: center; gap: 6px; }
+.mk .mr-row.ui-picked { overflow: hidden; }
+
+@media (max-width: 640px) {
+  .mr-hero { grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; }
+  .mr-hero > .ui-stat { grid-column: 1 / -1; justify-items: start; text-align: left; }
+  .mr-chart-head { flex-wrap: wrap; }
+  .mr-chart-well { padding: 12px 6px 8px 0; }
+  .mr-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+  .mr-facts > div { padding-left: 14px; box-shadow: none !important; }
+  .mr-facts > div:nth-child(odd) { padding-left: 0; }
+  .mk .mr-row { padding: 14px; }
+}
+.mk .mr-stage > .au-prod { margin-bottom: clamp(20px, 1.8vw, 28px); }

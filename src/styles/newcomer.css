@@ -1,0 +1,77 @@
+/* ==========================================================================
+   Newcomer helpers (competitive audit, 26 Nov): the first-trade guide, the first-swap hint, Help and the install
+   nudge. Owner rules: no boxes or panel buttons inside, icon + one word, phones get bottom sheets, desktop the
+   centred window (AppSheet). The only filled shape is the solid mint main action.
+   ========================================================================== */
+.install-nudge { --nc-pad: 20px; }
+/* Inside the UI kit's window (AppSheet → ui/Sheet) the window body already pads its content. */
+.ui-sheet.install-nudge { --nc-pad: 0px; }
+
+/* First perps trade: three tips in one row, icon over one or two words. */
+
+
+
+/* Install nudge: one line, the iPhone steps as two icons, the main action. */
+.install-nudge-steps { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 0 var(--nc-pad) 20px; padding: 0; list-style: none; color: var(--text); font-size: 14px; font-weight: 600; }
+.install-nudge-steps li { display: inline-flex; align-items: center; gap: 8px; }
+.install-nudge-steps svg { width: 22px; height: 22px; fill: none; stroke: var(--mint); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.install-nudge-steps .arrow { color: var(--text-3); font-weight: 400; }
+
+/* The centred desktop window uses Privy's colours (modals-privy.css): follow them inside. */
+@media (min-width: 761px) {
+  .wallet-pop.app-sheet { padding-bottom: 4px; }
+  .wallet-pop.app-sheet .install-nudge-steps { color: var(--pv-fg); }
+}
+
+/* Footer: "Built on audited rails" (audit I1). One quiet line of text links, no badges or boxes. */
+
+/* Simple perps picker: "Stocks 24/7" picks on top (audit X5). Text buttons with a coin icon, no chips or pills. */
+
+
+/* Simple perps: one shortcut line in the trade panel to the Top traders board below (audit I5; owner, 26 Nov). */
+
+
+/* Simple perps practice mode (audit B3; owner, 26 Nov: plain words, no figures). Icon + two lines + text actions. */
+
+
+/* Top traders: "Get copied, get paid" on its own line under the title (owner, 26 Nov). Icon, two lines, a text
+   action; no box. Shown even while the board is folded. */
+
+/* "Built on audited rails" now ends the footer's copyright row, far right (owner, 26 Nov). */
+
+/* Each protocol's own mark before its name (owner, 26 Nov), one colour like the "Powered by" strip: white on dark,
+   black on light, a little dimmed to sit with the footer's grey text and lighting up with the link. */
+
+/* Phones, Perps: Practice / Trade with live balance at the right end of the top row (owner, 26 Nov).
+   A text action with an icon, no chip. */
+
+
+/* The intro sheet: four facts, icon + words, then the one solid action. */
+
+
+/* Launches: the chain badge on each token sits on a solid disc in the page's own colour (owner, 26 Nov), so the token
+   picture never shows through; the logo itself is still the theme's version, as on Arcto Safety. */
+
+
+/* While any pop-up is open, the page behind it stays still (owner, 26 Nov: on phones the page scrolled behind Public
+   profile and broke the layout). Browsers don't lock the page for <dialog> windows, and iPhones ignore a lock on
+   <body> alone, so both <html> and <body> stop scrolling; the pop-up's own content still scrolls inside it. */
+html:has(dialog[open]:modal, .pa-layer, .wallet-pop-layer),
+html:has(dialog[open]:modal, .pa-layer, .wallet-pop-layer) body { overflow: hidden; }
+dialog[open] { overscroll-behavior: contain; }
+
+/* Earn: one line pointing to the wallet menu while no Rewards address is set (owner, 26 Nov). */
+
+
+/* Leaderboards: @username links to the trader's profile (owner, 26 Nov). */
+
+
+/* Rewards address window (owner, 26 Nov): clean and centred. The address, its status and Change, then "Make it
+   Public" with the Rewards and Referrals switches side by side. No card inside the window. */
+
+
+/* Toasts (owner, 26 Nov): every toast on desktop sits in the bottom-right corner, whatever is open (pop-up windows are
+   centred now, so nothing sits there), and a little bigger. They rise above the swap progress card and the welcome card
+   when those are docked in the same corner. Phones keep theirs under the header. */
+
+

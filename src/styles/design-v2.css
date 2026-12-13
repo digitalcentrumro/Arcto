@@ -1,0 +1,42 @@
+/* ==========================================================================
+   Design v2 (2 Dec 2026 overnight pass).
+
+   One file, loaded last (global.css), so the whole pass can be judged and rolled back by removing one @import.
+   What it does:
+     1. Type: Geist for the interface (crisper, calmer than Instrument Sans at small sizes); Instrument Sans stays
+        on the wordmark only. Tighter, consistent scale; weights 450 / 550 / 650, no 700–800 shouting.
+     2. Colour: a neutral ink canvas instead of the green-washed one. Mint stays the only accent, so it means
+        something again (main action, active item, live). Lines are neutral hairlines.
+     3. Numbers: tabular figures everywhere data is shown, big prices toned down (they were 80px and shouted).
+   ========================================================================== */
+
+/* 5 Dec 2026: the Geist face, the ink palette and the mint ambient glow that lived here are retired. Colours, type
+   and the background now come from arcto.css (Arcto: Arctic Day / Aurora Night, Inter + JetBrains
+   Mono since 7 Dec 2026). What stays: the type scale below and the calmer terminal numbers. */
+:root {
+  /* Type scale (use these in new work). */
+  --fs-11: 13px;   /* 13px floor (Inter pass, 7 Dec 2026) */
+  --fs-12: 13px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-28: 28px;
+  --fs-40: 40px;
+  --track-tight: -.02em;
+  --track-display: -.04em;
+}
+
+h1, h2, h3 { letter-spacing: var(--track-tight); }
+.page-heading h1 { letter-spacing: var(--track-display); font-weight: 600; }
+
+/* Data reads as data. */
+td, th, output, .num, [class*='price'], [class*='-px'], [class*='value'], [class*='amount'] { font-variant-numeric: tabular-nums; }
+
+/* ---------- Terminal: calmer numbers (desktop) ----------
+   The Swap and Runners stage led with an 72–80px price; it shouted over the ticket. A trading screen reads better when
+   the price is large but not the loudest thing on it. */
+@media (min-width: 861px) {
+  /* Uppercase labels: quieter, so the numbers under them lead. */
+  :root[data-desk='deck'] .eyebrow { font-weight: 600; letter-spacing: .1em; }
+}

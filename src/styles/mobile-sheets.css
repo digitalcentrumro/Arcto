@@ -1,0 +1,45 @@
+/* ==========================================================================
+   Phone pop-ups: every one opens as the Perps Advanced bottom sheet (slides up, title + ✕, scrolls inside).
+   - MobileSheet (src/components/MobileSheet.tsx) reuses `.pa-layer` / `.pa-dialog.pam-sheet`.
+   - Native <dialog>s (share, bug report, notifications, token alerts, partner, chart) get the same look here.
+   Inside a sheet: rows and text, no boxes; the chosen option is mint with a short light line.
+   ========================================================================== */
+@media (max-width: 760px) {
+  /* ---------- Native dialogs as bottom sheets ---------- */
+  dialog:is(.bug-dialog, .share-dialog, .chart-modal)[open] {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 88dvh;
+    margin: 0;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    box-shadow: inset 0 1px 0 var(--line-strong);
+    animation: pa-up 300ms var(--ease-out) both;
+  }
+  dialog:is(.bug-dialog, .share-dialog, .chart-modal)::backdrop { background: rgb(0 0 0 / 50%); }
+  dialog.share-dialog[open] { overflow-y: auto; }
+  dialog.share-dialog .share-dialog-body { padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  dialog.bug-dialog .bug-dialog-heading { padding: 16px 16px 14px; background: none; }
+  dialog.bug-dialog .bug-dialog-icon { display: none; }
+  dialog.bug-dialog .bug-dialog-fields { padding: 16px; }
+  
+  
+
+  /* ---------- Page end: the footer follows the content directly (no empty band) ---------- */
+
+  /* ---------- Device notifications (PushPanel on the Account page): flat, edge to edge ---------- */
+  .tk-panel { margin: 0; padding: 18px 16px; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--line); }
+  .tk-panel-head { gap: 10px; }
+}
+
+/* ==========================================================================
+   Inside the native dialogs (every screen size): flat fields on lines, text tabs, rows split by lines. No boxes.
+   ========================================================================== */
+/* ---------- Inside the dialog sheets: flat fields on lines, secondary actions as text ---------- */
+dialog:is(.bug-dialog, .share-dialog) :is(input:not([type='checkbox']):not([type='radio']):not([type='file']), textarea, select) { border: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--line-strong); }
+dialog:is(.bug-dialog, .share-dialog) :is(input:not([type='checkbox']):not([type='radio']):not([type='file']), textarea, select):focus { box-shadow: inset 0 -1px 0 var(--mint); }
+dialog:is(.bug-dialog, .share-dialog) :is(input:not([type='checkbox']):not([type='radio']):not([type='file']), textarea) { padding-inline: 0; }
+dialog.bug-dialog details, dialog.bug-dialog [class*='attach'] { border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--line); }
+dialog:is(.bug-dialog, .share-dialog) .secondary-button { padding-inline: 8px; border-radius: 0; background: none; box-shadow: none; color: var(--text); font-weight: 700; }
+dialog:is(.bug-dialog, .share-dialog) .ghost-button { padding-inline: 8px; background: none; box-shadow: none; color: var(--text-2); font-weight: 700; }
+
