@@ -273,6 +273,8 @@ lose all the money you put in. Nothing in this repository is financial advice. A
 Privy or Relay. If you run Arcto for other people, you are responsible for the law where you and they are, including
 your own terms, privacy notice and regional restrictions.
 
+Developed by **Digital Centrum S.R.L** · [www.digitalcentrum.ro](https://www.digitalcentrum.ro)
+
 <div align="center">
 <sub>Built on Hyperliquid · Made open source with ❤️</sub>
 </div>
